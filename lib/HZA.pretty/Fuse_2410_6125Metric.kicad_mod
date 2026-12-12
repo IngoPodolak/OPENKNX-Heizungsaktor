@@ -1,6 +1,6 @@
 (footprint "Fuse_2410_6125Metric" (version 20221018) (generator hza)
   (layer "F.Cu")
-  (descr "SMD Sicherung 2410 (6,1x2,5mm), z.B. Littelfuse 0443 Serie 250V")
+  (descr "SMD Sicherung 2410 (6,1x2,5mm), 250 V AC, z.B. JDT JFC2410-0500TS")
   (attr smd)
   (fp_text reference "REF**" (at 0 -2.2) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
   (fp_text value "Fuse_2410_6125Metric" (at 0 2.2) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
