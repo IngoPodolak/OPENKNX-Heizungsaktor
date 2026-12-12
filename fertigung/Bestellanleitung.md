@@ -23,9 +23,10 @@ Die Grundplatine enthält Frässchlitze – sie stehen in den Gerber-Daten, nich
 | Stückzahl bestückt | 2 oder 5 | 2 oder 5 |
 | Dateien | `*_BOM_JLCPCB.csv` und `*_CPL_JLCPCB.csv` | ebenso |
 
-- In der Vorschau bei jedem IC, den Triacs, LEDs und dem Elko die Lage von Pin 1 bzw. Polung prüfen. Die Drehwinkel kommen aus KiCad und stimmen bei JLCPCB nicht immer.
-- Teile **ohne** LCSC-Nummer in der BOM im Katalog auswählen. Grundplatine: Messwiderstand 50 mΩ 1 % 2512 (≥ 1 W), MCP6002-I/SN, MCP3202-CI/MS, SN74LVC1G123DCTR, ISO7762DWR (ohne „F“), PESD5V0S2BT, 200 kΩ 0603, 10 nF 0603, 22 µF 1206, Elko 100 µF/10 V 5 × 5,4 mm, Ferritperle 1206 (ersatzweise 0 Ω), SMD-Sicherung 2410 0,5 A träge 250 V, 47 Ω 0402. Frontplatine: Taster, 74AHCT1G125, 33 Ω 0402.
-- Was nicht lagert, lässt sich vorbestellen („Pre-order“/„Global Sourcing“) oder weglassen und selbst löten.
+- **Die Stücklisten enthalten die JLCPCB-Teilenummern** – nach dem Hochladen ordnet JLCPCB die Teile selbst zu. Bitte die Liste einmal durchlesen: Passt die angezeigte Beschreibung zu Wert und Bauform in der Spalte „Comment“?
+- **Ohne Nummer** sind nur zwei Teile der Grundplatine: die SMD-Sicherung F2 (2410, 0,5 A träge, 250 V) und der Elko C3 (100 µF/10 V, 5 × 5,4 mm). Entweder im Katalog auswählen oder „Do not place“ wählen und selbst löten – beide sind groß und leicht zu löten.
+- Ist ein Teil nicht auf Lager, bietet JLCPCB Vorbestellung („Pre-order“) an oder man wählt einen gleichwertigen Typ **in derselben Bauform**. Zuletzt war der ISO7762DWR (C5216456) knapp.
+- **Drehwinkel:** Die CPL-Dateien sind mit der üblichen Korrekturtabelle (JLCKicadTools) auf die JLCPCB-Zählweise umgerechnet. Trotzdem in der Vorschau bei jedem IC, den Triacs, LEDs und dem Elko Pin 1 bzw. die Polung ansehen und beim Bestellen **„Confirm Parts Placement“** auswählen – dann prüft JLCPCB die Lage und fragt bei Unklarheiten nach.
 - **Bauformen genau nehmen** – siehe `docs/offene-punkte.md`, Punkt 1.
 
 ## 3. Selbst kaufen und löten (je Gerät)

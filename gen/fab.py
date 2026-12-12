@@ -17,7 +17,24 @@ PASSIVE = {  # gängige JLCPCB-Basic-Teile – vor Bestellung prüfen
     ('R0402', '2.2k'): 'C25879', ('R0402', '470k'): 'C25790',
     ('C0402', '100nF'): 'C1525', ('C0402', '1nF'): 'C1523', ('C0603', '100nF'): 'C14663', ('C0603', '1nF'): 'C21122',
     ('C0603', '47nF'): 'C1622', ('C0805', '10uF'): 'C15850',
+    # geprüft 12.12.2026 (Teileseite JLCPCB/LCSC): 200 kOhm 0603, Messwiderstand 50 mOhm 2512 2 W
+    ('R0603', '200k'): 'C25811', ('R2512', '50mR 1%'): 'C323779',
+    # aus der Liste der Basic-Teile, Wert in der JLC-Vorschau gegenlesen:
+    ('C0603', '10nF'): 'C57112', ('C1206', '22uF'): 'C12891', ('R0402', '47R'): 'C25118', ('R0402', '33R'): 'C25105',
 }
+# Drehwinkel-Korrektur KiCad -> JLCPCB (Tabelle aus JLCKicadTools, ergänzt um MSOP, QFN-56 und den 5x5,4-Elko).
+# Gilt für die Oberseite; trotzdem in der JLC-Vorschau Pin 1 / Polung jedes IC prüfen.
+ROT = [(r'^SOT-223', 180), (r'^SOT-23', -90), (r'^SOT-353', 180), (r'^SOT-363', 180), (r'^TSSOP-', 270),
+       (r'^SSOP-', 270), (r'^SOIC-', 270), (r'^MSOP-', 270), (r'^QFN-56', 270), (r'^CP_Elec_', 180),
+       (r'^R_Array_Convex_', 90), (r'^USB_C_Receptacle_HRO_TYPE-C-31-M-12', 180), (r'^LED_WS2812B-2020', 90)]
+
+
+def rot_jlc(fpn, rot):
+    import re
+    for pat, add in ROT:
+        if re.match(pat, fpn):
+            return (rot + add) % 360
+    return rot % 360
 THT_HINT = ('WAGO', 'HDR', 'TR5', 'MOV', 'KNX', 'HLK')
 
 
@@ -73,6 +90,7 @@ def board(B):
         for row in hand:
             w.writerow(row)
     smd = set(r for refs in grp.values() for r in refs)
+    fp_of = {c.ref: PT[c.part]['fp'].split(':')[1] for c in B.comps}
     with open(os.path.join(d, f'{B.name}_CPL_JLCPCB.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
@@ -81,8 +99,11 @@ def board(B):
             if not r:
                 print('kein pos für', ref)
                 continue
+            rot = float(r['Rot'])
+            if r['Side'] == 'top':
+                rot = rot_jlc(fp_of[ref], rot)
             w.writerow([ref, f"{float(r['PosX']):.3f}mm", f"{float(r['PosY']):.3f}mm",
-                        'Top' if r['Side'] == 'top' else 'Bottom', f"{float(r['Rot']):.0f}"])
+                        'Top' if r['Side'] == 'top' else 'Bottom', f"{rot:.0f}"])
     missing = sorted(set(k[2] == '' for k in grp))
     nol = [(k[0], k[3]) for k in grp if not k[2]]
     print(B.name, 'SMD-Positionen', len(smd), 'Hand/THT', len(hand), 'ohne LCSC-Nr.:', len(nol))

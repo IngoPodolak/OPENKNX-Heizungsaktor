@@ -31,13 +31,13 @@ pt('CPOL', 'CP', two(), 'Capacitor_SMD:CP_Elec_5x5.4', mpn='100uF/10V Elko SMD 5
 pt('LED_G', 'LED', [('1', 'K', 'B'), ('2', 'A', 'T')], 'LED_SMD:LED_0603_1608Metric', 'grün', 'LED 0603 grün', 'C72043')
 pt('LED_R', 'LED', [('1', 'K', 'B'), ('2', 'A', 'T')], 'LED_SMD:LED_0603_1608Metric', 'rot', 'LED 0603 rot', 'C2286')
 pt('B5819W', 'D', [('1', 'K', 'B'), ('2', 'A', 'T')], 'Diode_SMD:D_SOD-123', 'B5819W', 'B5819W 40V 1A Schottky', 'C8598')
-pt('FB1206', 'R', two(), 'Inductor_SMD:L_1206_3216Metric', 'Ferrit', 'Ferritperle 1206, ca. 120 Ohm @ 100 MHz, >= 1,5 A (z. B. BLM31PG121SN1L); ersatzweise 0 Ohm', '')
+pt('FB1206', 'R', two(), 'Inductor_SMD:L_1206_3216Metric', 'Ferrit', 'Ferritperle 1206, ca. 120 Ohm @ 100 MHz, >= 1,5 A (z. B. BLM31PG121SN1L); ersatzweise 0 Ohm', 'C85841')
 pt('ZD15', 'DZ', [('1', 'K', 'T'), ('2', 'A', 'B')], 'Diode_SMD:D_SOD-323', '15V', 'MM3Z15VB / BZT52C15S (SOD-323)', '')
 pt('TR5_4A', 'F', two(), 'Fuse:Fuseholder_TR5_Littelfuse_No560_No460', 'TR5 4A F', 'Littelfuse TR5 Sockel 560 + Sicherung 370 4 A flink (Schmelzintegral 6,7 A²s, schützt die Triacs)', '')
 pt('F2410_500mA', 'F', two(), 'HZA:Fuse_2410_6125Metric', '0,5A T 250V', 'SMD-Sicherung 2410 0,5A träge 250V (Littelfuse 0443.500 o. ä.)', '')
 pt('MOV431', 'RV', two(), 'Varistor:RV_Disc_D12mm_W4.2mm_P7.5mm', '10D431K', 'Varistor 10D431K (275 VAC)', '')
 pt('MOV561', 'RV', two(), 'Varistor:RV_Disc_D7mm_W3.4mm_P5mm', '07D561K', 'Varistor 07D561K (350 VAC)', '')
-pt('SW', 'SW', two(), 'Button_Switch_SMD:SW_SPST_PTS810', 'Taster', 'Taster SMD 4,2x3,2 (PTS810 o. kompatibel)', '')
+pt('SW', 'SW', two(), 'Button_Switch_SMD:SW_SPST_PTS810', 'Taster', 'Taster SMD 4,2x3,2 (PTS810 o. kompatibel)', 'C116501')
 pt('RN4', 'RN', [('1', 'R1a', 'L'), ('8', 'R1b', 'R'), ('2', 'R2a', 'L'), ('7', 'R2b', 'R'),
                  ('3', 'R3a', 'L'), ('6', 'R3b', 'R'), ('4', 'R4a', 'L'), ('5', 'R4b', 'R')],
    'Resistor_SMD:R_Array_Convex_4x0603')
@@ -111,7 +111,7 @@ pt('74HC165', 'U', [('1', '~PL', 'L'), ('2', 'CP', 'L'), ('15', '~CE', 'L'), ('1
 pt('DS2484', 'U', [('1', 'SLPZ', 'L'), ('2', 'SDA', 'L'), ('3', 'SCL', 'L'), ('6', 'VCC', 'R'), ('5', 'IO', 'R'), ('4', 'GND', 'R')],
    'Package_TO_SOT_SMD:SOT-23-6', 'DS2484R+T', 'Analog Devices DS2484 I2C->1-Wire Master', 'C124886')
 pt('ESD2', 'U', [('1', 'L1', 'L'), ('2', 'L2', 'L'), ('3', 'GND', 'R')], 'Package_TO_SOT_SMD:SOT-23',
-   'PESD5V0S2BT', 'Nexperia PESD5V0S2BT 2-fach ESD', '')
+   'PESD5V0S2BT', 'Nexperia PESD5V0S2BT,215 2-fach ESD', 'C49338')
 pt('XIAO', 'U', [('1', 'D0/GP26/A0', 'L'), ('2', 'D1/GP27/A1', 'L'), ('3', 'D2/GP28/A2', 'L'), ('4', 'D3/GP29/A3', 'L'),
                   ('5', 'D4/GP6/SDA', 'L'), ('6', 'D5/GP7/SCL', 'L'), ('7', 'D6/GP0/TX', 'L'),
                   ('8', 'D7/GP1/RX', 'R'), ('9', 'D8/GP2/SCK', 'R'), ('10', 'D9/GP4/MISO', 'R'), ('11', 'D10/GP3/MOSI', 'R'),
@@ -124,7 +124,7 @@ pt('PCA9555', 'U', [('22', 'SCL', 'L'), ('23', 'SDA', 'L'), ('1', '~INT', 'L'), 
    + [(str(13 + i), f'IO1_{i}', 'R') for i in range(8)],
    'Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm', 'PCA9555PW', 'NXP/TI PCA9555PW 16-bit I2C-Portexpander mit Pull-ups', '')
 pt('AHCT125', 'U', [('2', 'A', 'L'), ('1', '~OE', 'L'), ('4', 'Y', 'R'), ('5', 'VCC', 'T'), ('3', 'GND', 'B')],
-   'Package_TO_SOT_SMD:SOT-23-5', '74AHCT1G125', 'SN74AHCT1G125DBVR Pegelwandler 3,3->5 V', '')
+   'Package_TO_SOT_SMD:SOT-23-5', '74AHCT1G125', 'SN74AHCT1G125DBVR Pegelwandler 3,3->5 V', 'C7484')
 pt('USBCV', 'J', [('A4', 'VBUS', 'L'), ('B9', 'VBUS', 'L'), ('A9', 'VBUS', 'L'), ('B4', 'VBUS', 'L'),
                   ('A6', 'D+', 'R'), ('B6', 'D+', 'R'), ('A7', 'D-', 'R'), ('B7', 'D-', 'R'),
                   ('A5', 'CC1', 'R'), ('B5', 'CC2', 'R'), ('A8', 'SBU1', 'R'), ('B8', 'SBU2', 'R'),
@@ -134,13 +134,13 @@ pt('ISO7762', 'U', [('1', 'VCC1', 'L'), ('2', 'INA', 'L'), ('3', 'INB', 'L'), ('
                     ('6', 'OUTE', 'L'), ('7', 'OUTF', 'L'), ('8', 'GND1', 'L'),
                     ('16', 'VCC2', 'R'), ('15', 'OUTA', 'R'), ('14', 'OUTB', 'R'), ('13', 'OUTC', 'R'), ('12', 'OUTD', 'R'),
                     ('11', 'INE', 'R'), ('10', 'INF', 'R'), ('9', 'GND2', 'R')],
-   'HZA:SOIC-16W_7.5x10.3mm_P1.27mm_8mm', 'ISO7762DW', 'TI ISO7762DWR 6-Kanal-Digitalisolator 4/2, verstärkt (ohne F)', '')
+   'HZA:SOIC-16W_7.5x10.3mm_P1.27mm_8mm', 'ISO7762DW', 'TI ISO7762DWR 6-Kanal-Digitalisolator 4/2, verstärkt (ohne F)', 'C5216456')
 pt('MCP3202', 'U', [('1', '~CS', 'L'), ('2', 'CH0', 'L'), ('3', 'CH1', 'L'), ('4', 'VSS', 'L'),
                     ('8', 'VDD', 'R'), ('7', 'CLK', 'R'), ('6', 'DOUT', 'R'), ('5', 'DIN', 'R')],
-   'Package_SO:MSOP-8_3x3mm_P0.65mm', 'MCP3202-CI/MS', 'Microchip MCP3202 12-bit ADC 2 Kanäle SPI', '')
+   'Package_SO:MSOP-8_3x3mm_P0.65mm', 'MCP3202-CI/MS', 'Microchip MCP3202-CI/MS 12-bit ADC 2 Kanäle SPI', 'C184632')
 pt('LVC1G123', 'U', [('1', '~A', 'L'), ('2', 'B', 'L'), ('3', '~CLR', 'L'), ('4', 'GND', 'L'),
                      ('8', 'VCC', 'R'), ('7', 'RCext', 'R'), ('6', 'Cext', 'R'), ('5', 'Q', 'R')],
-   'Package_SO:SSOP-8_2.95x2.8mm_P0.65mm', 'SN74LVC1G123DCT', 'TI SN74LVC1G123DCTR retriggerbares Monoflop (Wächter), Gehäuse SM8/DCT', '')
+   'Package_SO:SSOP-8_2.95x2.8mm_P0.65mm', 'SN74LVC1G123DCT', 'TI SN74LVC1G123DCT (LCSC: 74LVC1G123DCTTE4) retriggerbares Monoflop (Wächter), Gehäuse SM8/DCT', 'C2652523')
 pt('LVC1G04', 'U', [('2', 'A', 'L'), ('4', 'Y', 'R'), ('5', 'VCC', 'T'), ('3', 'GND', 'B'), ('1', 'NC', 'L')],
    'Package_TO_SOT_SMD:SOT-23-5', 'SN74LVC1G04DBV', 'Inverter', 'C7827')
 pt('HDR2x7', 'J', [(str(i), str(i), 'L' if i % 2 else 'R') for i in range(1, 15)],
@@ -154,7 +154,7 @@ pt('R2512', 'R', two(), 'Resistor_SMD:R_2512_6332Metric')
 pt('NETTIE', 'NT', two(), 'NetTie:NetTie-2_SMD_Pad0.5mm', 'Netzbrücke', 'Kupferbrücke auf der Platine (kein Bauteil)', '')
 pt('MCP6002', 'U', [('1', 'OUTA', 'R'), ('2', 'INA-', 'L'), ('3', 'INA+', 'L'), ('4', 'VSS', 'B'),
                     ('5', 'INB+', 'L'), ('6', 'INB-', 'L'), ('7', 'OUTB', 'R'), ('8', 'VDD', 'T')],
-   'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'MCP6002-I/SN', 'Microchip MCP6002 2-fach-Operationsverstärker, Rail-to-Rail', '')
+   'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'MCP6002-I/SN', 'Microchip MCP6002T-I/SN 2-fach-Operationsverstärker, Rail-to-Rail', 'C7377')
 pt('TP', 'TP', [('1', '', 'T')], 'TestPoint:TestPoint_Pad_D1.0mm', 'TP', 'Testpunkt')
 pt('MH', 'MH', [], 'MountingHole:MountingHole_2.7mm_M2.5', 'M2.5', 'Befestigungsloch')
 
