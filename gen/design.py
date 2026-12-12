@@ -31,6 +31,7 @@ pt('CPOL', 'CP', two(), 'Capacitor_SMD:CP_Elec_5x5.4', mpn='100uF/10V Elko SMD 5
 pt('LED_G', 'LED', [('1', 'K', 'B'), ('2', 'A', 'T')], 'LED_SMD:LED_0603_1608Metric', 'grün', 'LED 0603 grün', 'C72043')
 pt('LED_R', 'LED', [('1', 'K', 'B'), ('2', 'A', 'T')], 'LED_SMD:LED_0603_1608Metric', 'rot', 'LED 0603 rot', 'C2286')
 pt('B5819W', 'D', [('1', 'K', 'B'), ('2', 'A', 'T')], 'Diode_SMD:D_SOD-123', 'B5819W', 'B5819W 40V 1A Schottky', 'C8598')
+pt('FB1206', 'R', two(), 'Inductor_SMD:L_1206_3216Metric', 'Ferrit', 'Ferritperle 1206, ca. 120 Ohm @ 100 MHz, >= 1,5 A (z. B. BLM31PG121SN1L); ersatzweise 0 Ohm', '')
 pt('ZD15', 'DZ', [('1', 'K', 'T'), ('2', 'A', 'B')], 'Diode_SMD:D_SOD-323', '15V', 'MM3Z15VB / BZT52C15S (SOD-323)', '')
 pt('TR5_4A', 'F', two(), 'Fuse:Fuseholder_TR5_Littelfuse_No560_No460', 'TR5 4A T', 'Littelfuse TR5 Sockel 560 + Sicherung 372 4A träge', '')
 pt('F2410_500mA', 'F', two(), 'HZA:Fuse_2410_6125Metric', '0,5A T 250V', 'SMD-Sicherung 2410 0,5A träge 250V (Littelfuse 0443.500 o. ä.)', '')
@@ -129,17 +130,17 @@ pt('USBCV', 'J', [('A4', 'VBUS', 'L'), ('B9', 'VBUS', 'L'), ('A9', 'VBUS', 'L'),
                   ('A5', 'CC1', 'R'), ('B5', 'CC2', 'R'), ('A8', 'SBU1', 'R'), ('B8', 'SBU2', 'R'),
                   ('A1', 'GND', 'L'), ('B1', 'GND', 'L'), ('A12', 'GND', 'L'), ('B12', 'GND', 'L'), ('S1', 'SHIELD', 'L')],
    'Connector_USB:USB_C_Receptacle_G-Switch_GT-USB-7051x', 'USB-C vertikal', 'G-Switch GT-USB-7051A USB-C senkrecht (nach vorne)', 'C2843970')
-pt('ISO7762', 'U', [('1', 'VCC1', 'L'), ('2', 'GND1', 'L'), ('3', 'INA', 'L'), ('4', 'INB', 'L'), ('5', 'INC', 'L'),
-                    ('6', 'IND', 'L'), ('7', 'OUTE', 'L'), ('8', 'OUTF', 'L'),
-                    ('16', 'VCC2', 'R'), ('15', 'GND2', 'R'), ('14', 'OUTA', 'R'), ('13', 'OUTB', 'R'), ('12', 'OUTC', 'R'),
-                    ('11', 'OUTD', 'R'), ('10', 'INE', 'R'), ('9', 'INF', 'R')],
-   'Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm', 'ISO7762DW', 'TI ISO7762DW 6-Kanal-Digitalisolator 4/2, verstärkt (Pinbelegung prüfen)', '')
+pt('ISO7762', 'U', [('1', 'VCC1', 'L'), ('2', 'INA', 'L'), ('3', 'INB', 'L'), ('4', 'INC', 'L'), ('5', 'IND', 'L'),
+                    ('6', 'OUTE', 'L'), ('7', 'OUTF', 'L'), ('8', 'GND1', 'L'),
+                    ('16', 'VCC2', 'R'), ('15', 'OUTA', 'R'), ('14', 'OUTB', 'R'), ('13', 'OUTC', 'R'), ('12', 'OUTD', 'R'),
+                    ('11', 'INE', 'R'), ('10', 'INF', 'R'), ('9', 'GND2', 'R')],
+   'Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm', 'ISO7762DW', 'TI ISO7762DWR 6-Kanal-Digitalisolator 4/2, verstärkt', '')
 pt('MCP3202', 'U', [('1', '~CS', 'L'), ('2', 'CH0', 'L'), ('3', 'CH1', 'L'), ('4', 'VSS', 'L'),
                     ('8', 'VDD', 'R'), ('7', 'CLK', 'R'), ('6', 'DOUT', 'R'), ('5', 'DIN', 'R')],
    'Package_SO:MSOP-8_3x3mm_P0.65mm', 'MCP3202-CI/MS', 'Microchip MCP3202 12-bit ADC 2 Kanäle SPI', '')
 pt('LVC1G123', 'U', [('1', '~A', 'L'), ('2', 'B', 'L'), ('3', '~CLR', 'L'), ('4', 'GND', 'L'),
                      ('8', 'VCC', 'R'), ('7', 'RCext', 'R'), ('6', 'Cext', 'R'), ('5', 'Q', 'R')],
-   'Package_TO_SOT_SMD:SOT-23-8', 'SN74LVC1G123DCT', 'TI SN74LVC1G123 retriggerbares Monoflop (Wächter)', '')
+   'Package_SO:SSOP-8_2.95x2.8mm_P0.65mm', 'SN74LVC1G123DCT', 'TI SN74LVC1G123DCTR retriggerbares Monoflop (Wächter), Gehäuse SM8/DCT', '')
 pt('LVC1G04', 'U', [('2', 'A', 'L'), ('4', 'Y', 'R'), ('5', 'VCC', 'T'), ('3', 'GND', 'B'), ('1', 'NC', 'L')],
    'Package_TO_SOT_SMD:SOT-23-5', 'SN74LVC1G04DBV', 'Inverter', 'C7827')
 pt('HDR2x7', 'J', [(str(i), str(i), 'L' if i % 2 else 'R') for i in range(1, 15)],
@@ -189,7 +190,7 @@ class Board:
 
 # ============================================================== BASE BOARD
 def base_board():
-    """Grundplatine HZA-12 v1.1 (Designrichtlinie 4. Fassung): kein Mikrocontroller, SPI der Front über ISO7762.
+    """Grundplatine HZA-12 v1.2 (Designrichtlinie 4. Fassung): kein Mikrocontroller, SPI der Front über ISO7762.
     Unten (Eingänge): Ux Ux Nx Nx · L L N N · Netzteil · [Basis-SELV] · [KNX-Insel: X1, KNX, 1-Wire].  Oben: Kanäle 1-12."""
     B = Board('HZA12_Base', 101.0, 86.0)
     W, H = B.w, B.h
@@ -213,8 +214,10 @@ def base_board():
     # ---------------- Ux path (fuse top left, current sensor at the barrier)
     B.add('F1', 'TR5_4A', {'1': 'UX_IN', '2': 'UX_FU'}, 'TR5 4A T', (4.9, 19.7, 270, 'F'), 'Ux-Eingang')
     B.add('RV1', 'MOV431', {'1': 'NX', '2': 'UX_F'}, '10D431K', (14.8, 19.5, 270, 'F'), 'Ux-Eingang')
-    B.add('U1', 'ACS724', {'1': 'UX_FU', '2': 'UX_FU', '3': 'UX_FU', '4': 'UX_FU',
-                           '5': 'UX_F', '6': 'UX_F', '7': 'UX_F', '8': 'UX_F',
+    # Stromrichtung im ACS724 ist frei (bidirektional, Betrag zählt): IP+ liegt rechts Richtung Kanäle (UX_F),
+    # IP- links Richtung Sicherung (UX_FU) -> beide Zuleitungen ohne Durchkontaktierung auf der Oberseite.
+    B.add('U1', 'ACS724', {'1': 'UX_F', '2': 'UX_F', '3': 'UX_F', '4': 'UX_F',
+                           '5': 'UX_FU', '6': 'UX_FU', '7': 'UX_FU', '8': 'UX_FU',
                            '10': '+5V', '12': 'I_RAW', '13': 'I_FILT', '15': 'GND', '14': 'GND'},
           'ACS724KMATR-12AB-T', (12.0, 54.6, 270, 'F'), 'Strommessung Ux')
     # (Ux-Überwachung über Optokoppler entfällt in v1.1: Ux wird über den Summenstrom beim Einschalten geprüft)
@@ -237,7 +240,7 @@ def base_board():
             B.add(f'Q{b+1}', 'IPN60R600P7S', {'1': G, '2': DCP, '3': SRC}, '', (c, 42.0, 270, 'F'), g)
         yc = 34.4 if typeA else 26.4
         L, R = c - 1.3, c + 1.3
-        B.add(f'R{b+1}', 'R1206', {'1': SRC, '2': DCN}, '0.47R', (L, yc + 2.3, 90, 'F'), g)
+        B.add(f'R{b+1}', 'R1206', {'1': SRC, '2': DCN}, '0.22R', (L, yc + 2.3, 90, 'F'), g)
         B.add(f'R{b+2}', 'R0402', {'1': SRC, '2': Y}, '1k', (L, yc + 5.6, 90, 'F'), g)
         B.add(f'C{b+1}', 'C0402', {'1': Y, '2': DCN}, '1nF', (L, yc + 7.7, 90, 'F'), g)
         B.add(f'U{b+2}', 'BC847BPN', {'2': Y, '1': DCN, '6': X, '4': G, '5': X, '3': Y}, '', (R, yc + 1.6, 90, 'F'), g)
@@ -252,7 +255,8 @@ def base_board():
     B.add('F2', 'F2410_500mA', {'1': 'L_IN', '2': 'L_F'}, '0,5A T', (44.4, 79.0, 90, 'F'), 'Netzteil')
     B.add('PS1', 'HLK2M05', {'1': 'L_F', '2': 'N_IN', '3': 'GND', '4': 'V5_RAW'}, 'HLK-2M05 (Unterseite)',
           (40.5, 72.5, 0, 'B'), 'Netzteil')
-    B.add('D1', 'B5819W', {'2': 'V5_RAW', '1': '+5V'}, 'B5819W', (57.0, 81.0, 90, 'F'), 'Netzteil')
+    # Ferrit statt Diode: kein Spannungsabfall (ACS724 braucht >= 4,5 V), filtert mit C2 das Schaltnetzteil
+    B.add('L1', 'FB1206', {'2': 'V5_RAW', '1': '+5V'}, 'Ferrit 120R/2A', (57.0, 81.0, 90, 'F'), 'Netzteil')
     B.add('C2', 'C1206', {'1': '+5V', '2': 'GND'}, '22uF', (59.6, 81.0, 90, 'F'), 'Netzteil')
 
     # ---------------- Basis-SELV: TLC5925 (12 TLP LEDs), ADC, Wächter, Isolator Seite 2  (alles 5 V)
@@ -265,17 +269,20 @@ def base_board():
     B.add('U6', 'MCP3202', {'1': 'B_CS_ADC', '2': 'I_RAW', '3': 'GND', '4': 'GND', '8': '+5V', '7': 'B_SCK',
                             '6': 'B_MISO', '5': 'B_MOSI'}, 'MCP3202', (58.0, 84.0, 0, 'B'), 'Messung')
     B.add('C5', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (57.6, 84.55, 180, 'F'), 'Messung')
-    B.add('U7', 'LVC1G123', {'1': 'GND', '2': 'B_LATCH', '3': '+5V', '4': 'GND', '8': '+5V', '7': 'WD_RC', '6': 'WD_C',
-                             '5': 'WD_Q'}, 'Wächter', (64.0, 84.0, 0, 'B'), 'Wächter')
-    B.add('R7', 'R0603', {'1': '+5V', '2': 'WD_RC'}, '470k', (67.4, 84.8, 0, 'B'), 'Wächter')
-    B.add('C7', 'C0603', {'1': 'WD_C', '2': 'WD_RC'}, '1uF', (67.4, 83.0, 0, 'B'), 'Wächter', lcsc='C15849')
+    B.add('U7', 'LVC1G123', {'1': 'B_LATCH', '2': '+5V', '3': '+5V', '4': 'GND', '8': '+5V', '7': 'WD_RC', '6': 'WD_C',
+                             '5': 'WD_Q'}, 'Wächter', (64.9, 84.1, 180, 'B'), 'Wächter')
+    B.add('R7', 'R0603', {'1': '+5V', '2': 'WD_RC'}, '470k', (63.2, 82.1, 180, 'B'), 'Wächter')
+    B.add('C7', 'C0603', {'1': 'WD_C', '2': 'WD_RC'}, '1uF', (61.6, 84.0, 90, 'B'), 'Wächter', lcsc='C15849')
     B.add('U8', 'LVC1G04', {'2': 'WD_Q', '4': 'OE_N', '5': '+5V', '3': 'GND'}, '', (67.8, 64.0, 0, 'F'), 'Wächter')
     B.add('C8', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (67.8, 66.6, 0, 'F'), 'Wächter')
     # Isolator ISO7762: Seite 1 (rechts) = KNX-Insel, Seite 2 (links) = Basis-SELV
-    B.add('U5', 'ISO7762', {'1': 'F_3V3', '2': 'GNDK', '3': 'F_SCK', '4': 'F_MOSI', '5': 'F_CS_ADC', '6': 'F_LATCH',
-                            '7': 'F_MISO', '8': 'F_IRQ',
-                            '16': '+5V', '15': 'GND', '14': 'B_SCK', '13': 'B_MOSI', '12': 'B_CS_ADC', '11': 'B_LATCH',
-                            '10': 'B_MISO', '9': '+5V'},
+    # Pinbelegung nach TI-Datenblatt SLLSER1: 1 VCC1, 2-5 INA-IND, 6 OUTE, 7 OUTF, 8 GND1,
+    # 9 GND2, 10 INF, 11 INE, 12-15 OUTD-OUTA, 16 VCC2.  Kanäle: A LATCH, B SCK, C MOSI, D CS_ADC (-> Basis),
+    # F MISO, E Rückmeldung /OE (<- Basis; F_IRQ low = Ausgänge freigegeben, high = gesperrt oder Basis ohne 5 V)
+    B.add('U5', 'ISO7762', {'1': 'F_3V3', '2': 'F_LATCH', '3': 'F_SCK', '4': 'F_MOSI', '5': 'F_CS_ADC', '6': 'F_IRQ',
+                            '7': 'F_MISO', '8': 'GNDK',
+                            '16': '+5V', '15': 'B_LATCH', '14': 'B_SCK', '13': 'B_MOSI', '12': 'B_CS_ADC', '11': 'OE_N',
+                            '10': 'B_MISO', '9': 'GND'},
           'ISO7762DW', (72.6, 80.0, 180, 'F'), 'Isolator')
     B.add('C6', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (66.0, 84.6, 0, 'F'), 'Isolator')
     B.add('C9', 'C0603', {'1': 'F_3V3', '2': 'GNDK'}, '100nF', (77.2, 84.6, 0, 'B'), 'KNX-Insel')
@@ -286,8 +293,8 @@ def base_board():
                            '13': 'OW_IO', '14': 'BASE_ID'}, 'X1 zur Controllerfront', (80.0, 68.0, 90, 'F'), 'KNX-Insel')
     B.add('J7', 'KNX', {'1': 'KNX_P', '2': 'KNX_N'}, 'KNX', (85.3, 79.6, 0, 'F'), 'KNX-Insel')
     B.add('J6', 'WAGO3', {'1': 'OW_VDD', '2': 'OW_IO', '3': 'GNDK'}, '1-Wire VDD/DQ/GND', (98.0, H, 180, 'F'), 'KNX-Insel')
-    B.add('U4', 'ESD2', {'1': 'OW_IO', '2': 'OW_VDD', '3': 'GNDK'}, '', (81.6, 71.6, 0, 'F'), 'KNX-Insel')
-    B.add('R6', 'R0603', {'1': 'F_3V3', '2': 'OW_VDD'}, '47R', (85.4, 71.6, 0, 'F'), 'KNX-Insel')
+    B.add('U4', 'ESD2', {'1': 'OW_IO', '2': 'OW_VDD', '3': 'GNDK'}, '', (96.25, 77.5, 270, 'B'), 'KNX-Insel')
+    B.add('R6', 'R0603', {'1': 'F_3V3', '2': 'OW_VDD'}, '47R', (97.6, 72.2, 270, 'B'), 'KNX-Insel')
     B.add('R8', 'R0603', {'1': 'BASE_ID', '2': 'GNDK'}, '10k', (98.8, 66.4, 90, 'F'), 'KNX-Insel')
 
     for n in B.nets():

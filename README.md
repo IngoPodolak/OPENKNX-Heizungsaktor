@@ -6,7 +6,7 @@ KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantrie
 
 ![Gehäuse](gehaeuse/HZA12_Gehaeuse_Vorschau.png)
 
-> **Status:** Entwurf v1.1 – noch nicht als Muster gebaut, Firmware fehlt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
+> **Status:** Entwurf v1.2 (Grundplatine nach vollständiger Durchsicht überarbeitet) – noch nicht als Muster gebaut, Firmware fehlt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
 > ⚠️ 230-V-Gerät: Aufbau, Prüfung und Einbau nur durch eine Elektrofachkraft. Prototyp ohne Zulassung.
 
 ## Eckdaten

@@ -24,7 +24,10 @@ Python-Skripte, aus denen Schaltplan, Layout, Fertigungsdaten und Gehäuse des H
 | `ripnet.py` | Alle nicht gesperrten Bahnen einzelner Netze entfernen (zum Neu-Routen) |
 | `dangling.py` | Lose Leiterbahnenden entfernen (ein Durchgang je Aufruf) |
 | `gndgraph.py` | Diagnose: findet getrennte Teile eines Netzes (Pads, Bahnen, Zonenstücke) |
+| `kanalkopie.py` | Kopiert die Steuerleitungen von Kanal 1 und 2 auf alle Kanäle gleicher Bauform |
+| `abstand.py` | Unabhängige Abstandsmessung (Netz ↔ Kleinspannung, L/N ↔ Ux, KNX ↔ Basis, Kanal ↔ Kanal, Bahnbreiten); `abstand.py <pcb> hv 1.5` listet alle Paare mit voller Spannung unter 1,5 mm |
+| `abgleich.py` | Vergleicht beide Platinen mit `design.py`: Netz an jedem Pad, Footprint, Lage |
 
-**Hinweis:** `pcb.py` erzeugt nur die Ausgangsplatine. Einige Verbindungen auf der Basis (ACS724-Umgebung, Wächter, N-Leiter zum Netzteil, GND-Bahn vom Messwandler zur Ecke) wurden danach von Hand gelegt und sind **gesperrt** (locked); bei einem kompletten Neuaufbau müssen sie wieder ergänzt werden. Die fertigen `.kicad_pcb` sind deshalb die maßgebliche Quelle für das Layout, `design.py` für Bauteile, Netze und Platzierung.
+**Hinweis:** `pcb.py` erzeugt die Ausgangsplatine mit allen fest verlegten Leitungen (gesperrt): Laststrompfade (`base_supply_tracks`, `base_power_tracks`), Gate-Leitungen der Bauform B (`base_ctrl_tracks`), KNX-Insel (`base_island_tracks`) und Wächter (`base_wd_tracks`). Der Autorouter legt nur die dünnen Steuerleitungen; danach `kanalkopie.py`, `finish.py`, `stitch.py`, `drc.py`, `abstand.py`, `abgleich.py`. Einzelne Nacharbeiten von Hand (N-Leiter zum Netzteil, GND-Bahn vom Messwandler, kupferfreie Tasche neben dem Wächter) stehen nur in der Platine. Die fertigen `.kicad_pcb` sind deshalb die maßgebliche Quelle für das Layout, `design.py` für Bauteile, Netze und Platzierung.
 
 Freerouting (`freerouting.jar`, v1.9) wird nicht mitgeliefert: in `gen/` ablegen oder `FREEROUTING=/pfad/freerouting.jar` setzen; unter Linux ohne Bildschirm mit `xvfb-run`.

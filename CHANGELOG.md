@@ -1,5 +1,18 @@
 # Änderungen
 
+## v1.2 – 12.12.2026 (Durchsicht der Grundplatine vor dem ersten Muster)
+Frontplatine und Gehäuse unverändert.
+- **ISO7762 richtig angeschlossen** (Pinbelegung nach TI-Datenblatt; vorher Masse und Kanäle vertauscht). Rückkanal IRQ meldet jetzt den Zustand von /OE (Ausgänge freigegeben / Wächter oder Netzteil aus).
+- **Wächter 74LVC1G123DCT:** richtiger Footprint (SSOP-8 2,95 × 2,8 mm statt SOT-23-8), neu platziert, GND angeschlossen; Trigger an der fallenden Flanke von LATCH.
+- **Laststrompfade fest und breit verlegt:** Ux/Nx-Zuleitung 1,0–1,6 mm mit vier Durchkontaktierungen, Stromsensor ohne Lagenwechsel, je Kanal 0,6–0,7 mm. Vorher lief ein Kanal über eine 0,18 mm breite Umleitung.
+- **Abstände:** Sperrstreifen zwischen den Kanälen (mindestens 0,85 mm statt stellenweise 0,26 mm), Ux-Zuleitung ↔ Nx vor der Sicherung 2,5 mm (Engstelle 1,5 mm) statt 0,85 mm, Regel L/N ↔ Ux von 4 auf 6 mm.
+- **KNX-Insel von Hand verlegt:** alle sechs Isolator-Leitungen zu X1 angeschlossen (LATCH und IRQ fehlten), 1-Wire-Schutz (U4, R6) auf die Unterseite unter die 1-Wire-Klemme.
+- **Versorgung:** Ferritperle L1 statt Schottky-Diode D1 hinter dem Netzteil (volle 5 V für ACS724 und TLP3910).
+- **Shunt 0,22 Ω** statt 0,47 Ω: Abschaltung bei ca. 2,7 A statt 1,3 A (mehrere Antriebe je Kanal).
+- Steuerleitungen aller Kanäle sind Kopien von Kanal 1 bzw. 2.
+- Neue Prüfskripte `gen/abstand.py` (unabhängige Abstandsmessung), `gen/abgleich.py` (Platine gegen `design.py`), `gen/kanalkopie.py`.
+- Doku: Belastbarkeit, Erstinbetriebnahme Schritt für Schritt, Firmware-Regeln für die Basis.
+
 ## v1.1 – 12.12.2026
 - Gehäuse nach gemeinsamer Vorgabe: Basis 22 mm, Schulter 44 mm, Front 58,8 mm (wie Dimmer); Klemmenblenden oben/unten (nur Klemmen und KNX-Stecker sichtbar, Hebel frei); runde Tastenkappen statt Federzungen.
 - Neu aufgebaut nach Designrichtlinie 4. Fassung, weiterhin 6 TE mit 12 Kanälen.
