@@ -1,0 +1,94 @@
+"""Custom footprints for the HZA (Heizungsaktor) project."""
+from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path
+import os, uuid, re
+
+LIB = str(LIBDIR)
+
+
+def _u():
+    return str(uuid.uuid4())
+
+
+def wago2601(n):
+    """WAGO 2601-11xx, lever, 0 deg conductor entry (parallel to PCB), pitch 3.5 mm.
+    Origin = pole 1 on the conductor entry face (board edge). Pins go into +Y.
+    NOTE: pin-row offsets (6.0/11.0 mm) are an assumption -> verify with WAGO drawing."""
+    name = f'WAGO_2601-11{n:02d}_1x{n:02d}_P3.50mm_Lever'
+    w0, w1 = -2.5, 3.5 * (n - 1) + 2.5
+    lines = [f'(footprint "{name}" (version 20221018) (generator hza)',
+             '  (layer "F.Cu")',
+             f'  (descr "WAGO 2601-11{n:02d} PCB terminal block, lever, 1.5mm2, P3.5mm, 0deg entry. Pin offsets ASSUMED - verify")',
+             '  (tags "WAGO 2601 lever terminal")',
+             '  (attr through_hole)',
+             f'  (fp_text reference "REF**" (at {w1/2-1.25:.2f} 18.2) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))',
+             f'  (fp_text value "{name}" (at {w1/2-1.25:.2f} 8.5) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+             f'  (fp_rect (start {w0} 0) (end {w1} 16.58) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS"))',
+             f'  (fp_rect (start {w0} 0) (end {w1} 16.58) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))',
+             f'  (fp_rect (start {w0+0.05} -0.25) (end {w1-0.05} 16.83) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))',
+             f'  (fp_poly (pts (xy -0.8 -0.2) (xy 0.8 -0.2) (xy 0 1.2)) (stroke (width 0.1) (type solid)) (fill solid) (layer "F.SilkS"))',
+             ]
+    for i in range(n):
+        x = 3.5 * i
+        for y in (6.0, 11.0):
+            shape = 'rect' if (i == 0 and y == 6.0) else 'circle'
+            lines.append(f'  (pad "{i+1}" thru_hole {shape} (at {x:.2f} {y:.2f}) (size 1.9 1.9) (drill 1.2) (layers "*.Cu" "*.Mask"))')
+    lines.append(')')
+    return name, '\n'.join(lines) + '\n'
+
+
+def sot223_hv():
+    src = open('/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty/SOT-223-3_TabPin2.kicad_mod').read()
+    # drop the small middle drain lead (Infineon CoolMOS SOT-223: clipped centre lead -> creepage)
+    out = []
+    for ln in src.splitlines():
+        if re.search(r'\(pad "2" smd roundrect \(at -3.15 0\)', ln):
+            continue
+        out.append(ln)
+    txt = '\n'.join(out)
+    txt = txt.replace('(footprint "SOT-223-3_TabPin2"', '(footprint "SOT-223-3_TabPin2_HV"')
+    return 'SOT-223-3_TabPin2_HV', txt + '\n'
+
+
+def knx_conn():
+    # Original aus der OpenKNX-KiCad-Lib (github.com/OpenKNX), falls daneben ausgecheckt; sonst vorhandene Kopie
+    p = ROOT.parent / 'OpenKNX-KiCad-Lib' / 'OpenKNX.pretty' / 'KNX_Connector.kicad_mod'
+    if not p.exists():
+        p = LIBDIR / 'KNX_Connector.kicad_mod'
+    src = open(p).read()
+    return 'KNX_Connector', src
+
+
+def fuse2410():
+    name='Fuse_2410_6125Metric'
+    t=f'''(footprint "{name}" (version 20221018) (generator hza)
+  (layer "F.Cu")
+  (descr "SMD Sicherung 2410 (6,1x2,5mm), z.B. Littelfuse 0443 Serie 250V")
+  (attr smd)
+  (fp_text reference "REF**" (at 0 -2.2) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+  (fp_text value "{name}" (at 0 2.2) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+  (fp_rect (start -3.05 -1.25) (end 3.05 1.25) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))
+  (fp_rect (start -4.0 -1.75) (end 4.0 1.75) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+  (fp_line (start -1.6 -1.4) (end 1.6 -1.4) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
+  (fp_line (start -1.6 1.4) (end 1.6 1.4) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
+  (pad "1" smd roundrect (at -2.85 0) (size 1.8 2.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))
+  (pad "2" smd roundrect (at 2.85 0) (size 1.8 2.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))
+)
+'''
+    return name, t
+
+
+def write_all():
+    os.makedirs(LIB, exist_ok=True)
+    names = {}
+    for n in (2, 3, 4, 12):
+        nm, txt = wago2601(n)
+        open(os.path.join(LIB, nm + '.kicad_mod'), 'w').write(txt)
+        names[n] = nm
+    for f in (sot223_hv, knx_conn, fuse2410):
+        nm, txt = f()
+        open(os.path.join(LIB, nm + '.kicad_mod'), 'w').write(txt)
+    return names
+
+
+if __name__ == '__main__':
+    print(write_all())

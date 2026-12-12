@@ -1,0 +1,96 @@
+"""Fertigungsdaten für JLCPCB: Gerber+Bohrdaten (ZIP), BOM und Bestückungsliste (CPL)."""
+from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path
+import subprocess, csv, os, shutil, zipfile, collections
+import design
+from design import PT
+
+OUT = str(FAB)
+HAND = {'XIAO': 'Modul – von Hand löten (Seeed XIAO RP2040)',
+        'NANOBCU': 'Modul NanoBCU V2 (OpenKNX) – von Hand',
+        'MH': None}
+PASSIVE = {  # gängige JLCPCB-Basic-Teile – vor Bestellung prüfen
+    ('R0603', '10k'): 'C25804', ('R0603', '1k'): 'C21190', ('R0603', '6.8k'): 'C23212', ('R0603', '33R'): 'C23140',
+    ('R0603', '150R'): 'C22808', ('R0603', '1.8k'): 'C4177', ('R0603', '5.1k'): 'C23186', ('R0603', '20k'): 'C4184',
+    ('R0603', '100k'): 'C25803', ('R0603', '2.2k'): 'C4190', ('R0603', '4.7k'): 'C23162', ('R0603', '47R'): 'C23182',
+    ('R0603', '6.2k'): 'C4260', ('R0603', '470k'): 'C23178',
+    ('R0402', '10k'): 'C25744', ('R0402', '1k'): 'C11702', ('R0402', '100k'): 'C25741', ('R0402', '4.7k'): 'C25900',
+    ('R0402', '2.2k'): 'C25879', ('R0402', '470k'): 'C25790',
+    ('C0402', '100nF'): 'C1525', ('C0402', '1nF'): 'C1523', ('C0603', '100nF'): 'C14663', ('C0603', '1nF'): 'C21122',
+    ('C0603', '47nF'): 'C1622', ('C0805', '10uF'): 'C15850',
+}
+THT_HINT = ('WAGO', 'HDR', 'TR5', 'MOV', 'KNX', 'HLK')
+
+
+def run(*a):
+    r = subprocess.run(a, capture_output=True, text=True)
+    if r.returncode:
+        print(r.stdout, r.stderr)
+        raise SystemExit(1)
+
+
+def board(B):
+    pcb = pcb_path(B.name)
+    d = os.path.join(OUT, B.name)
+    g = os.path.join(d, 'gerber')
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(g)
+    run('kicad-cli', 'pcb', 'export', 'gerbers', '-o', g + '/', '-l',
+        'F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts', '--subtract-soldermask', pcb)
+    run('kicad-cli', 'pcb', 'export', 'drill', '-o', g + '/', '--excellon-separate-th', '--generate-map',
+        '--map-format', 'pdf', pcb)
+    z = os.path.join(d, f'{B.name}_gerber_JLCPCB.zip')
+    with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for f in sorted(os.listdir(g)):
+            if not f.endswith('.pdf'):
+                zf.write(os.path.join(g, f), f)
+    pos = os.path.join(d, 'pos_kicad.csv')
+    run('kicad-cli', 'pcb', 'export', 'pos', '-o', pos, '--format', 'csv', '--units', 'mm', '--side', 'both', pcb)
+    P = {r['Ref']: r for r in csv.DictReader(open(pos))}
+    os.remove(pos)
+    # BOM grouped by part+value+lcsc
+    grp = collections.OrderedDict()
+    hand = []
+    for c in B.comps:
+        p = PT[c.part]
+        if c.part == 'MH':
+            continue
+        lcsc = c.lcsc if c.lcsc is not None else p['lcsc']
+        lcsc = lcsc or PASSIVE.get((c.part, c.val), '')
+        fpn = p['fp'].split(':')[1]
+        if c.part in HAND or any(c.part.startswith(h) for h in THT_HINT):
+            hand.append((c.ref, c.val, p['mpn'] or p['desc'], fpn, lcsc, HAND.get(c.part) or 'THT – JLC-THT-Bestückung oder von Hand'))
+            continue
+        k = ('Taster' if c.part == 'SW' else c.val, fpn, lcsc, p['mpn'] or p['desc'])
+        grp.setdefault(k, []).append(c.ref)
+    with open(os.path.join(d, f'{B.name}_BOM_JLCPCB.csv'), 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'Beschreibung', 'Stückzahl'])
+        for (val, fpn, lcsc, mpn), refs in grp.items():
+            w.writerow([val, ','.join(refs), fpn, lcsc, mpn, len(refs)])
+    with open(os.path.join(d, f'{B.name}_Handbestueckung.csv'), 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['Designator', 'Wert', 'Teil', 'Footprint', 'LCSC Part #', 'Hinweis'])
+        for row in hand:
+            w.writerow(row)
+    smd = set(r for refs in grp.values() for r in refs)
+    with open(os.path.join(d, f'{B.name}_CPL_JLCPCB.csv'), 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
+        for ref in sorted(smd, key=lambda r: (r.rstrip('0123456789'), int(''.join(ch for ch in r if ch.isdigit()) or 0))):
+            r = P.get(ref)
+            if not r:
+                print('kein pos für', ref)
+                continue
+            w.writerow([ref, f"{float(r['PosX']):.3f}mm", f"{float(r['PosY']):.3f}mm",
+                        'Top' if r['Side'] == 'top' else 'Bottom', f"{float(r['Rot']):.0f}"])
+    missing = sorted(set(k[2] == '' for k in grp))
+    nol = [(k[0], k[3]) for k in grp if not k[2]]
+    print(B.name, 'SMD-Positionen', len(smd), 'Hand/THT', len(hand), 'ohne LCSC-Nr.:', len(nol))
+    return nol
+
+
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    for B in (design.base_board(), design.front_board()):
+        for v in board(B):
+            print('   ', v)

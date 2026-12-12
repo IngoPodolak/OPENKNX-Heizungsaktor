@@ -1,0 +1,15 @@
+OpenKNX-Heizungsaktor HZA-12
+Copyright (c) 2026 IngoPodolak
+
+Hardware-Entwurf (Ordner hardware/, gehaeuse/, docs/):
+  CERN Open Hardware Licence Version 2 – Strongly Reciprocal
+  SPDX-License-Identifier: CERN-OHL-S-2.0
+  Volltext: https://ohwr.org/cern_ohl_s_v2.txt
+
+Software (Ordner generator/):
+  GNU General Public License v3.0 or later
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Volltext: https://www.gnu.org/licenses/gpl-3.0.txt
+
+Diese Unterlagen werden ohne jede Gewährleistung bereitgestellt. Geräte mit
+Netzspannung dürfen nur von Elektrofachkräften aufgebaut und installiert werden.

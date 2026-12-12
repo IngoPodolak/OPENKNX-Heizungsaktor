@@ -1,0 +1,10 @@
+(version 1)
+(rule "Pads HV-Kleinsignal (Gehaeuseabstand massgebend)"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.insideCourtyard('Q51') && B.insideCourtyard('Q51')) || (A.insideCourtyard('Q52') && B.insideCourtyard('Q52')) || (A.insideCourtyard('U51') && B.insideCourtyard('U51')) || (A.insideCourtyard('U1') && B.insideCourtyard('U1')))")
+  (constraint clearance (min 0.3mm)))
+(rule "ACS724 Primaerseite (UX_FU/UX_F gleiches Potential)"
+  (condition "A.insideCourtyard('U1') && B.insideCourtyard('U1') && A.NetClass == 'HV' && B.NetClass == 'HV'")
+  (constraint clearance (min 0.25mm)))
+(rule "verstaerkte Isolierung Netz <-> SELV"
+  (condition "(A.NetClass == 'HV' || A.NetClass == 'FLOAT') && B.NetClass == 'Default'")
+  (constraint clearance (min 6.4mm)))

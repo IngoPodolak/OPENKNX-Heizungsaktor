@@ -1,0 +1,12 @@
+*.kicad_prl
+*-backups/
+*.bak
+*.lck
+fp-info-cache
+_autosave-*
+generator/*.so
+generator/__pycache__/
+generator/freerouting.jar
+*.dsn
+*.ses
+*.rpt

@@ -1,0 +1,5 @@
+Designator,Wert,Teil,Footprint,LCSC Part #,Hinweis
+U1,XIAO RP2040,"Seeed Studio XIAO RP2040 (RP2040, 2MB Flash, USB-C)",XIAO_RP2040,,Modul – von Hand löten (Seeed XIAO RP2040)
+J2,KNX,KNX-Busklemme rot/schwarz (WAGO 243-211),KNX_Connector,,THT – JLC-THT-Bestückung oder von Hand
+J3,NanoBCU V2,OpenKNX NanoBCU V2 (NCN5130) – Buchsenleiste 1x7,PinSocket_1x07_P2.54mm_Vertical,,Modul NanoBCU V2 (OpenKNX) – von Hand
+J5,zur Basisplatine,"Stiftleiste 2x8 RM2,54",PinHeader_2x08_P2.54mm_Vertical,C68234,THT – JLC-THT-Bestückung oder von Hand
