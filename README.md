@@ -6,7 +6,7 @@ KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantrie
 
 ![Gehäuse](gehaeuse/HZA12_Gehaeuse_Vorschau.png)
 
-> **v2.0 (12.12.2026):** Grundplatine mit **Triac-Ausgängen** wie bei gekauften Heizungsaktoren – deutlich weniger Bauteile, nur noch einseitige SMD-Bestückung. Die MOSFET-Fassung ist als Git-Tag `v1.2-mosfet` erhalten.
+> **v2.0 (12.12.2026):** Grundplatine mit **Triac-Ausgängen** wie bei gekauften Heizungsaktoren – deutlich weniger Bauteile, nur noch einseitige SMD-Bestückung. Die MOSFET-Fassung ist im Branch `v1.2-mosfet` erhalten.
 
 > **Status:** Entwurf v2.0 – noch nicht als Muster gebaut, Firmware fehlt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
 > ⚠️ 230-V-Gerät: Aufbau, Prüfung und Einbau nur durch eine Elektrofachkraft. Prototyp ohne Zulassung.

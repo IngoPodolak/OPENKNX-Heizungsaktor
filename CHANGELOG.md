@@ -1,7 +1,7 @@
 # Änderungen
 
 ## v2.0 – 12.12.2026 (Triac-Ausgänge)
-Frontplatine und Gehäuse unverändert. Die MOSFET-Fassung bleibt als Git-Tag `v1.2-mosfet` erhalten.
+Frontplatine und Gehäuse unverändert. Die MOSFET-Fassung bleibt im Branch `v1.2-mosfet` erhalten.
 - **Ausgänge mit Triacs** (BT137S-600D, DPAK) statt Gleichrichter + MOSFET + Photovoltaik-Treiber + Selbsthaltung – wie bei gekauften Heizungsaktoren. 86 statt 154 Bauteile auf der Grundplatine.
 - **Nur noch Wechselspannung** an Ux (24 V AC oder 230 V AC).
 - **Logik der Basis auf Ux-Potential:** Der TLC5925 zieht den Zündstrom direkt aus den Gates, Optokoppler je Kanal entfallen. Verstärkt getrennt sind die KNX-Insel (8,0 mm, ISO7762) und der Netzteil-Eingang.
