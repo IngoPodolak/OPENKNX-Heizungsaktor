@@ -46,6 +46,8 @@ def project_file(path, name, classes):
         'Default': dict(clearance=0.13, track_width=0.18, via_diameter=0.6, via_drill=0.3),
         'FLOAT': dict(clearance=0.2, track_width=0.3, via_diameter=0.8, via_drill=0.4),
         'HV': dict(clearance=0.8, track_width=0.5, via_diameter=1.0, via_drill=0.5),
+        'NETZ': dict(clearance=0.8, track_width=0.5, via_diameter=1.0, via_drill=0.5),
+        'KNX': dict(clearance=0.15, track_width=0.25, via_diameter=0.6, via_drill=0.3),
         'PWR': dict(clearance=0.13, track_width=0.3, via_diameter=0.8, via_drill=0.4),
     }
     for cname, d in defs.items():
@@ -83,10 +85,10 @@ def add_slot(board, x0, y0, x1, y1):
     board.Add(s)
 
 
-def add_keepout(board, pts, name='keepout', layers=('F.Cu', 'B.Cu')):
+def add_keepout(board, pts, name='keepout', layers=('F.Cu', 'B.Cu'), tracks=True):
     z = pcbnew.ZONE(board)
     z.SetIsRuleArea(True)
-    z.SetDoNotAllowTracks(True)
+    z.SetDoNotAllowTracks(tracks)
     z.SetDoNotAllowVias(True)
     z.SetDoNotAllowCopperPour(True)
     z.SetDoNotAllowPads(False)
@@ -252,70 +254,85 @@ def legalize(board, B):
 
 # ------------------------------------------------------------------ base extras
 def base_extra(board, nets):
+    """Grundplatine v1.1: Slots, Sperrflächen (Trennung HV / Netz / Basis-SELV / KNX-Insel), feste HV-Leitungen."""
     W, H = 101.0, 86.0
     cs = [21.0 + 6.6 * i for i in range(12)]
-    # isolation slots under reinforced-isolation parts (SELV <-> mains)
+    # --- Frässchlitze unter den Trennbauteilen
     for c in cs:
-        add_slot(board, c - 1.4, 54.1, c + 1.4, 55.1)
-    add_slot(board, 8.0, 54.1, 16.0, 55.1)        # ACS724
-    add_slot(board, 1.4, 54.1, 4.6, 55.1)         # LTV-814S
-    add_slot(board, 43.4, 70.5, 44.6, 85.0)       # HLK-2M05 between AC and DC pins
-    # barrier keepouts (no copper between SELV and mains)
-    add_keepout(board, [(0, 51.3), (W, 51.3), (W, 58.2), (0, 58.2)], 'Barriere Netz/SELV')
-    add_keepout(board, [(0, 66.6), (43.3, 66.6), (43.3, 86), (37.6, 86), (37.6, 72.9), (0, 72.9)], 'Barriere Netzteil')
-    # channel separation strips (functional insulation between channels)
+        add_slot(board, c - 1.4, 54.1, c + 1.4, 55.1)          # TLP3910
+    add_slot(board, 8.0, 54.1, 16.0, 55.1)                      # ACS724
+    add_slot(board, 71.6, 75.0, 73.6, 85.0)                     # ISO7762 (KNX-Insel <-> Basis-SELV)
+    add_slot(board, 49.8, 69.0, 51.0, 85.0)                     # Netzteil: Netz <-> Basis-SELV
+    # --- Barriere HV <-> SELV (beide Lagen), links bleibt der Kanal für die Ux/Nx-Leitungen frei (nur Unterseite)
+    add_keepout(board, [(3.2, 50.6), (W, 50.6), (W, 58.9), (3.2, 58.9)], 'Barriere HV/SELV')
+    add_keepout(board, [(0, 50.6), (3.2, 50.6), (3.2, 62.6), (0, 62.6)], 'HV-Kanal links (oben frei)', layers=('F.Cu',))
+    add_keepout(board, [(3.2, 58.9), (11.4, 58.9), (11.4, 62.6), (3.2, 62.6)], 'Abstand HV-Kanal', layers=('B.Cu',))
+    # --- Barriere Ux/Netz (unten) <-> SELV-Band und Basis-SELV
+    add_keepout(board, [(3.2, 62.6), (46.6, 62.6), (46.6, 70.4), (3.2, 70.4)], 'Barriere unten')
+    add_keepout(board, [(0, 62.6), (3.2, 62.6), (3.2, 70.4), (0, 70.4)], 'Barriere unten links', layers=('F.Cu',))
+    add_keepout(board, [(46.6, 62.6), (54.3, 62.6), (54.3, H), (46.6, H)], 'Barriere Netzteil')
+    add_keepout(board, [(18.5, 70.4), (36.0, 70.4), (36.0, H), (18.5, H)], 'Netz nur oben', layers=('B.Cu',))
+    add_keepout(board, [(0, 85.45), (W, 85.45), (W, H), (0, H)], 'Rand unten')
+    add_keepout(board, [(3.2, 58.9), (17.5, 58.9), (17.5, 60.4), (3.2, 60.4)], 'keine Vias an ACS724', tracks=False)
+    # --- KNX-Insel (funktionale Trennung, >= 2 mm)
+    add_keepout(board, [(70.6, 62.6), (75.4, 62.6), (75.4, H), (70.6, H)], 'Trennung KNX-Insel')
+    add_keepout(board, [(70.6, 62.4), (W, 62.4), (W, 64.5), (70.6, 64.5)], 'Trennung KNX-Insel oben')
+    # --- Kanaltrennung
     for c in cs[:-1]:
         x = c + 3.3
         add_keepout(board, [(x - 0.25, 17.0), (x + 0.25, 17.0), (x + 0.25, 48.4), (x - 0.25, 48.4)], 'Kanaltrennung')
-    # pre-routed buses (locked)
-    npins = [8.75] + [13.75 + 7 * k + 3.5 for k in range(6)] + [57.25 + 7 * k + 3.5 for k in range(6)]
+    # --- feste Leitungen: NX-Sammelschiene, Ux-Schiene, Abgänge
+    npins = [13.75 + 7 * k + 3.5 for k in range(6)] + [57.25 + 7 * k + 3.5 for k in range(6)]
     track(board, 'NX', 'B.Cu', [(npins[0], 3.0), (npins[-1], 3.0)], 1.5)
     for x in npins:
         track(board, 'NX', 'B.Cu', [(x, 3.0), (x, 6.0)], 1.2)
     track(board, 'UX_F', 'B.Cu', [(9.0, 15.0), (cs[-1] + 2.0, 15.0)], 2.0)
-    # NX trunk along left edge (bottom) down to the supply-sense opto
-    track(board, 'NX', 'B.Cu', [(npins[0], 3.0), (2.0, 3.0), (2.0, 47.6)], 1.0)
-    via(board, 'NX', 2.0, 47.6)
-    track(board, 'NX', 'F.Cu', [(2.0, 47.6), (1.73, 48.4), (1.73, 49.85)], 0.6)
-    # OUT_k: terminal A_k (lower pin) -> bridge AC pin 4
+    # Nx von der Eingangsklemme unten links hoch zur Sammelschiene (Unterseite, linker Rand)
+    track(board, 'NX', 'B.Cu', [(npins[0], 3.0), (2.45, 3.0), (2.45, 71.2), (15.75, 71.2), (15.75, 75.0)], 0.8)
+    track(board, 'NX', 'B.Cu', [(12.25, 71.2), (12.25, 75.0)], 0.8)
+    # Ux von der Eingangsklemme unten links hoch zur Sicherung F1 (Unterseite ganz außen, oben Wechsel auf F.Cu)
+    track(board, 'UX_IN', 'B.Cu', [(5.25, 75.0), (5.25, 73.0), (0.8, 73.0), (0.8, 19.7)], 0.5)
+    track(board, 'UX_IN', 'B.Cu', [(5.25, 73.0), (8.75, 73.0), (8.75, 75.0)], 0.5)
+    via(board, 'UX_IN', 0.8, 19.7, 0.8, 0.4)
+    track(board, 'UX_IN', 'F.Cu', [(0.8, 19.7), (4.9, 19.7)], 0.8)
+    # Abgänge OUT_k: Klemme A_k -> Brücke
     xa = [13.75 + 7 * k for k in range(6)] + [57.25 + 7 * k for k in range(6)]
     for k, (x_a, c) in enumerate(zip(xa, cs)):
-        n = f'OUT{k+1}'
-        track(board, n, 'F.Cu', [(x_a, 11.0), (x_a, 13.4), (c - 2.0, 13.4), (c - 2.0, 17.775)], 0.6)
+        track(board, f'OUT{k+1}', 'F.Cu', [(x_a, 11.0), (x_a, 13.4), (c - 2.0, 13.4), (c - 2.0, 17.775)], 0.6)
     for c in cs:
         via(board, 'UX_F', c + 2.0, 16.25)
         track(board, 'UX_F', 'B.Cu', [(c + 2.0, 15.0), (c + 2.0, 16.25)], 1.0)
         track(board, 'UX_F', 'F.Cu', [(c + 2.0, 16.25), (c + 2.0, 17.775)], 0.8)
     for i, c in enumerate(cs):
-        if i % 2 == 1:   # type B: DCP from bridge(+) down to MOSFET tab via bottom layer
+        if i % 2 == 1:
             n = f'DCP{i+1}'
             track(board, n, 'F.Cu', [(c - 2.0, 23.73), (c - 2.0, 25.0)], 0.6)
             via(board, n, c - 2.0, 25.0)
             track(board, n, 'B.Cu', [(c - 2.0, 25.0), (c - 2.0, 45.6), (c, 47.6)], 0.6)
             via(board, n, c, 47.6)
             track(board, n, 'F.Cu', [(c, 47.6), (c, 45.6)], 0.8)
-    # UX_FU: fuse F1 -> ACS724 IP+ (bottom along x=6.5, then top)
-    track(board, 'UX_FU', 'B.Cu', [(4.6, 24.78), (6.5, 26.68), (6.5, 44.6)], 1.0)
+    # UX_FU: F1 -> ACS724 IP+ (Pins 14,135 ... 17,945)
+    track(board, 'UX_FU', 'B.Cu', [(4.9, 24.78), (6.5, 26.38), (6.5, 44.6)], 1.0)
     via(board, 'UX_FU', 6.5, 44.6)
     track(board, 'UX_FU', 'F.Cu', [(6.5, 44.6), (12.0, 44.6), (14.5, 47.1), (14.5, 48.6)], 1.0)
     track(board, 'UX_FU', 'F.Cu', [(12.635, 48.6), (16.445, 48.6)], 1.0)
     for x in (12.635, 13.905, 15.175, 16.445):
         track(board, 'UX_FU', 'F.Cu', [(x, 48.6), (x, 49.6)], 0.6)
+    # UX_F: Schiene -> ACS724 IP- (Pins 9,055 ... 12,865)
     track(board, 'UX_F', 'B.Cu', [(9.0, 15.0), (9.0, 46.9)], 1.5)
-    track(board, 'UX_F', 'F.Cu', [(3.3375, 31.0), (9.0, 31.0)], 0.6)
-    for k, c in enumerate(cs):
-        track(board, f'LEDK{k+1}', 'F.Cu', [(c + 1.27, 59.35), (c + 1.27, 61.075)], 0.3)
-    via(board, 'UX_F', 9.0, 31.0)
     via(board, 'UX_F', 9.0, 46.9)
     track(board, 'UX_F', 'F.Cu', [(9.0, 46.9), (9.0, 48.6)], 1.0)
     track(board, 'UX_F', 'F.Cu', [(7.555, 48.6), (11.365, 48.6)], 1.0)
     for x in (7.555, 8.825, 10.095, 11.365):
         track(board, 'UX_F', 'F.Cu', [(x, 48.6), (x, 49.6)], 0.6)
-    # GND pour on SELV island (both layers)
-    isl = [(0.3, 58.6), (100.7, 58.6), (100.7, 85.7), (44.4, 85.7), (44.4, 66.4), (0.3, 66.4)]
-    add_zone(board, 'GND', 'B.Cu', isl, 0.3)
-    add_zone(board, 'GND', 'F.Cu', isl, 0.3)
-    # silkscreen texts
+    # --- Masseflächen: Basis-SELV (Band + rechts) und KNX-Insel (GNDK)
+    selv = [(3.6, 59.2), (100.7, 59.2), (100.7, 62.1), (70.3, 62.1), (70.3, 85.7), (54.6, 85.7), (54.6, 62.3), (3.6, 62.3)]
+    add_zone(board, 'GND', 'B.Cu', selv, 0.3)
+    add_zone(board, 'GND', 'F.Cu', selv, 0.3)
+    knx = [(75.7, 64.7), (100.7, 64.7), (100.7, 85.7), (75.7, 85.7)]
+    add_zone(board, 'GNDK', 'B.Cu', knx, 0.3)
+    add_zone(board, 'GNDK', 'F.Cu', knx, 0.3)
+
     def txt(s, x, y, size=1.0, layer=pcbnew.F_SilkS):
         t = pcbnew.PCB_TEXT(board)
         t.SetText(s)
@@ -324,37 +341,24 @@ def base_extra(board, nets):
         t.SetTextThickness(MM(size * 0.15))
         t.SetLayer(layer)
         board.Add(t)
-    txt('HZA-12 Basis v1.0', 80.0, 84.5, 1.2)
-    txt('ACHTUNG 230V', 22.0, 70.0, 1.2)
-    txt('SELV', 30.0, 64.5, 1.0)
+    txt('HZA-12 Basis v1.1', 30.0, 66.5, 1.2)
+    txt('ACHTUNG 230V', 30.0, 68.6, 1.0)
+    txt('KNX/SELV', 90.0, 70.2, 0.8)
     for k, c in enumerate(cs):
         txt(f'{k+1}', c, 50.9, 0.8)
+    for x, s_ in ((5.25, 'Ux'), (8.75, 'Ux'), (12.25, 'Nx'), (15.75, 'Nx'), (24.9, 'L'), (28.4, 'L'), (31.9, 'N'), (35.4, 'N')):
+        txt(s_, x, 71.8 if x > 20 else 74.0, 0.8, pcbnew.B_SilkS if False else pcbnew.F_SilkS)
 
 
 def front_extra(board, nets):
     W, H = 101.0, 43.0
     add_zone(board, 'GND', 'B.Cu', [(0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (0.3, H - 0.3)], 0.25)
     add_zone(board, 'GND', 'F.Cu', [(0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (0.3, H - 0.3)], 0.25)
-    import design as _d
-    for x in _d.LED_X:   # GND-Durchkontaktierung je WS2812 (Pads sonst eingeschlossen)
-        for gx in (x - 0.585, x + 2.415):
-            track(board, 'GND', 'F.Cu', [(gx, 22.05), (gx, 21.25)], 0.3)
-            via(board, 'GND', gx, 21.25, 0.6, 0.3)
-        track(board, 'GND', 'F.Cu', [(x + 0.48, 20.4), (x + 0.48, 19.5)], 0.3)
-        track(board, 'GND', 'F.Cu', [(x - 2.075, 29.575), (x - 2.075, 30.75)], 0.3)
-        via(board, 'GND', x - 2.075, 30.75, 0.6, 0.3)
-        via(board, 'GND', x + 0.48, 19.5, 0.6, 0.3)
-    track(board, 'GND', 'F.Cu', [(59.075, 14.86), (59.725, 14.86)], 0.25)
-    track(board, 'GND', 'F.Cu', [(59.4, 14.86), (59.4, 16.3)], 0.25)
-    via(board, 'GND', 59.4, 16.3, 0.6, 0.3)
-    for yy in (16.65, 18.55):
-        track(board, 'GND', 'F.Cu', [(23.26, yy), (22.1, yy)], 0.3)
-        via(board, 'GND', 22.1, yy, 0.6, 0.3)
-    track(board, 'GND', 'F.Cu', [(65.575, 14.86), (65.575, 16.25)], 0.3)
-    via(board, 'GND', 65.575, 16.25, 0.6, 0.3)
-    for dx in (-0.8, 0.8):          # Wärme-/GND-Vias im Exposed Pad des RP2040
+    for (hx, hy, r) in ((3.0, 33.2, 0.9), (10.5, 33.2, 1.1)):   # Haltestifte USB-C (NPTH) freihalten
+        add_keepout(board, [(hx - r, hy - r), (hx + r, hy - r), (hx + r, hy + r), (hx - r, hy + r)], 'USB-Stift')
+    for dx in (-0.8, 0.8):          # GND-Vias im Exposed Pad des RP2040
         for dy in (-0.8, 0.8):
-            via(board, 'GND', 75.0 + dx, 10.5 + dy, 0.6, 0.3)
+            via(board, 'GND', 27.0 + dx, 8.0 + dy, 0.6, 0.3)
 
     def txt(s, x, y, size=1.0, layer=pcbnew.F_SilkS):
         t = pcbnew.PCB_TEXT(board)
@@ -364,12 +368,19 @@ def front_extra(board, nets):
         t.SetTextThickness(MM(size * 0.15))
         t.SetLayer(layer)
         board.Add(t)
-    from design import LED_X
+    from design import LED_X, X_DEV
     for k, x in enumerate(LED_X):
-        txt(str(k + 1), x, 32.2, 1.0)
-    txt('HZA-12 Front v1.1', 86.0, 41.0, 1.0)
+        txt(str(k + 1), x, 14.9, 1.0)
+    txt('NETZ', X_DEV, 9.0, 0.8)
+    txt('HAND', X_DEV, 14.9, 0.8)
+    txt('PROG', 6.75, 14.9, 0.8)
+    txt('OpenKNX HZA-12 Front v1.1', 80.0, 41.6, 0.9)
 
 
 if __name__ == '__main__':
-    print(build(base_board(), base_extra))
-    print(build(front_board(), front_extra))
+    import sys
+    which = sys.argv[1] if len(sys.argv) > 1 else 'beide'   # base | front | beide  (ACHTUNG: überschreibt das Layout)
+    if which in ('base', 'beide'):
+        print(build(base_board(), base_extra))
+    if which in ('front', 'beide'):
+        print(build(front_board(), front_extra))

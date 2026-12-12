@@ -7,7 +7,7 @@ Alles in diesem Repository wird aus **einer Quelle** erzeugt: `gen/design.py`. S
 |---|---|
 | Bauteiltypen (Symbol-Pins, Footprint, LCSC-Nr.) | `design.py` → `pt(...)`-Einträge oben |
 | Basisplatine (Leistungsteil, Klemmen, Netzteil, 1-Wire) | `design.py` → `base_board()` – Kanalschleife `for i in range(12)`, Kanalraster `c = 21.0 + 6.6·i` |
-| Frontplatine (XIAO, LEDs, Tasten, KNX) | `design.py` → `front_board()`, LED-/Tastenraster `LED_X` |
+| Frontplatine (Controllerfront: RP2040, NanoBCU, RGB-Kette, Tasten, USB-C) | `design.py` → `front_board()`, LED-/Tastenraster `LED_X` |
 | Platinenumriss, Schlitze, Sperrflächen, feste 230-V-Leitungen | `pcb.py` → `base_extra()` / `front_extra()` (Kanalraster dort ebenfalls `21.0 + 6.6·i`) |
 | Netzklassen und Abstände | `design.py` (Netzklassen HV/FLOAT/Default) + `leistung|front */*.kicad_dru` (6,4-mm-Regel) |
 | Eigene Footprints | `fplib.py` → `leistung|front lib/HZA.pretty` |

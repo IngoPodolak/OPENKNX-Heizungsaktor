@@ -1,10 +1,17 @@
 (version 1)
-(rule "Pads HV-Kleinsignal (Gehaeuseabstand massgebend)"
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.insideCourtyard('Q51') && B.insideCourtyard('Q51')) || (A.insideCourtyard('Q52') && B.insideCourtyard('Q52')) || (A.insideCourtyard('U51') && B.insideCourtyard('U51')) || (A.insideCourtyard('U1') && B.insideCourtyard('U1')))")
+# HZA-12 Grundplatine v1.1 – Abstände nach Designrichtlinie (4. Fassung); spätere Regeln haben Vorrang
+(rule "verstaerkte Isolierung Netz/Ux <-> SELV/KNX (8 mm)"
+  (condition "(A.NetClass == 'HV' || A.NetClass == 'FLOAT' || A.NetClass == 'NETZ') && (B.NetClass == 'Default' || B.NetClass == 'KNX')")
+  (constraint clearance (min 8.0mm)))
+(rule "Netzteil-Einspeisung <-> Lastspannung Ux (4 mm)"
+  (condition "A.NetClass == 'NETZ' && (B.NetClass == 'HV' || B.NetClass == 'FLOAT')")
+  (constraint clearance (min 4.0mm)))
+(rule "KNX-Insel <-> Basis-SELV (2 mm, ausser im Isolator)"
+  (condition "A.NetClass == 'KNX' && B.NetClass == 'Default' && !((A.insideCourtyard('U5') && B.insideCourtyard('U5')))")
+  (constraint clearance (min 2.0mm)))
+(rule "Pads innerhalb der Trennbauteile (Gehaeuseabstand massgebend)"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.insideCourtyard('Q51') && B.insideCourtyard('Q51')) || (A.insideCourtyard('Q52') && B.insideCourtyard('Q52')) || (A.insideCourtyard('U51') && B.insideCourtyard('U51')) || (A.insideCourtyard('U1') && B.insideCourtyard('U1')) || (A.insideCourtyard('U5') && B.insideCourtyard('U5')) || (A.insideCourtyard('U101') && B.insideCourtyard('U101')) || (A.insideCourtyard('U201') && B.insideCourtyard('U201')) || (A.insideCourtyard('U301') && B.insideCourtyard('U301')) || (A.insideCourtyard('U401') && B.insideCourtyard('U401')) || (A.insideCourtyard('U501') && B.insideCourtyard('U501')) || (A.insideCourtyard('U601') && B.insideCourtyard('U601')) || (A.insideCourtyard('U701') && B.insideCourtyard('U701')) || (A.insideCourtyard('U801') && B.insideCourtyard('U801')) || (A.insideCourtyard('U901') && B.insideCourtyard('U901')) || (A.insideCourtyard('U1001') && B.insideCourtyard('U1001')) || (A.insideCourtyard('U1101') && B.insideCourtyard('U1101')) || (A.insideCourtyard('U1201') && B.insideCourtyard('U1201')))")
   (constraint clearance (min 0.3mm)))
 (rule "ACS724 Primaerseite (UX_FU/UX_F gleiches Potential)"
-  (condition "A.insideCourtyard('U1') && B.insideCourtyard('U1') && A.NetClass == 'HV' && B.NetClass == 'HV'")
+  (condition "(A.insideCourtyard('U1') && B.insideCourtyard('U1')) && A.NetClass == 'HV' && B.NetClass == 'HV'")
   (constraint clearance (min 0.25mm)))
-(rule "verstaerkte Isolierung Netz <-> SELV"
-  (condition "(A.NetClass == 'HV' || A.NetClass == 'FLOAT') && B.NetClass == 'Default'")
-  (constraint clearance (min 6.4mm)))

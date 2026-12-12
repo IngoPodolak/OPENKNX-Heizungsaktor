@@ -1,5 +1,16 @@
 # Änderungen
 
+## v1.1 – 12.12.2026
+- Neu aufgebaut nach Designrichtlinie 4. Fassung, weiterhin 6 TE mit 12 Kanälen.
+- Front = gemeinsame Controllerfront: RP2040 + W25Q128 diskret, NanoBCU V2, USB-C stehend nach vorne, BOOT/RESET, 14 RGB-Lichtpunkte (12 Kanäle, NETZ, HAND), 13 Taster über 74HC165, DS2484 für 1-Wire.
+- Basis ohne Controller: TLC5925 + MCP3202 am SPI hinter ISO7762, Wächter 74LVC1G123 → Ausfallzustand „alle Kanäle stromlos“.
+- Anschlüsse nach Richtlinie: unten Ux Ux Nx Nx | L L N N | KNX | 1-Wire, oben 12 × A/N.
+- Netzteil HLK-2M05 auf der Unterseite, Basis beidseitig bestückt.
+- Ux-Optokoppler entfällt („Ux fehlt“ über Summenstrom).
+- 8 mm Netz ↔ Kleinspannung, 4 mm L/N ↔ Ux, 2 mm Basis ↔ KNX als DRC-Regeln.
+- Gehäuse angepasst: Servicefeld mit USB-C vorne, 14 Lichtpunkte, KNX-Klemme unten in der Schulter, Basis ohne Schraubdome.
+- Generator: Ordner wie beim Schaltaktor (`leistung/`, `front/`, `fertigung/`, `gehaeuse/`), neue Hilfsskripte `route_base.sh`, `route_front.sh`, `fr_continue.sh`.
+
 ## 2026-12-12 (Designrichtlinie 4. Fassung)
 - Nur noch ein Controller je Gerät: der RP2040 der Controllerfront. Die Basis hat keinen Mikrocontroller mehr.
 - Front steuert die Basis über SPI durch einen ISO7762 (4 hin / 2 zurück) auf der Basis; Ausgaberegister, Messwandler und Eingangskette direkt am SPI.

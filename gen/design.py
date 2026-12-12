@@ -129,6 +129,24 @@ pt('USBCV', 'J', [('A4', 'VBUS', 'L'), ('B9', 'VBUS', 'L'), ('A9', 'VBUS', 'L'),
                   ('A5', 'CC1', 'R'), ('B5', 'CC2', 'R'), ('A8', 'SBU1', 'R'), ('B8', 'SBU2', 'R'),
                   ('A1', 'GND', 'L'), ('B1', 'GND', 'L'), ('A12', 'GND', 'L'), ('B12', 'GND', 'L'), ('S1', 'SHIELD', 'L')],
    'Connector_USB:USB_C_Receptacle_G-Switch_GT-USB-7051x', 'USB-C vertikal', 'G-Switch GT-USB-7051A USB-C senkrecht (nach vorne)', 'C2843970')
+pt('ISO7762', 'U', [('1', 'VCC1', 'L'), ('2', 'GND1', 'L'), ('3', 'INA', 'L'), ('4', 'INB', 'L'), ('5', 'INC', 'L'),
+                    ('6', 'IND', 'L'), ('7', 'OUTE', 'L'), ('8', 'OUTF', 'L'),
+                    ('16', 'VCC2', 'R'), ('15', 'GND2', 'R'), ('14', 'OUTA', 'R'), ('13', 'OUTB', 'R'), ('12', 'OUTC', 'R'),
+                    ('11', 'OUTD', 'R'), ('10', 'INE', 'R'), ('9', 'INF', 'R')],
+   'Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm', 'ISO7762DW', 'TI ISO7762DW 6-Kanal-Digitalisolator 4/2, verstärkt (Pinbelegung prüfen)', '')
+pt('MCP3202', 'U', [('1', '~CS', 'L'), ('2', 'CH0', 'L'), ('3', 'CH1', 'L'), ('4', 'VSS', 'L'),
+                    ('8', 'VDD', 'R'), ('7', 'CLK', 'R'), ('6', 'DOUT', 'R'), ('5', 'DIN', 'R')],
+   'Package_SO:MSOP-8_3x3mm_P0.65mm', 'MCP3202-CI/MS', 'Microchip MCP3202 12-bit ADC 2 Kanäle SPI', '')
+pt('LVC1G123', 'U', [('1', '~A', 'L'), ('2', 'B', 'L'), ('3', '~CLR', 'L'), ('4', 'GND', 'L'),
+                     ('8', 'VCC', 'R'), ('7', 'RCext', 'R'), ('6', 'Cext', 'R'), ('5', 'Q', 'R')],
+   'Package_TO_SOT_SMD:SOT-23-8', 'SN74LVC1G123DCT', 'TI SN74LVC1G123 retriggerbares Monoflop (Wächter)', '')
+pt('LVC1G04', 'U', [('2', 'A', 'L'), ('4', 'Y', 'R'), ('5', 'VCC', 'T'), ('3', 'GND', 'B'), ('1', 'NC', 'L')],
+   'Package_TO_SOT_SMD:SOT-23-5', 'SN74LVC1G04DBV', 'Inverter', 'C7827')
+pt('HDR2x7', 'J', [(str(i), str(i), 'L' if i % 2 else 'R') for i in range(1, 15)],
+   'Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical', 'X1 2x7', 'Stiftleiste 2x7 RM2,54 (X1, Flachband 14-pol.)', '')
+pt('W25Q128', 'U', [('1', '~CS', 'L'), ('6', 'CLK', 'L'), ('5', 'DI(IO0)', 'L'), ('2', 'DO(IO1)', 'L'),
+                    ('3', '~WP(IO2)', 'R'), ('7', '~HOLD(IO3)', 'R'), ('8', 'VCC', 'R'), ('4', 'GND', 'R')],
+   'Package_SO:SOIC-8_5.23x5.23mm_P1.27mm', 'W25Q128JVSIQ', 'Winbond W25Q128JVSIQ 128Mbit QSPI', 'C97521')
 pt('TP', 'TP', [('1', '', 'T')], 'TestPoint:TestPoint_Pad_D1.0mm', 'TP', 'Testpunkt')
 pt('MH', 'MH', [], 'MountingHole:MountingHole_2.7mm_M2.5', 'M2.5', 'Befestigungsloch')
 
@@ -171,14 +189,14 @@ class Board:
 
 # ============================================================== BASE BOARD
 def base_board():
+    """Grundplatine HZA-12 v1.1 (Designrichtlinie 4. Fassung): kein Mikrocontroller, SPI der Front über ISO7762.
+    Unten (Eingänge): Ux Ux Nx Nx · L L N N · Netzteil · [Basis-SELV] · [KNX-Insel: X1, KNX, 1-Wire].  Oben: Kanäle 1-12."""
     B = Board('HZA12_Base', 101.0, 86.0)
     W, H = B.w, B.h
     hv = B.netclass
 
-    # ---------------- terminals (top row: Ux/Nx + 12 channels A/N)
-    B.add('J1', 'WAGO2', {'1': 'UX_IN', '2': 'NX'}, 'Ux / Nx', (5.25, 0.0, 0, 'F'), 'Klemmen')
-    j2 = {}
-    j3 = {}
+    # ---------------- top row: 12 channels A/N (Abgänge)
+    j2, j3 = {}, {}
     for k in range(6):
         j2[str(2 * k + 1)] = f'OUT{k+1}'
         j2[str(2 * k + 2)] = 'NX'
@@ -186,31 +204,25 @@ def base_board():
         j3[str(2 * k + 2)] = 'NX'
     B.add('J2', 'WAGO12', j2, 'K1-K6 (A/N)', (13.75, 0.0, 0, 'F'), 'Klemmen')
     B.add('J3', 'WAGO12', j3, 'K7-K12 (A/N)', (57.25, 0.0, 0, 'F'), 'Klemmen')
-    # bottom row: L L N N  (rot 180, origin = pole 1)
-    B.add('J4', 'WAGO4', {'1': 'L_IN', '2': 'L_IN', '3': 'N_IN', '4': 'N_IN'}, 'L / N 230V', (15.75, H, 180, 'F'), 'Klemmen')
+    # ---------------- bottom row (Eingänge, rot 180, origin = pole 1)
+    # Ux Ux Nx Nx  (links -> rechts x 5.25 / 8.75 / 12.25 / 15.75)
+    B.add('J1', 'WAGO4', {'1': 'NX', '2': 'NX', '3': 'UX_IN', '4': 'UX_IN'}, 'Ux Ux Nx Nx', (15.75, H, 180, 'F'), 'Klemmen')
+    # L L N N  (x 24.9 / 28.4 / 31.9 / 35.4)
+    B.add('J4', 'WAGO4', {'1': 'N_IN', '2': 'N_IN', '3': 'L_IN', '4': 'L_IN'}, 'L L N N', (35.4, H, 180, 'F'), 'Klemmen')
 
-    # ---------------- Ux path
-    B.add('F1', 'TR5_4A', {'1': 'UX_IN', '2': 'UX_FU'}, 'TR5 4A T', (4.6, 19.7, 270, 'F'), 'Ux-Eingang')
+    # ---------------- Ux path (fuse top left, current sensor at the barrier)
+    B.add('F1', 'TR5_4A', {'1': 'UX_IN', '2': 'UX_FU'}, 'TR5 4A T', (4.9, 19.7, 270, 'F'), 'Ux-Eingang')
     B.add('RV1', 'MOV431', {'1': 'NX', '2': 'UX_F'}, '10D431K', (14.8, 19.5, 270, 'F'), 'Ux-Eingang')
     B.add('U1', 'ACS724', {'1': 'UX_FU', '2': 'UX_FU', '3': 'UX_FU', '4': 'UX_FU',
                            '5': 'UX_F', '6': 'UX_F', '7': 'UX_F', '8': 'UX_F',
-                           '10': '+5V', '12': 'I_RAW', '13': 'I_FILT', '15': 'GND', '11': 'GND', '14': 'GND'},
+                           '10': '+5V', '12': 'I_RAW', '13': 'I_FILT', '15': 'GND', '14': 'GND'},
           'ACS724KMATR-12AB-T', (12.0, 54.6, 270, 'F'), 'Strommessung Ux')
-    # Ux presence: bidirectional current source (2x BSS126) + AC opto
-    B.add('Q51', 'BSS126', {'3': 'UX_F', '2': 'SS_A', '1': 'SS_M'}, '', (2.4, 31.0, 0, 'F'), 'Ux-Überwachung')
-    B.add('R51', 'R1206', {'1': 'SS_A', '2': 'SS_M'}, '5.1k', (2.4, 35.2, 90, 'F'), 'Ux-Überwachung')
-    B.add('R52', 'R1206', {'1': 'SS_M', '2': 'SS_B'}, '5.1k', (2.4, 40.2, 90, 'F'), 'Ux-Überwachung')
-    B.add('Q52', 'BSS126', {'3': 'SS_LED', '2': 'SS_B', '1': 'SS_M'}, '', (2.4, 44.6, 0, 'F'), 'Ux-Überwachung')
-    B.add('U51', 'LTV814S', {'1': 'SS_LED', '2': 'NX', '4': 'SUPPLY_SENSE', '3': 'GND'}, '', (3.0, 54.6, 270, 'F'), 'Ux-Überwachung')
-    B.add('R53', 'R0603', {'1': '+3V3', '2': 'SUPPLY_SENSE'}, '10k', (3.0, 62.2, 0, 'F'), 'Ux-Überwachung')
-    B.add('C51', 'C0603', {'1': 'SUPPLY_SENSE', '2': 'GND'}, '1nF', (3.0, 64.0, 0, 'F'), 'Ux-Überwachung')
-    # current sense signal conditioning (SELV)
-    B.add('C52', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (9.0, 62.2, 0, 'F'), 'Strommessung Ux')
-    B.add('C53', 'C0603', {'1': 'I_FILT', '2': 'GND'}, '47nF', (9.0, 64.0, 0, 'F'), 'Strommessung Ux')
-    B.add('R54', 'R0603', {'1': 'I_RAW', '2': 'I_SENSE'}, '10k', (14.2, 62.2, 0, 'F'), 'Strommessung Ux')
-    B.add('R55', 'R0603', {'1': 'I_SENSE', '2': 'GND'}, '20k', (14.2, 64.0, 0, 'F'), 'Strommessung Ux')
+    # (Ux-Überwachung über Optokoppler entfällt in v1.1: Ux wird über den Summenstrom beim Einschalten geprüft)
+    # current sense filter (SELV)
+    B.add('C52', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (16.45, 61.6, 180, 'F'), 'Strommessung Ux')
+    B.add('C53', 'C0603', {'1': 'I_FILT', '2': 'GND'}, '47nF', (13.4, 61.6, 0, 'F'), 'Strommessung Ux')
 
-    # ---------------- 12 switching channels
+    # ---------------- 12 switching channels (unchanged power stage)
     for i in range(12):
         k = i + 1
         c = 21.0 + 6.6 * i
@@ -223,7 +235,7 @@ def base_board():
             B.add(f'Q{b+1}', 'IPN60R600P7S', {'1': G, '2': DCP, '3': SRC}, '', (c, 29.6, 90, 'F'), g)
         else:
             B.add(f'Q{b+1}', 'IPN60R600P7S', {'1': G, '2': DCP, '3': SRC}, '', (c, 42.0, 270, 'F'), g)
-        yc = 34.4 if typeA else 26.4   # cluster top
+        yc = 34.4 if typeA else 26.4
         L, R = c - 1.3, c + 1.3
         B.add(f'R{b+1}', 'R1206', {'1': SRC, '2': DCN}, '0.47R', (L, yc + 2.3, 90, 'F'), g)
         B.add(f'R{b+2}', 'R0402', {'1': SRC, '2': Y}, '1k', (L, yc + 5.6, 90, 'F'), g)
@@ -232,144 +244,180 @@ def base_board():
         B.add(f'D{b+2}', 'ZD15', {'1': G, '2': DCN}, '', (R, yc + 4.9, 90, 'F'), g)
         B.add(f'R{b+3}', 'R0402', {'1': Y, '2': DCN}, '100k', (R, yc + 7.6, 90, 'F'), g)
         B.add(f'R{b+4}', 'R0402', {'1': X, '2': G}, '470k', (R, yc + 9.7, 90, 'F'), g)
-        # TLP3910: LED side down (SELV), output side up (mains)
+        # TLP3910: LED side down (SELV), driven directly by the TLC5925 constant-current sink
         B.add(f'U{b+1}', 'TLP3910', {'1': '+5V', '3': f'LEDK{k}', '6': G, '4': DCN}, '', (c, 54.6, 90, 'F'), g)
-        B.add(f'R{b+5}', 'R0603', {'1': f'LEDK{k}', '2': f'DRV{k}'}, '150R', (c + 1.27, 61.9, 270, 'F'), g)
 
-    # ---------------- SELV driver
-    B.add('U2', 'TLC5925', dict({'2': 'SDO_CHAIN', '3': 'SCK', '4': 'LATCH', '21': 'SSR_OE_N', '23': 'REXT_B',
-                                 '24': '+3V3', '1': 'GND'}, **{str(5 + i): f'DRV{i+1}' for i in range(12)}),
-          'TLC5925', (66.0, 67.9, 0, 'F'), 'SSR-Treiber')
-    B.add('R1', 'R0603', {'1': 'REXT_B', '2': 'GND'}, '1.8k', (70.2, 64.2, 0, 'F'), 'SSR-Treiber')
-    B.add('R2', 'R0603', {'1': '+3V3', '2': 'SSR_OE_N'}, '10k', (70.2, 66.0, 0, 'F'), 'SSR-Treiber')
-    B.add('C1', 'C0603', {'1': '+3V3', '2': 'GND'}, '100nF', (70.2, 62.4, 0, 'F'), 'SSR-Treiber')
-    B.add('J5', 'HDR2x8', {'1': '+5V', '2': '+5V', '3': 'GND', '4': 'GND', '5': '+3V3', '6': 'GND', '7': 'SCK',
-                           '8': 'SDO_CHAIN', '9': 'LATCH', '10': 'SSR_OE_N', '11': 'SUPPLY_SENSE', '12': 'I_SENSE',
-                           '13': 'GND', '14': 'GND', '15': 'I2C_SDA', '16': 'I2C_SCL'}, 'zur Frontplatine', (68.5, 84.0, 90, 'F'), 'Verbindung Front')
+    # ---------------- 230 V supply (L/N) -> HLK-2M05 on the bottom side
+    B.add('RV2', 'MOV561', {'1': 'L_F', '2': 'N_IN'}, '07D561K', (41.0, 78.0, 270, 'F'), 'Netzteil')
+    B.add('F2', 'F2410_500mA', {'1': 'L_IN', '2': 'L_F'}, '0,5A T', (44.4, 79.0, 90, 'F'), 'Netzteil')
+    B.add('PS1', 'HLK2M05', {'1': 'L_F', '2': 'N_IN', '3': 'GND', '4': 'V5_RAW'}, 'HLK-2M05 (Unterseite)',
+          (40.5, 72.5, 0, 'B'), 'Netzteil')
+    B.add('D1', 'B5819W', {'2': 'V5_RAW', '1': '+5V'}, 'B5819W', (57.0, 81.0, 90, 'F'), 'Netzteil')
+    B.add('C2', 'C1206', {'1': '+5V', '2': 'GND'}, '22uF', (59.6, 81.0, 90, 'F'), 'Netzteil')
 
-    # ---------------- 1-Wire (Vorlauf/Rücklauf)
-    B.add('U3', 'DS2484', {'1': 'OW_SLPZ', '2': 'I2C_SDA', '3': 'I2C_SCL', '6': '+3V3', '5': 'OW_IO', '4': 'GND'}, '',
-          (83.0, 75.0, 0, 'F'), '1-Wire')
-    B.add('R3', 'R0603', {'1': '+3V3', '2': 'OW_SLPZ'}, '2.2k', (79.3, 73.4, 0, 'F'), '1-Wire')
-    B.add('R4', 'R0603', {'1': '+3V3', '2': 'I2C_SDA'}, '4.7k', (79.3, 75.2, 0, 'F'), '1-Wire')
-    B.add('R5', 'R0603', {'1': '+3V3', '2': 'I2C_SCL'}, '4.7k', (79.3, 77.0, 0, 'F'), '1-Wire')
-    B.add('C4', 'C0603', {'1': '+3V3', '2': 'GND'}, '100nF', (83.0, 72.4, 0, 'F'), '1-Wire')
-    B.add('R6', 'R1206', {'1': '+3V3', '2': 'OW_VDD'}, '47R', (86.9, 78.4, 90, 'F'), '1-Wire')
-    B.add('U4', 'ESD2', {'1': 'OW_IO', '2': 'OW_VDD', '3': 'GND'}, '', (86.9, 74.6, 0, 'F'), '1-Wire')
-    B.add('J6', 'WAGO3', {'1': 'GND', '2': 'OW_IO', '3': 'OW_VDD'}, '1-Wire GND/DQ/VDD', (98.0, 86.0, 180, 'F'), '1-Wire')
+    # ---------------- Basis-SELV: TLC5925 (12 TLP LEDs), ADC, Wächter, Isolator Seite 2  (alles 5 V)
+    B.add('U2', 'TLC5925', dict({'2': 'B_MOSI', '3': 'B_SCK', '4': 'B_LATCH', '21': 'OE_N', '23': 'REXT_B',
+                                 '24': '+5V', '1': 'GND'}, **{str(5 + i): f'LEDK{i+1}' for i in range(12)}),
+          'TLC5925', (60.6, 66.6, 270, 'F'), 'Ausgabe')
+    B.add('R1', 'R0603', {'1': 'REXT_B', '2': 'GND'}, '1.8k', (55.4, 70.8, 0, 'F'), 'Ausgabe')
+    B.add('R2', 'R0603', {'1': '+5V', '2': 'OE_N'}, '10k', (67.8, 69.2, 0, 'F'), 'Ausgabe')
+    B.add('C1', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (63.6, 62.8, 0, 'F'), 'Ausgabe')
+    B.add('U6', 'MCP3202', {'1': 'B_CS_ADC', '2': 'I_RAW', '3': 'GND', '4': 'GND', '8': '+5V', '7': 'B_SCK',
+                            '6': 'B_MISO', '5': 'B_MOSI'}, 'MCP3202', (58.0, 84.0, 0, 'B'), 'Messung')
+    B.add('C5', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (57.6, 84.55, 180, 'F'), 'Messung')
+    B.add('U7', 'LVC1G123', {'1': 'GND', '2': 'B_LATCH', '3': '+5V', '4': 'GND', '8': '+5V', '7': 'WD_RC', '6': 'WD_C',
+                             '5': 'WD_Q'}, 'Wächter', (64.0, 84.0, 0, 'B'), 'Wächter')
+    B.add('R7', 'R0603', {'1': '+5V', '2': 'WD_RC'}, '470k', (67.4, 84.8, 0, 'B'), 'Wächter')
+    B.add('C7', 'C0603', {'1': 'WD_C', '2': 'WD_RC'}, '1uF', (67.4, 83.0, 0, 'B'), 'Wächter', lcsc='C15849')
+    B.add('U8', 'LVC1G04', {'2': 'WD_Q', '4': 'OE_N', '5': '+5V', '3': 'GND'}, '', (67.8, 64.0, 0, 'F'), 'Wächter')
+    B.add('C8', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (67.8, 66.6, 0, 'F'), 'Wächter')
+    # Isolator ISO7762: Seite 1 (rechts) = KNX-Insel, Seite 2 (links) = Basis-SELV
+    B.add('U5', 'ISO7762', {'1': 'F_3V3', '2': 'GNDK', '3': 'F_SCK', '4': 'F_MOSI', '5': 'F_CS_ADC', '6': 'F_LATCH',
+                            '7': 'F_MISO', '8': 'F_IRQ',
+                            '16': '+5V', '15': 'GND', '14': 'B_SCK', '13': 'B_MOSI', '12': 'B_CS_ADC', '11': 'B_LATCH',
+                            '10': 'B_MISO', '9': '+5V'},
+          'ISO7762DW', (72.6, 80.0, 180, 'F'), 'Isolator')
+    B.add('C6', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (66.0, 84.6, 0, 'F'), 'Isolator')
+    B.add('C9', 'C0603', {'1': 'F_3V3', '2': 'GNDK'}, '100nF', (77.2, 84.6, 0, 'B'), 'KNX-Insel')
 
-    # ---------------- 230V supply for electronics
-    B.add('F2', 'F2410_500mA', {'1': 'L_IN', '2': 'L_F'}, '0,5A T', (25.0, 79.0, 90, 'F'), 'Netzteil')
-    B.add('RV2', 'MOV561', {'1': 'L_F', '2': 'N_IN'}, '07D561K', (21.3, 74.6, 270, 'F'), 'Netzteil')
-    B.add('PS1', 'HLK2M05', {'1': 'L_F', '2': 'N_IN', '3': 'GND', '4': 'V5_RAW'}, 'HLK-2M05', (31.0, 77.5, 0, 'F'), 'Netzteil')
-    B.add('D1', 'B5819W', {'2': 'V5_RAW', '1': '+5V'}, '', (60.8, 74.6, 90, 'F'), 'Netzteil')
-    B.add('C2', 'CPOL', {'1': 'V5_RAW', '2': 'GND'}, '100uF', (63.2, 80.0, 90, 'F'), 'Netzteil')
-    B.add('C3', 'C0805', {'1': '+5V', '2': 'GND'}, '10uF', (60.6, 69.4, 90, 'F'), 'Netzteil')
-
-    for n, (x, y) in enumerate([(99.6, 20.0), (99.2, 64.0), (99.2, 54.6)]):
-        B.add(f'H{n+1}', 'MH', {}, 'M2.5', (x, y, 0, 'F'), 'Mechanik')
+    # ---------------- KNX-Insel (SELV, KNX-Seite): X1, KNX-Klemme, 1-Wire, Kennung
+    B.add('J5', 'HDR2x7', {'1': 'KNX_P', '2': 'KNX_N', '3': 'GNDK', '4': 'GNDK', '5': 'F_5V', '6': 'F_3V3',
+                           '7': 'F_SCK', '8': 'F_MOSI', '9': 'F_MISO', '10': 'F_CS_ADC', '11': 'F_LATCH', '12': 'F_IRQ',
+                           '13': 'OW_IO', '14': 'BASE_ID'}, 'X1 zur Controllerfront', (80.0, 68.0, 90, 'F'), 'KNX-Insel')
+    B.add('J7', 'KNX', {'1': 'KNX_P', '2': 'KNX_N'}, 'KNX', (85.3, 79.6, 0, 'F'), 'KNX-Insel')
+    B.add('J6', 'WAGO3', {'1': 'OW_VDD', '2': 'OW_IO', '3': 'GNDK'}, '1-Wire VDD/DQ/GND', (98.0, H, 180, 'F'), 'KNX-Insel')
+    B.add('U4', 'ESD2', {'1': 'OW_IO', '2': 'OW_VDD', '3': 'GNDK'}, '', (81.6, 71.6, 0, 'F'), 'KNX-Insel')
+    B.add('R6', 'R0603', {'1': 'F_3V3', '2': 'OW_VDD'}, '47R', (85.4, 71.6, 0, 'F'), 'KNX-Insel')
+    B.add('R8', 'R0603', {'1': 'BASE_ID', '2': 'GNDK'}, '10k', (98.8, 66.4, 90, 'F'), 'KNX-Insel')
 
     for n in B.nets():
-        if n in ('UX_IN', 'UX_FU', 'UX_F', 'NX', 'L_IN', 'N_IN', 'L_F', 'SS_LED') or \
-           n.startswith('OUT') or n.startswith('DCP'):
+        if n in ('UX_IN', 'UX_FU', 'UX_F', 'NX', 'SS_LED') or n.startswith('OUT') or n.startswith('DCP'):
             hv[n] = 'HV'
+        elif n in ('L_IN', 'N_IN', 'L_F'):
+            hv[n] = 'NETZ'
         elif n[:3] in ('DCN', 'SRC', 'SS_') or (n[0] in 'GXY' and n[1:].isdigit()):
             hv[n] = 'FLOAT'
+        elif n in ('KNX_P', 'KNX_N', 'GNDK', 'F_5V', 'F_3V3', 'OW_IO', 'OW_VDD', 'BASE_ID') or n.startswith('F_'):
+            hv[n] = 'KNX'
         else:
             hv[n] = 'Default'
     return B
 
 
-# ============================================================== FRONT BOARD
-LED_X = [15.5 + 7.0 * i for i in range(6)] + [59.0 + 7.0 * i for i in range(6)]
+# ============================================================== FRONT BOARD (OpenKNX-Controllerfront, 6 TE)
+CH_PITCH = 76.0 / 12
+LED_X = [13.5 + CH_PITCH / 2 + CH_PITCH * i for i in range(12)]
+X_DEV = 95.25          # Gerätespalte (NETZ / HAND)
+Y_LED, Y_BTN = 20.0, 27.0
 
 
 def front_board():
+    """Controllerfront 6 TE nach common/controllerfront (Designrichtlinie 4. Fassung)."""
     F = Board('HZA12_Front', 101.0, 43.0)
-    # --- MCU: RP2040 diskret, USB-C senkrecht nach vorne (Designrichtlinie: gleich bei allen Geräten)
+    # ---- KNX + Versorgung (nur Bus)
+    F.add('J3', 'NANOBCU', {'1': 'KNX_P', '2': 'GND', '3': 'KNX_SAVE', '4': 'BCU_RX', '5': 'BCU_TX', '7': '+5V'},
+          'NanoBCU V2 (VCC2 5V)', (38.5, 39.0, 90, 'B'), 'KNX')
+    F.add('J1', 'HDR2x7', {'1': 'KNX_P', '2': 'GND', '3': 'GND', '4': 'GND', '5': '+5V', '6': '+3V3',
+                           '7': 'SPI_SCK', '8': 'SPI_MOSI', '9': 'SPI_MISO', '10': 'CS_ADC', '11': 'LATCH', '12': 'IRQ',
+                           '13': 'OW_IO', '14': 'BASE_ID'}, 'X1 zur Basis', (72.0, 39.4, 90, 'B'), 'X1')
+    F.add('R11', 'R0402', {'1': 'KNX_TX', '2': 'BCU_RX'}, '1k', (32.0, 33.6, 0, 'F'), 'KNX')
+    F.add('R12', 'R0402', {'1': 'BCU_TX', '2': 'KNX_RX'}, '1k', (32.0, 35.0, 0, 'F'), 'KNX')
+    F.add('R13', 'R0402', {'1': 'KNX_P', '2': 'VBUS_DIV'}, '100k', (36.0, 33.6, 0, 'F'), 'KNX')
+    F.add('R14', 'R0402', {'1': 'VBUS_DIV', '2': 'GND'}, '10k', (36.0, 35.0, 0, 'F'), 'KNX')
+    F.add('R15', 'R0402', {'1': '+5V', '2': 'V5_DIV'}, '10k', (39.6, 33.6, 0, 'F'), 'KNX')
+    F.add('R16', 'R0402', {'1': 'V5_DIV', '2': 'GND'}, '10k', (39.6, 35.0, 0, 'F'), 'KNX')
+    F.add('R17', 'R0402', {'1': '+3V3', '2': 'BASE_ID'}, '10k', (43.2, 33.6, 0, 'F'), 'X1')
+    F.add('R18', 'R0402', {'1': '+3V3', '2': 'IRQ'}, '10k', (43.2, 35.0, 0, 'F'), 'X1')
+    F.add('C10', 'C0805', {'1': '+5V', '2': 'GND'}, '10uF', (47.0, 34.3, 90, 'F'), 'Versorgung')
+    F.add('U4', 'ME6211', {'1': '+5V', '3': '+5V', '5': '+3V3', '2': 'GND'}, 'ME6211C33', (51.0, 34.3, 0, 'F'), 'Versorgung')
+    F.add('C11', 'C0805', {'1': '+3V3', '2': 'GND'}, '10uF', (55.0, 34.3, 90, 'F'), 'Versorgung')
+    # ---- RP2040 (einziger Controller)
+    GP = {0: 'KNX_TX', 1: 'KNX_RX', 2: 'KNX_SAVE', 4: 'SPI_MISO', 5: 'CS_ADC', 6: 'SPI_SCK', 7: 'SPI_MOSI',
+          8: 'LED_DATA', 9: 'PROG_LED', 10: 'PROG_BTN', 11: 'IN_CLK', 12: 'IN_LOAD', 13: 'IN_DATA', 14: 'IRQ',
+          15: 'LATCH', 16: 'I2C_SDA', 17: 'I2C_SCL', 26: 'VBUS_DIV', 27: 'V5_DIV', 28: 'BASE_ID'}
     rp = {'57': 'GND', '19': 'GND', '20': 'XIN', '21': 'XOUT', '26': 'RUN', '46': 'USB_DM', '47': 'USB_DP',
           '51': 'QSPI_SD3', '52': 'QSPI_SCLK', '53': 'QSPI_SD0', '54': 'QSPI_SD2', '55': 'QSPI_SD1', '56': 'QSPI_SS',
           '44': '+3V3', '45': '1V1', '23': '1V1', '50': '1V1', '48': '+3V3', '43': '+3V3'}
     for p in ('1', '10', '22', '33', '42', '49'):
         rp[p] = '+3V3'
-    GPMAP = {0: 'MCU_TX', 1: 'MCU_RX', 4: 'PROG_LED', 12: 'I2C_SDA', 13: 'I2C_SCL', 15: 'SSR_OE_N', 17: 'LATCH', 18: 'SCK', 19: 'SDO_CHAIN', 22: 'WS_3V', 26: 'I_SENSE'}
-    for g, n in GPMAP.items():
+    for g, n in GP.items():
         rp[str(RP_GPIO_PIN[g])] = n
-    F.add('U1', 'RP2040', rp, 'RP2040', (75.0, 10.5, 0, 'F'), 'MCU')
-    F.add('U2', 'W25Q16', {'1': 'QSPI_SS', '6': 'QSPI_SCLK', '5': 'QSPI_SD0', '2': 'QSPI_SD1', '3': 'QSPI_SD2',
-                           '7': 'QSPI_SD3', '8': '+3V3', '4': 'GND'}, 'W25Q16JVSSIQ', (65.6, 3.9, 0, 'F'), 'MCU')
-    F.add('Y1', 'XTAL12', {'1': 'XIN', '3': 'XOUT', '2': 'GND', '4': 'GND'}, '12MHz', (72.0, 17.0, 0, 'F'), 'MCU')
-    F.add('C40', 'C0402', {'1': 'XIN', '2': 'GND'}, '15pF', (68.8, 17.0, 90, 'F'), 'MCU', lcsc='C1548')
-    F.add('C41', 'C0402', {'1': 'XOUT', '2': 'GND'}, '15pF', (75.2, 17.0, 90, 'F'), 'MCU', lcsc='C1548')
-    for k, (x, y) in enumerate([(69.6, 8.0), (69.6, 10.0), (69.6, 12.0), (80.4, 12.0), (80.4, 14.0), (77.6, 15.8),
-                                (71.0, 5.6), (73.4, 5.6), (63.6, 7.4)]):
-        F.add(f'C{42+k}', 'C0402', {'1': '+3V3' if k != 4 else '1V1', '2': 'GND'}, '100nF', (x, y, 0, 'F'), 'MCU')
-    F.add('C51', 'C0603', {'1': '+3V3', '2': 'GND'}, '1uF', (79.0, 5.4, 0, 'F'), 'MCU', lcsc='C15849')
-    F.add('C52', 'C0603', {'1': '1V1', '2': 'GND'}, '1uF', (81.2, 7.0, 90, 'F'), 'MCU', lcsc='C15849')
-    F.add('R20', 'R0402', {'1': '+3V3', '2': 'RUN'}, '10k', (69.6, 14.2, 0, 'F'), 'MCU')
-    F.add('R21', 'R0402', {'1': 'QSPI_SS', '2': 'BOOT_N'}, '1k', (64.0, 1.8, 0, 'F'), 'MCU')
-    F.add('SW15', 'SW', {'1': 'BOOT_N', '2': 'GND'}, 'BOOT', (66.0, 37.5, 0, 'F'), 'MCU')
-    # USB-C (senkrecht) mit ESD-Schutz
-    F.add('J1', 'USBCV', {'A4': 'VBUS', 'B9': 'VBUS', 'A9': 'VBUS', 'B4': 'VBUS', 'A6': 'USB_DP_C', 'B6': 'USB_DP_C',
+    F.add('U1', 'RP2040', rp, 'RP2040', (27.0, 8.0, 0, 'F'), 'MCU')
+    F.add('U2', 'W25Q128', {'1': 'QSPI_SS', '6': 'QSPI_SCLK', '5': 'QSPI_SD0', '2': 'QSPI_SD1', '3': 'QSPI_SD2',
+                            '7': 'QSPI_SD3', '8': '+3V3', '4': 'GND'}, 'W25Q128JVSIQ', (16.0, 5.6, 0, 'F'), 'MCU')
+    F.add('Y1', 'XTAL12', {'1': 'XIN', '3': 'XOUT', '2': 'GND', '4': 'GND'}, '12MHz', (24.0, 14.4, 0, 'F'), 'MCU')
+    F.add('C40', 'C0402', {'1': 'XIN', '2': 'GND'}, '15pF', (21.0, 14.4, 90, 'F'), 'MCU', lcsc='C1548')
+    F.add('C41', 'C0402', {'1': 'XOUT', '2': 'GND'}, '15pF', (27.0, 14.4, 90, 'F'), 'MCU', lcsc='C1548')
+    for k, (x, y) in enumerate([(21.6, 6.0), (21.6, 8.0), (21.6, 10.0), (32.4, 9.0), (32.4, 11.0), (29.6, 12.8),
+                                (23.0, 2.6), (25.4, 2.6), (12.0, 9.6)]):
+        side = 'B' if k in (0, 1, 2, 6, 7) else 'F'   # links und oben auf der Unterseite: Platz für GPIO0–11 und QSPI
+        F.add(f'C{42+k}', 'C0402', {'1': '+3V3' if k != 4 else '1V1', '2': 'GND'}, '100nF', (x, y, 0, side), 'MCU')
+    F.add('C51', 'C0603', {'1': '+3V3', '2': 'GND'}, '1uF', (31.0, 2.6, 0, 'F'), 'MCU', lcsc='C15849')
+    F.add('C52', 'C0603', {'1': '1V1', '2': 'GND'}, '1uF', (33.6, 5.0, 90, 'F'), 'MCU', lcsc='C15849')
+    F.add('R20', 'R0402', {'1': '+3V3', '2': 'RUN'}, '10k', (32.4, 13.0, 0, 'F'), 'MCU')
+    F.add('R21', 'R0402', {'1': 'QSPI_SS', '2': 'BOOT_N'}, '1k', (12.0, 2.0, 0, 'F'), 'MCU')
+    # ---- Servicefeld links: PROG-LED, PROG, USB-C, BOOT, RESET
+    F.add('D4', 'LED_R', {'2': 'PROG_A', '1': 'GND'}, 'PROG', (6.75, Y_LED, 90, 'F'), 'Servicefeld')
+    F.add('R22', 'R0402', {'1': 'PROG_LED', '2': 'PROG_A'}, '1k', (9.4, Y_LED - 2.6, 0, 'F'), 'Servicefeld')
+    F.add('SW14', 'SW', {'1': 'PROG_BTN', '2': 'GND'}, 'PROG', (6.75, Y_BTN, 0, 'F'), 'Servicefeld')
+    F.add('R23', 'R0402', {'1': '+3V3', '2': 'PROG_BTN'}, '10k', (11.6, Y_BTN + 2.6, 0, 'F'), 'Servicefeld')
+    F.add('J2', 'USBCV', {'A4': 'VBUS', 'B9': 'VBUS', 'A9': 'VBUS', 'B4': 'VBUS', 'A6': 'USB_DP_C', 'B6': 'USB_DP_C',
                           'A7': 'USB_DM_C', 'B7': 'USB_DM_C', 'A5': 'CC1', 'B5': 'CC2', 'A1': 'GND', 'B1': 'GND',
-                          'A12': 'GND', 'B12': 'GND', 'S1': 'GND'}, 'USB-C', (86.0, 5.0, 0, 'F'), 'USB')
+                          'A12': 'GND', 'B12': 'GND', 'S1': 'GND'}, 'USB-C', (6.75, 33.2, 0, 'F'), 'Servicefeld')
+    F.add('SW15', 'SW', {'1': 'BOOT_N', '2': 'GND'}, 'BOOT', (3.6, 39.6, 0, 'F'), 'Servicefeld')
+    F.add('SW16', 'SW', {'1': 'RUN', '2': 'GND'}, 'RESET', (10.0, 39.6, 0, 'F'), 'Servicefeld')
     F.add('U3', 'USBLC6', {'1': 'USB_DP_C', '6': 'USB_DP_C', '3': 'USB_DM_C', '4': 'USB_DM_C', '5': 'VBUS', '2': 'GND'},
-          'USBLC6-2SC6', (86.0, 11.0, 0, 'F'), 'USB')
-    F.add('R22', 'R0402', {'1': 'USB_DP_C', '2': 'USB_DP'}, '27R', (82.6, 9.4, 90, 'F'), 'USB', lcsc='C25100')
-    F.add('R23', 'R0402', {'1': 'USB_DM_C', '2': 'USB_DM'}, '27R', (83.8, 9.4, 90, 'F'), 'USB', lcsc='C25100')
-    F.add('R24', 'R0402', {'1': 'CC1', '2': 'GND'}, '5.1k', (92.0, 3.6, 90, 'F'), 'USB', lcsc='C25905')
-    F.add('R25', 'R0402', {'1': 'CC2', '2': 'GND'}, '5.1k', (93.2, 3.6, 90, 'F'), 'USB', lcsc='C25905')
-    F.add('D3', 'B5819W', {'2': 'VBUS', '1': 'XV5'}, 'B5819W', (93.5, 10.0, 0, 'F'), 'USB')
-    # 3,3-V-Regler
-    F.add('U4', 'ME6211', {'1': 'XV5', '3': 'XV5', '5': '+3V3', '2': 'GND'}, 'ME6211C33', (18.5, 8.2, 0, 'F'), 'Versorgung')
-    F.add('C4', 'C0805', {'1': 'XV5', '2': 'GND'}, '10uF', (14.5, 8.2, 90, 'F'), 'Versorgung')
-    F.add('D1', 'B5819W', {'2': '+5V', '1': 'XV5'}, 'B5819W', (24.4, 3.4, 0, 'F'), 'Versorgung')
-    F.add('D2', 'B5819W', {'2': 'BCU_5V', '1': 'XV5'}, 'B5819W', (24.4, 6.6, 0, 'F'), 'Versorgung')
-    F.add('C1', 'C0805', {'1': 'XV5', '2': 'GND'}, '10uF', (28.6, 5.0, 90, 'F'), 'Versorgung')
-    F.add('C2', 'C0805', {'1': '+3V3', '2': 'GND'}, '10uF', (24.4, 10.0, 0, 'F'), 'Versorgung')
-    F.add('R1', 'R0603', {'1': '+5V', '2': 'V5_OK'}, '6.8k', (24.4, 13.0, 0, 'F'), 'Versorgung')
-    F.add('R2', 'R0603', {'1': 'V5_OK', '2': 'GND'}, '10k', (24.4, 14.8, 0, 'F'), 'Versorgung')
-    # --- KNX
-    F.add('J2', 'KNX', {'1': 'KNX_P', '2': 'GND'}, 'KNX', (6.5, 39.0, 90, 'F'), 'KNX')
-    F.add('J3', 'NANOBCU', {'1': 'KNX_P', '2': 'GND', '3': 'BCU_SAVE', '4': 'BCU_RX', '5': 'BCU_TX', '7': 'BCU_5V'},
-          'NanoBCU V2', (28.0, 40.0, 90, 'B'), 'KNX')
-    F.add('R11', 'R0603', {'1': 'MCU_TX', '2': 'BCU_RX'}, '1k', (24.5, 34.6, 0, 'F'), 'KNX')
-    F.add('R12', 'R0603', {'1': 'BCU_TX', '2': 'MCU_RX'}, '1k', (24.5, 36.4, 0, 'F'), 'KNX')
-    F.add('C15', 'C0805', {'1': 'BCU_5V', '2': 'GND'}, '10uF', (18.0, 34.6, 0, 'F'), 'KNX')
-    F.add('SW14', 'SW', {'1': 'PROG_BTN', '2': 'GND'}, 'PROG', (57.0, 37.5, 0, 'F'), 'KNX')
-    F.add('R13', 'R0603', {'1': '+3V3', '2': 'PROG_BTN'}, '10k', (57.0, 34.6, 0, 'F'), 'KNX')
-    F.add('D4', 'LED_R', {'2': '+3V3', '1': 'PROG_LED_K'}, 'PROG', (61.4, 37.5, 90, 'F'), 'KNX')
-    F.add('R14', 'R0603', {'1': '+3V3', '2': 'BCU_SAVE'}, '10k', (61.4, 34.6, 0, 'F'), 'KNX')
-    # --- LED-Anzeige: 24 adressierbare RGB-LEDs (2 je Kanal), eine Datenleitung
-    F.add('U9', 'AHCT125', {'1': 'GND', '2': 'WS_3V', '3': 'GND', '4': 'WS_5V', '5': '+5V'}, '74AHCT1G125',
-          (24.4, 17.6, 0, 'F'), 'LED-Anzeige')
-    F.add('C3', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (28.4, 17.6, 90, 'F'), 'LED-Anzeige')
-    F.add('R3', 'R0603', {'1': 'WS_5V', '2': 'WS0'}, '33R', (24.4, 20.4, 0, 'F'), 'LED-Anzeige')
+          'USBLC6-2SC6', (15.4, 33.4, 0, 'F'), 'USB')
+    F.add('R24', 'R0402', {'1': 'USB_DP_C', '2': 'USB_DP'}, '27R', (18.4, 32.6, 0, 'F'), 'USB', lcsc='C25100')
+    F.add('R25', 'R0402', {'1': 'USB_DM_C', '2': 'USB_DM'}, '27R', (18.4, 34.2, 0, 'F'), 'USB', lcsc='C25100')
+    F.add('R26', 'R0402', {'1': 'CC1', '2': 'GND'}, '5.1k', (12.0, 36.4, 0, 'F'), 'USB', lcsc='C25905')
+    F.add('R27', 'R0402', {'1': 'CC2', '2': 'GND'}, '5.1k', (15.4, 36.4, 0, 'F'), 'USB', lcsc='C25905')
+    F.add('D3', 'B5819W', {'2': 'VBUS', '1': '+5V'}, 'B5819W', (22.0, 36.6, 0, 'F'), 'USB')
+    # ---- RGB-Kette: NETZ, HAND, Kanal 1..12
+    F.add('U9', 'AHCT125', {'1': 'GND', '2': 'LED_DATA', '3': 'GND', '4': 'WS_5V', '5': '+5V'}, '74AHCT1G125',
+          (89.0, 12.0, 0, 'F'), 'Anzeige')
+    F.add('R3', 'R0402', {'1': 'WS_5V', '2': 'WS0'}, '33R', (91.6, 12.0, 90, 'F'), 'Anzeige')
+    F.add('C3', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (86.0, 12.0, 90, 'F'), 'Anzeige')
+    chain = [('D31', X_DEV, 13.0, 'NETZ'), ('D32', X_DEV, Y_LED, 'HAND')] + \
+            [(f'D{10+k}', x, Y_LED, f'K{k}') for k, x in enumerate(LED_X, 1)]
     prev = 'WS0'
-    for i, x in enumerate(LED_X):
-        k = i + 1
-        mid = f'WS{2*k-1}'
-        nxt = f'WS{2*k}' if k < 12 else 'WS_END'
-        F.add(f'D{10+k}', 'WS2812', {'3': prev, '1': mid, '4': '+5V', '2': 'GND'}, 'WS2812B-2020', (x - 1.5, 22.6, 180, 'F'), 'LED-Anzeige')
-        F.add(f'D{30+k}', 'WS2812', {'3': mid, '1': nxt, '4': '+5V', '2': 'GND'}, 'WS2812B-2020', (x + 1.5, 22.6, 180, 'F'), 'LED-Anzeige')
-        F.add(f'C{20+k}', 'C0402', {'1': '+5V', '2': 'GND'}, '100nF', (x, 20.4, 0, 'F'), 'LED-Anzeige')
-        F.add(f'SW{k}', 'SW', {'1': f'BTN{k}', '2': 'GND'}, f'K{k}', (x, 28.5, 0, 'F'), 'Tasten')
+    for n, (ref, x, y, lab) in enumerate(chain):
+        nxt = f'WS{n+1}' if n < len(chain) - 1 else 'WS_END'
+        F.add(ref, 'WS2812', {'3': prev, '1': nxt, '4': '+5V', '2': 'GND'}, f'WS2812B-2020 {lab}', (x, y, 0, 'F'), 'Anzeige')
+        F.add(f'C{20+n}', 'C0402', {'1': '+5V', '2': 'GND'}, '100nF', (x, y - 2.2, 0, 'F'), 'Anzeige')
         prev = nxt
-    # --- Tasten + Statuseingänge über I2C-Portexpander (interne Pull-ups)
-    io = {'22': 'I2C_SCL', '23': 'I2C_SDA', '21': 'GND', '2': 'GND', '3': 'GND', '24': '+3V3', '12': 'GND'}
-    ins = [f'BTN{k}' for k in range(1, 13)] + ['PROG_BTN', 'BCU_SAVE', 'SUPPLY_SENSE', 'V5_OK']
-    for i in range(8):
-        io[str(4 + i)] = ins[i]
-        io[str(13 + i)] = ins[8 + i]
-    F.add('U7', 'PCA9555', io, 'PCA9555PW', (62.0, 12.0, 90, 'F'), 'Tasten')
-    F.add('C18', 'C0603', {'1': '+3V3', '2': 'GND'}, '100nF', (56.0, 12.0, 90, 'F'), 'Tasten')
-    F.add('R15', 'R0603', {'1': 'PROG_LED', '2': 'PROG_LED_K'}, '1k', (61.4, 32.8, 0, 'F'), 'KNX')
-    # --- connection to base (header on bottom side)
-    F.add('J5', 'HDR2x8B', {'1': '+5V', '2': '+5V', '3': 'GND', '4': 'GND', '5': '+3V3', '6': 'GND', '7': 'SCK',
-                            '8': 'SDO_CHAIN', '9': 'LATCH', '10': 'SSR_OE_N', '11': 'SUPPLY_SENSE', '12': 'I_SENSE',
-                            '13': 'GND', '14': 'GND', '15': 'I2C_SDA', '16': 'I2C_SCL'}, 'zur Basisplatine', (50.8, 40.54, 90, 'B'), 'Verbindung Basis')
-    for n, (x, y) in enumerate([(97.5, 38.0), (80.0, 38.0)]):
-        F.add(f'H{n+1}', 'MH', {}, 'M2.5', (x, y, 0, 'F'), 'Mechanik')
+    # ---- Taster: HAND + 12 Kanäle -> 2x 74HC165
+    ins = ['HAND_BTN'] + [f'BTN{k}' for k in range(1, 13)] + ['+3V3', '+3V3', '+3V3']
+    F.add('SW13', 'SW', {'1': 'HAND_BTN', '2': 'GND'}, 'HAND', (X_DEV, Y_BTN, 0, 'F'), 'Taster')
+    for k, x in enumerate(LED_X, 1):
+        F.add(f'SW{k}', 'SW', {'1': f'BTN{k}', '2': 'GND'}, f'K{k}', (x, Y_BTN, 0, 'F'), 'Taster')
+    order = ['11', '12', '13', '14', '3', '4', '5', '6']
+    fa = {'1': 'IN_LOAD', '2': 'IN_CLK', '15': 'GND', '10': 'IN_CHAIN', '9': 'IN_DATA', '16': '+3V3', '8': 'GND'}
+    fb = {'1': 'IN_LOAD', '2': 'IN_CLK', '15': 'GND', '10': 'GND', '9': 'IN_CHAIN', '16': '+3V3', '8': 'GND'}
+    for i, p in enumerate(order):
+        fa[p] = ins[i]
+        fb[p] = ins[8 + i]
+    F.add('U7', '74HC165', fa, '74HC165D', (50.0, 7.0, 90, 'F'), 'Taster')
+    F.add('U8', '74HC165', fb, '74HC165D', (70.0, 7.0, 90, 'F'), 'Taster')
+    F.add('C18', 'C0603', {'1': '+3V3', '2': 'GND'}, '100nF', (50.0, 2.0, 0, 'F'), 'Taster')
+    F.add('C19', 'C0603', {'1': '+3V3', '2': 'GND'}, '100nF', (70.0, 2.0, 0, 'F'), 'Taster')
+    pulls = ['HAND_BTN'] + [f'BTN{k}' for k in range(1, 13)] + ['PROG_BTN_X', 'X1', 'X2']
+    for a in range(4):
+        nets = {}
+        for j in range(4):
+            nets[str(j + 1)] = '+3V3'
+            nm = pulls[4 * a + j]
+            nets[str(8 - j)] = nm if not nm.startswith(('PROG_BTN_X', 'X')) else '+3V3'
+        F.add(f'RN{a+1}', 'RN4', nets, '10k', [(40.0, 8.0), (60.0, 8.0), (78.0, 8.0), (82.0, 8.0)][a] + (90, 'F'), 'Taster',
+              lcsc='C29718')
+    # ---- 1-Wire-Master (Sensorklemme auf der Basis)
+    F.add('U10', 'DS2484', {'1': '+3V3', '2': 'I2C_SDA', '3': 'I2C_SCL', '6': '+3V3', '5': 'OW_IO', '4': 'GND'}, 'DS2484',
+          (40.0, 14.6, 0, 'F'), '1-Wire')
+    F.add('R60', 'R0402', {'1': '+3V3', '2': 'I2C_SDA'}, '4.7k', (43.4, 13.8, 0, 'F'), '1-Wire')
+    F.add('R61', 'R0402', {'1': '+3V3', '2': 'I2C_SCL'}, '4.7k', (43.4, 15.2, 0, 'F'), '1-Wire')
+    F.add('C60', 'C0402', {'1': '+3V3', '2': 'GND'}, '100nF', (37.0, 14.6, 90, 'F'), '1-Wire')
+    F.add('H1', 'MH', {}, 'M2.5', (97.5, 38.0, 0, 'F'), 'Mechanik')
+    F.add('H2', 'MH', {}, 'M2.5', (90.5, 38.0, 0, 'F'), 'Mechanik')
     for n in F.nets():
         F.netclass[n] = 'Default'
     return F

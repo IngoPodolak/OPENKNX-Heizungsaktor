@@ -5,13 +5,14 @@ from shapely.ops import unary_union
 MM = pcbnew.FromMM
 p = sys.argv[1]
 b = pcbnew.LoadBoard(p)
-gnd = b.FindNet('GND')
+NETNAME = sys.argv[2] if len(sys.argv) > 2 else 'GND'
+gnd = b.FindNet(NETNAME)
 
 def polys(layer):
     out = []
     for i in range(b.GetAreaCount()):
         z = b.GetArea(i)
-        if z.GetNetname() != 'GND' or not z.IsOnLayer(layer):
+        if z.GetNetname() != NETNAME or not z.IsOnLayer(layer):
             continue
         sp = z.GetFilledPolysList(layer)
         for k in range(sp.OutlineCount()):
@@ -30,7 +31,7 @@ for la, lb in ((pcbnew.F_Cu, pcbnew.B_Cu), (pcbnew.B_Cu, pcbnew.F_Cu)):
     A = polys(la)
     other = unary_union(polys(lb))
     vias = [Point(t.GetPosition().x / 1e6, t.GetPosition().y / 1e6) for t in b.GetTracks()
-            if t.GetClass() == 'PCB_VIA' and t.GetNetname() == 'GND']
+            if t.GetClass() == 'PCB_VIA' and t.GetNetname() == NETNAME]
     big = max(A, key=lambda q: q.area)
     for isl in A:
         if isl is big or isl.area < 0.5:
@@ -56,7 +57,7 @@ b = pcbnew.LoadBoard(p)
 removed = 0
 for i in range(b.GetAreaCount()):
     z = b.GetArea(i)
-    if z.GetNetname() != 'GND':
+    if z.GetNetname() != NETNAME:
         continue
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         if not z.IsOnLayer(layer):
@@ -69,8 +70,8 @@ for i in range(b.GetAreaCount()):
             pts = [(ol.CPoint(j).x / 1e6, ol.CPoint(j).y / 1e6) for j in range(ol.PointCount())]
             areas.append(Polygon(pts).area if len(pts) > 2 else 0)
         big = max(range(n), key=lambda k: areas[k]) if n else -1
-        vias = [t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and t.GetNetname() == 'GND']
-        gp = [Point(pd.GetPosition().x / 1e6, pd.GetPosition().y / 1e6) for pd in b.GetPads() if pd.GetNetname() == 'GND' and pd.GetAttribute() != pcbnew.PAD_ATTRIB_PTH]
+        vias = [t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and t.GetNetname() == NETNAME]
+        gp = [Point(pd.GetPosition().x / 1e6, pd.GetPosition().y / 1e6) for pd in b.GetPads() if pd.GetNetname() == NETNAME and pd.GetAttribute() != pcbnew.PAD_ATTRIB_PTH]
         for k in reversed(range(n)):
             if k == big or areas[k] >= 2.0:
                 continue

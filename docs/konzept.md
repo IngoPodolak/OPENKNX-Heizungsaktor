@@ -9,3 +9,8 @@ Die Hardware ist für eine OpenKNX-Firmware ausgelegt (RP2040, NanoBCU, 1-Wire k
 - **Störmeldungen:** Überlast/Kurzschluss je Kanal, „Antrieb fehlt“ (Strom 0 beim Einschalten), Ux fehlt, Sammelstörung.
 - **1-Wire:** bis zu ~10 Fühler, z. B. Vorlauf/Rücklauf, Spreizung als eigenes Objekt, Grenzwerte.
 - **Lokale Bedienung:** Kanaltaster = Handbetrieb (an/aus/Automatik), LED-Farben je Zustand.
+
+## Sicherheit im Betrieb
+- **Ausfallzustand:** Fällt die Front aus (Absturz, Busausfall, Front gezogen), schaltet der Wächter auf der Basis nach ca. 0,5 s alle Kanäle **stromlos**. Bei stromlos geschlossenen Antrieben schließen die Ventile, bei stromlos offenen öffnen sie. In der ETS wird das als Hinweis angezeigt; Frostschutz übernimmt dann die Anlage.
+- **Busspannungsausfall:** Die Front ist busversorgt. Vor dem Abschalten speichert die Firmware die Kanalzustände (KNX_SAVE der NanoBCU); bei Busspannungswiederkehr Verhalten wählbar (wie vorher, alle aus, Notstellung).
+- **Handbetrieb** (Taste HAND, Lichtpunkt HAND gelb) nur mit Busspannung; Rückfall in den Automatikbetrieb nach einstellbarer Zeit.

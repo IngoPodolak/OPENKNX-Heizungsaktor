@@ -19,10 +19,10 @@ LIB.rt_mark_core.argtypes = [C.c_int, IP, IP, C.c_double, IP, C.c_int, IP, C.c_d
 LIB.rt_mark.argtypes = [C.c_int, C.c_int, C.c_double, IP, C.c_int, IP, C.c_double]
 
 MM = pcbnew.ToMM
-CLASSES = ['Default', 'FLOAT', 'HV', 'PWR', 'NOCONN']
-CLR = {'Default': 0.17, 'FLOAT': 0.22, 'HV': 0.86, 'PWR': 0.17, 'NOCONN': 0.17}
-WID = {'Default': 0.18, 'FLOAT': 0.3, 'HV': 0.5, 'PWR': 0.3, 'NOCONN': 0.2}
-VIA = {'Default': (0.6, 0.3), 'FLOAT': (0.8, 0.4), 'HV': (1.0, 0.5), 'PWR': (0.7, 0.35), 'NOCONN': (0.6, 0.3)}
+CLASSES = ['Default', 'FLOAT', 'HV', 'PWR', 'NOCONN', 'NETZ', 'KNX']
+CLR = {'Default': 0.17, 'FLOAT': 0.22, 'HV': 0.86, 'PWR': 0.17, 'NOCONN': 0.17, 'NETZ': 0.86, 'KNX': 0.3}
+WID = {'Default': 0.18, 'FLOAT': 0.3, 'HV': 0.5, 'PWR': 0.3, 'NOCONN': 0.2, 'NETZ': 0.5, 'KNX': 0.25}
+VIA = {'Default': (0.6, 0.3), 'FLOAT': (0.8, 0.4), 'HV': (1.0, 0.5), 'PWR': (0.7, 0.35), 'NOCONN': (0.6, 0.3), 'NETZ': (1.0, 0.5), 'KNX': (0.6, 0.3)}
 VIACOST = 30.0
 BIAS = 0.15
 PWR_NETS = {'+5V', '+3V3', 'V5_RAW', 'LDO_IN', 'VBUS', 'BCU_3V3', '+1V1'}
@@ -254,7 +254,7 @@ class Router:
 
     def route_all(self, conns, order_key=None, log=print):
         N = self.nx * self.ny
-        pri = {'FLOAT': 0, 'HV': 1, 'PWR': 2, 'Default': 3}
+        pri = {'FLOAT': 0, 'HV': 1, 'NETZ': 1, 'PWR': 2, 'KNX': 3, 'Default': 3}
         conns = sorted(conns, key=order_key or (lambda c: (pri.get(self.netclass.get(c[0], 'Default'), 3), c[3])))
         out = (C.c_int * 400000)()
         results, failed = [], []
@@ -375,7 +375,7 @@ def run(pcb_path, netclass, skip=(), pitch=0.05, out_path=None, log=print, first
     r.init_lib()
     conns = r.connections()
     log(f'{len(conns)} connections, grid {r.nx}x{r.ny}')
-    pri = {'FLOAT': 0, 'HV': 1, 'PWR': 2, 'Default': 3}
+    pri = {'FLOAT': 0, 'HV': 1, 'NETZ': 1, 'PWR': 2, 'KNX': 3, 'Default': 3}
     key = lambda c: (first.index(c[0]) if c[0] in first else len(first), pri.get(r.netclass.get(c[0], 'Default'), 3), c[3])
     res, failed = r.route_all(conns, order_key=key, log=log)
     r.emit(res)
