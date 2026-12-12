@@ -39,6 +39,10 @@ class HeizungsaktorKanal : public OpenKNX::Channel
     bool valveOpen() { return _open; }           // Ventil wird gerade geöffnet
     bool emergency() { return _emergency; }
     bool locked() { return _locked; }
+    // Ansteuerung durch einen Raumregler: ersetzt den Stellwert vom Bus
+    void regulate(bool on, uint8_t value, bool cooling);
+    bool regulated() { return _regulated; }
+    bool cooling() { return _regulated && _cooling; }
     uint8_t faults() { return _faults; }
     void fault(uint8_t mask, bool on);
 
@@ -70,6 +74,9 @@ class HeizungsaktorKanal : public OpenKNX::Channel
     bool _hasTelegram = false;
     uint32_t _lastTelegramSec = 0;
     bool _locked = false;
+    bool _regulated = false;
+    bool _cooling = false;
+    uint8_t _regValue = 0;
     bool _emergency = false;
     uint8_t _manual = 0;
     uint8_t _value = 0;

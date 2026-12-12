@@ -41,6 +41,13 @@ void HeizungsaktorKanal::setup(bool configured, bool visible)
     _input = (_start == 1) ? _emergencyValue : 0;
 }
 
+void HeizungsaktorKanal::regulate(bool on, uint8_t value, bool cooling)
+{
+    _regulated = on;
+    _regValue = min((uint8_t)100, value);
+    _cooling = cooling;
+}
+
 void HeizungsaktorKanal::restoreInput(uint8_t value)
 {
     if (_start == 2 && !_hasTelegram) _input = min((uint8_t)100, value);
@@ -85,15 +92,18 @@ void HeizungsaktorKanal::update(const HzaGlobal &g)
     }
 
     // Überwachung: bleibt der Stellwert länger als die eingestellte Zeit aus, gilt der Notwert
-    _emergency = g.configured && g.monitorSec > 0 && (g.nowSec - _lastTelegramSec) > g.monitorSec;
+    // (entfällt, wenn ein Raumregler den Kanal führt - der überwacht seine Ist-Temperatur selbst)
+    _emergency = !_regulated && g.configured && g.monitorSec > 0 && (g.nowSec - _lastTelegramSec) > g.monitorSec;
 
-    // Rangfolge: Handbetrieb, Ventilschutz, Sperre, Sommerbetrieb, Notbetrieb, Stellwert vom Bus
+    // Rangfolge: Handbetrieb, Ventilschutz, Sperre, Raumregler, Sommerbetrieb, Notbetrieb, Stellwert vom Bus
     if (g.manual && _manual)
         _value = (_manual == 2) ? 100 : 0;
     else if (g.protectChannel == (int8_t)_channelIndex)
         _value = 100;
     else if (_lockUse && _locked)
         _value = _lockValue;
+    else if (_regulated)
+        _value = _regValue;
     else if (g.summer)
         _value = 0;
     else if (_emergency)

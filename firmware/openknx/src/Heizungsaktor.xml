@@ -3,14 +3,14 @@
 
   <op:config name="%BASE_VerifyVersion%" value="1.9" />
   <op:config name="%UCT_VerifyVersion%" value="0.5" />
-  <op:config name="%HZA_VerifyVersion%" value="0.1" />
+  <op:config name="%HZA_VerifyVersion%" value="0.2" />
   <op:config name="%HZA_NumChannelsDefault%" value="12" />
 
   <!-- 0xAF = von OpenKNX für private Entwicklungen reservierter Bereich -->
   <op:ETS OpenKnxId="0xAF"
     ApplicationNumber="0x12"
-    ApplicationVersion="0.1"
-    ReplacesVersions="0.0"
+    ApplicationVersion="0.2"
+    ReplacesVersions="0.1 0.0"
     ApplicationRevision="0"
     ProductName="Heizungsaktor HZA-12"
     ApplicationName="HZA-12-Heizungsaktor"
@@ -36,6 +36,16 @@
     KoSingleOffset="20"
     KoOffset="40"
     ModuleType="20">
+    <op:verify File="../lib/OFM-Heizungsaktor/library.json" ModuleVersion="%HZA_VerifyVersion%" />
+  </op:define>
+
+  <op:define prefix="HZR"
+    share="../lib/OFM-Heizungsaktor/src/HeizungsaktorRaum.share.xml"
+    template="../lib/OFM-Heizungsaktor/src/HeizungsaktorRaum.templ.xml"
+    NumChannels="12"
+    KoSingleOffset="30"
+    KoOffset="120"
+    ModuleType="21">
     <op:verify File="../lib/OFM-Heizungsaktor/library.json" ModuleVersion="%HZA_VerifyVersion%" />
   </op:define>
 

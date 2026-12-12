@@ -1,6 +1,7 @@
 #pragma once
 #include "Arduino.h"
 #include <map>
+#include <string.h>
 struct Dpt { int m, s, i; Dpt(int a=0,int b=0,int c=0):m(a),s(b),i(c){} };
 #define DPT_Switch Dpt(1,1)
 #define DPT_Alarm Dpt(1,5)
@@ -15,8 +16,9 @@ struct GroupObject {
   bool valueCompare(const KNXValue&x,const Dpt&d){ if(x.v==v && sent) return false; return value(x,d);}
   uint8_t* valueRef(){return raw;}
 };
-struct Knx { uint8_t par[400]={0}; std::map<int,GroupObject> go;
-  uint8_t paramByte(int i){return par[i];} uint16_t paramWord(int i){return par[i]<<8|par[i+1];}
+enum ParamFloatEncodings { Float_Enc_DPT9 = 0, Float_Enc_IEEE754Single = 1, Float_Enc_IEEE754Double = 2 };
+struct Knx { uint8_t par[1024]={0}; std::map<int,GroupObject> go;
+  uint8_t paramByte(int i){return par[i];} float paramFloat(int i,int){ uint8_t b[4]={par[i+3],par[i+2],par[i+1],par[i]}; float f; memcpy(&f,b,4); return f; } uint16_t paramWord(int i){return par[i]<<8|par[i+1];}
   GroupObject& getGroupObject(int n){ go[n].n=n; return go[n]; } };
 extern Knx knx;
 namespace OpenKNX {
@@ -26,7 +28,8 @@ namespace OpenKNX {
     virtual void writeFlash(){} virtual void readFlash(const uint8_t*,const uint16_t){} virtual void showHelp(){} virtual bool processCommand(const std::string,bool){return false;} };
   struct Channel : Base { uint8_t _channelIndex=0; };
 }
-struct Flash { uint8_t b[64]; int w=0,r=0; void writeByte(uint8_t v){b[w++]=v;} uint8_t readByte(){return b[r++];} };
+struct Flash { uint8_t b[256]; int w=0,r=0; void writeByte(uint8_t v){b[w++]=v;} uint8_t readByte(){return b[r++];}
+  void writeFloat(float f){memcpy(b+w,&f,4);w+=4;} float readFloat(){float f; memcpy(&f,b+r,4); r+=4; return f;} };
 struct Console { void printHelpLine(const char*,const char*){} };
 struct OKX { Flash flash; Console console; };
 extern OKX openknx;

@@ -8,3 +8,4 @@ src/*.baggages/
 platformio.local.ini
 test/sim/sim
 include/buildtime.h
+test/sim/sim_raum

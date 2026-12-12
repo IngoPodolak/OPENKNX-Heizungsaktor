@@ -12,7 +12,7 @@ const std::string HeizungsaktorModul::name()
 
 const std::string HeizungsaktorModul::version()
 {
-    return "0.1";
+    return "0.2";
 }
 
 // ---------------------------------------------------------------- Start
@@ -39,6 +39,20 @@ void HeizungsaktorModul::setup(bool configured)
     }
     _protectNextSec = _protectIntervalSec;
 
+    // Raumregler
+    _rg.configured = configured;
+    if (configured)
+    {
+        _rooms = min((uint8_t)HZR_ChannelCount, (uint8_t)ParamHZR_VisibleRooms);
+        _rg.monitorSec = (uint32_t)ParamHZR_TempMonitor * 60;
+        _rg.cycleSec = (uint32_t)ParamHZR_OutputCycle * 60;
+    }
+    for (uint8_t i = 0; i < HZR_ChannelCount; i++)
+    {
+        _room[i] = new HeizungsaktorRaum(i);
+        _room[i]->setup(configured, i < _rooms);
+    }
+
     for (uint8_t i = 0; i < HZA_CHANNELS; i++)
     {
         _ch[i] = new HeizungsaktorKanal(i);
@@ -56,6 +70,7 @@ void HeizungsaktorModul::setup(bool configured)
 void HeizungsaktorModul::processAfterStartupDelay()
 {
     _g.afterStartup = true;
+    _rg.afterStartup = true;
     _sendAll = true;
 }
 
@@ -70,6 +85,12 @@ void HeizungsaktorModul::loop(bool configured)
     {
         _secMs += 1000;
         _g.nowSec++;
+    }
+
+    if (_g.nowSec != _roomSec)
+    {
+        _roomSec = _g.nowSec;
+        handleRooms();
     }
 
     handleMeasurement(now);
@@ -105,6 +126,18 @@ void HeizungsaktorModul::processInputKo(GroupObject &ko)
     if (asap == HZA_KoFaultReset)
     {
         if ((bool)ko.value(DPT_Trigger)) resetFaults();
+        return;
+    }
+    if (asap == HZR_KoHeatCool)
+    {
+        _rg.heatingByObject = (bool)ko.value(DPT_Switch);
+        return;
+    }
+    int16_t room = HZR_KoCalcChannel(asap);
+    if (room >= 0 && room < _rooms)
+    {
+        _rg.nowSec = _g.nowSec;
+        _room[room]->processInputKo(ko, _rg);
         return;
     }
     int16_t channel = HZA_KoCalcChannel(asap);
@@ -236,6 +269,39 @@ void HeizungsaktorModul::resetFaults()
         _ch[i]->blockedUntilMs = 0;
     }
     _tripCount = 0;
+}
+
+// Raumregler: einmal je Sekunde rechnen und die Stellwerte auf die Kanäle dieses Aktors geben.
+// Wirken mehrere Räume auf denselben Kanal, gilt der höchste Stellwert.
+void HeizungsaktorModul::handleRooms()
+{
+    if (!_rooms) return;
+    _rg.nowSec = _g.nowSec;
+    bool on[HZA_CHANNELS] = {}, cooling[HZA_CHANNELS] = {};
+    uint8_t value[HZA_CHANNELS] = {};
+    _heatDemand = _coolDemand = false;
+    for (uint8_t r = 0; r < _rooms; r++)
+    {
+        HeizungsaktorRaum *room = _room[r];
+        if (!room->active()) continue;
+        room->loop(_rg);
+        if (room->heatDemand()) _heatDemand = true;
+        if (room->coolDemand()) _coolDemand = true;
+        for (uint8_t i = 0; i < HZA_ROOM_OUTPUTS; i++)
+        {
+            uint8_t c = room->outputChannel(i);
+            if (!c) continue;
+            c--;
+            on[c] = true;
+            if (room->outputValue(i) > value[c])
+            {
+                value[c] = room->outputValue(i);
+                cooling[c] = room->cooling();
+            }
+        }
+    }
+    for (uint8_t c = 0; c < HZA_CHANNELS; c++)
+        _ch[c]->regulate(on[c], value[c], cooling[c]);
 }
 
 // Rückmeldung der Basis: fehlt die Netzspannung am Netzteil oder hat der Wächter abgeschaltet, sind alle Ausgänge gesperrt
@@ -429,6 +495,11 @@ void HeizungsaktorModul::updateLeds(uint32_t now)
                 r = ch->valveOpen() ? H : H / 4;
                 g = r / 2;
             }
+            else if (ch->valveOpen() && ch->cooling())
+            {
+                g = H / 2; // türkis = Ventil offen, Kühlbetrieb
+                b = H;
+            }
             else if (ch->valveOpen())
                 g = H;
             else if (ch->value() > 0)
@@ -460,13 +531,14 @@ void HeizungsaktorModul::sendStatus(uint32_t now)
     _sendAll = false;
 
     uint8_t maxValue = 0;
-    bool anyFault = !_supplyOk, anyEmergency = false;
+    bool anyFault = !_supplyOk, anyEmergency = false, heat = false;
     for (uint8_t i = 0; i < HZA_CHANNELS; i++)
     {
         HeizungsaktorKanal *ch = _ch[i];
         ch->sendStatus(_g, force);
         if (!ch->active()) continue;
         if (ch->value() > maxValue) maxValue = ch->value();
+        if (ch->value() > 0 && !ch->cooling()) heat = true;
         if (ch->faults()) anyFault = true;
         if (ch->emergency()) anyEmergency = true;
     }
@@ -475,7 +547,7 @@ void HeizungsaktorModul::sendStatus(uint32_t now)
     {
         if (_demandSend)
         {
-            KoHZA_Demand.value(maxValue > 0, DPT_Switch);
+            KoHZA_Demand.value(heat, DPT_Switch);
             KoHZA_MaxValue.value(percentToRaw(maxValue), Dpt(5, 10));
         }
         KoHZA_FaultAny.value(anyFault, DPT_Alarm);
@@ -487,13 +559,27 @@ void HeizungsaktorModul::sendStatus(uint32_t now)
     {
         if (_demandSend)
         {
-            KoHZA_Demand.valueCompare(maxValue > 0, DPT_Switch);
+            KoHZA_Demand.valueCompare(heat, DPT_Switch);
             KoHZA_MaxValue.valueCompare(percentToRaw(maxValue), Dpt(5, 10));
         }
         KoHZA_FaultAny.valueCompare(anyFault, DPT_Alarm);
         KoHZA_FaultSupply.valueCompare(!_supplyOk, DPT_Alarm);
         if (_frontControl) KoHZA_ManualActive.valueCompare(_g.manual, DPT_Switch);
         if (_g.monitorSec) KoHZA_EmergencyActive.valueCompare(anyEmergency, DPT_Alarm);
+    }
+
+    if (_rooms)
+    {
+        if (force)
+        {
+            KoHZR_CoolDemand.value(_coolDemand, DPT_Switch);
+            KoHZR_HeatDemand.value(_heatDemand, DPT_Switch);
+        }
+        else
+        {
+            KoHZR_CoolDemand.valueCompare(_coolDemand, DPT_Switch);
+            KoHZR_HeatDemand.valueCompare(_heatDemand, DPT_Switch);
+        }
     }
 
     // Summenstrom: bei Änderung (höchstens alle 2 s) und zyklisch
@@ -530,7 +616,7 @@ bool HeizungsaktorModul::restorePower()
 
 uint16_t HeizungsaktorModul::flashSize()
 {
-    return 2 + HZA_CHANNELS;
+    return 2 + HZA_CHANNELS + HZR_ChannelCount * 9;
 }
 
 void HeizungsaktorModul::writeFlash()
@@ -539,17 +625,31 @@ void HeizungsaktorModul::writeFlash()
     openknx.flash.writeByte(HZA_CHANNELS);
     for (uint8_t i = 0; i < HZA_CHANNELS; i++)
         openknx.flash.writeByte(_ch[i] ? _ch[i]->inputValue() : 0);
+    // je Raum: Basis-Sollwert, Sollwertverschiebung, Betriebsmodus
+    for (uint8_t i = 0; i < HZR_ChannelCount; i++)
+    {
+        openknx.flash.writeFloat(_room[i] ? _room[i]->base() : 21.0f);
+        openknx.flash.writeFloat(_room[i] ? _room[i]->shift() : 0.0f);
+        openknx.flash.writeByte(_room[i] ? _room[i]->mode() : 1);
+    }
 }
 
 void HeizungsaktorModul::readFlash(const uint8_t *data, const uint16_t size)
 {
-    if (size < 2 + HZA_CHANNELS) return;
+    if (size < 2 + HZA_CHANNELS + HZR_ChannelCount * 9) return;
     if (openknx.flash.readByte() != HZA_FLASH_VERSION) return;
     if (openknx.flash.readByte() != HZA_CHANNELS) return;
     for (uint8_t i = 0; i < HZA_CHANNELS; i++)
     {
         uint8_t value = openknx.flash.readByte();
         if (_ch[i]) _ch[i]->restoreInput(value);
+    }
+    for (uint8_t i = 0; i < HZR_ChannelCount; i++)
+    {
+        float base = openknx.flash.readFloat();
+        float shift = openknx.flash.readFloat();
+        uint8_t mode = openknx.flash.readByte();
+        if (_room[i]) _room[i]->restore(base, shift, mode);
     }
 }
 
@@ -576,6 +676,8 @@ void HeizungsaktorModul::printStatus()
                  i + 1, ch->value(), ch->valveOpen() ? "auf" : "zu ", ch->energized, ch->faults(), ch->lastDeltaMa,
                  ch->emergency() ? ", Notbetrieb" : "", ch->locked() ? ", gesperrt" : "");
     }
+    for (uint8_t i = 0; i < _rooms; i++)
+        _room[i]->print();
 }
 
 bool HeizungsaktorModul::processCommand(const std::string cmd, bool diagnoseKo)

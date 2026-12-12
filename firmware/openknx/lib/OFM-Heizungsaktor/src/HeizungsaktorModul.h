@@ -1,10 +1,11 @@
 #pragma once
 #include "HeizungsaktorKanal.h"
+#include "HeizungsaktorRaum.h"
 #include "HzaHardware.h"
 #include "OpenKNX.h"
 #include "knxprod.h"
 
-#define HZA_FLASH_VERSION 1
+#define HZA_FLASH_VERSION 2
 #define HZA_DETECT_MIN_MA 3.0f       // kleinerer Stromanstieg beim Einschalten = Antrieb fehlt
 #define HZA_INRUSH_LIMIT_MA 2700.0f  // darüber wird kein weiterer Kanal zugeschaltet
 #define HZA_SWITCH_GAP_MS 500        // Abstand zwischen zwei Einschaltvorgängen
@@ -46,11 +47,17 @@ class HeizungsaktorModul : public OpenKNX::Module
     void resetFaults();
     void setManual(bool on);
     void printStatus();
+    void handleRooms();
 
     Hza::Base _base;
     Hza::Front _front;
     HeizungsaktorKanal *_ch[HZA_CHANNELS] = {};
     HzaGlobal _g;
+    HeizungsaktorRaum *_room[HZR_ChannelCount] = {};
+    HzaRoomGlobal _rg;
+    uint8_t _rooms = 0;
+    uint32_t _roomSec = 0;
+    bool _heatDemand = false, _coolDemand = false;
 
     // Einstellungen aus der ETS
     uint8_t _visible = HZA_CHANNELS;

@@ -12,17 +12,19 @@
 #define ETS_ModuleId_BASE 1
 #define ETS_ModuleId_UCT 2
 #define ETS_ModuleId_HZA 3
+#define ETS_ModuleId_HZR 4
 #define MAIN_FirmwareName "Heizungsaktor HZA-12"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 18
-#define MAIN_ApplicationVersion 1
+#define MAIN_ApplicationVersion 2
 #define MAIN_ApplicationEncoding iso-8859-15
-#define MAIN_ParameterSize 173
-#define MAIN_MaxKoNumber 111
+#define MAIN_ParameterSize 800
+#define MAIN_MaxKoNumber 431
 #define MAIN_OrderNumber "HZA-12"
 #define BASE_ModuleVersion 25
 #define UCT_ModuleVersion 5
-#define HZA_ModuleVersion 1
+#define HZA_ModuleVersion 2
+#define HZR_ModuleVersion 2
 // Parameter with single occurrence
 
 
@@ -92,6 +94,9 @@
 #define BASE_ModuleEnabled_HZA                   110      // 1 Bit, Bit 5
 #define     BASE_ModuleEnabled_HZAMask 0x20
 #define     BASE_ModuleEnabled_HZAShift 5
+#define BASE_ModuleEnabled_HZR                   110      // 1 Bit, Bit 4
+#define     BASE_ModuleEnabled_HZRMask 0x10
+#define     BASE_ModuleEnabled_HZRShift 4
 
 // Zeitbasis
 #define ParamBASE_StartupDelayBase                    ((knx.paramByte(BASE_StartupDelayBase) & BASE_StartupDelayBaseMask) >> BASE_StartupDelayBaseShift)
@@ -152,6 +157,8 @@
 #define ParamBASE_ModuleEnabled_UCT                   ((bool)(knx.paramByte(BASE_ModuleEnabled_UCT) & BASE_ModuleEnabled_UCTMask))
 // HZA
 #define ParamBASE_ModuleEnabled_HZA                   ((bool)(knx.paramByte(BASE_ModuleEnabled_HZA) & BASE_ModuleEnabled_HZAMask))
+// HZR
+#define ParamBASE_ModuleEnabled_HZR                   ((bool)(knx.paramByte(BASE_ModuleEnabled_HZR) & BASE_ModuleEnabled_HZRMask))
 
 #define BASE_KoHeartbeat 1
 #define BASE_KoTime 2
@@ -341,6 +348,284 @@
 #define KoHZA_ChStatusOpen                        (knx.getGroupObject(HZA_KoCalcNumber(HZA_KoChStatusOpen)))
 // Störung (Antrieb fehlt oder Überlast)
 #define KoHZA_ChFault                             (knx.getGroupObject(HZA_KoCalcNumber(HZA_KoChFault)))
+
+#define HZR_VisibleRooms                        173      // uint8_t
+#define HZR_TempMonitor                         174      // uint8_t
+#define HZR_OutputCycle                         175      // uint8_t
+
+// Anzahl der Räume mit Regler
+#define ParamHZR_VisibleRooms                        (knx.paramByte(HZR_VisibleRooms))
+// Überwachung der Ist-Temperatur (0 = aus)
+#define ParamHZR_TempMonitor                         (knx.paramByte(HZR_TempMonitor))
+// Stellwerte und Sollwerte zyklisch senden (0 = nur bei Änderung)
+#define ParamHZR_OutputCycle                         (knx.paramByte(HZR_OutputCycle))
+
+#define HZR_KoHeatCool 30
+#define HZR_KoCoolDemand 31
+#define HZR_KoHeatDemand 32
+
+// Umschaltung Heizen/Kühlen (1 = Heizen, 0 = Kühlen)
+#define KoHZR_HeatCool                            (knx.getGroupObject(HZR_KoHeatCool))
+// Kühlanforderung (mindestens ein Raum kühlt)
+#define KoHZR_CoolDemand                          (knx.getGroupObject(HZR_KoCoolDemand))
+// Heizanforderung der Regler (mindestens ein Raum heizt)
+#define KoHZR_HeatDemand                          (knx.getGroupObject(HZR_KoHeatDemand))
+
+#define HZR_ChannelCount 12
+
+// Parameter per channel
+#define HZR_ParamBlockOffset 176
+#define HZR_ParamBlockSize 52
+#define HZR_ParamCalcIndex(index) (index + HZR_ParamBlockOffset + _channelIndex * HZR_ParamBlockSize)
+
+#define HZR_ChActive                             0      // 1 Bit, Bit 7
+#define     HZR_ChActiveMask 0x80
+#define     HZR_ChActiveShift 7
+#define HZR_ChMode                               0      // 2 Bits, Bit 6-5
+#define     HZR_ChModeMask 0x60
+#define     HZR_ChModeShift 5
+#define HZR_ChShiftType                          0      // 2 Bits, Bit 4-3
+#define     HZR_ChShiftTypeMask 0x18
+#define     HZR_ChShiftTypeShift 3
+#define HZR_ChWindowAction                       0      // 1 Bit, Bit 2
+#define     HZR_ChWindowActionMask 0x04
+#define     HZR_ChWindowActionShift 2
+#define HZR_ChFanUse                             0      // 1 Bit, Bit 1
+#define     HZR_ChFanUseMask 0x02
+#define     HZR_ChFanUseShift 1
+#define HZR_ChHumidityBlock                      0      // 1 Bit, Bit 0
+#define     HZR_ChHumidityBlockMask 0x01
+#define     HZR_ChHumidityBlockShift 0
+#define HZR_ChBoostMode                          1      // 2 Bits, Bit 7-6
+#define     HZR_ChBoostModeMask 0xC0
+#define     HZR_ChBoostModeShift 6
+#define HZR_ChFanStages                          1      // 2 Bits, Bit 5-4
+#define     HZR_ChFanStagesMask 0x30
+#define     HZR_ChFanStagesShift 4
+#define HZR_ChStartMode                          1      // 2 Bits, Bit 3-2
+#define     HZR_ChStartModeMask 0x0C
+#define     HZR_ChStartModeShift 2
+#define HZR_ChBase                               2      // float (4 Byte)
+#define HZR_ChDeadzone                           6      // float (4 Byte)
+#define HZR_ChStandbyDelta                      10      // float (4 Byte)
+#define HZR_ChNightDelta                        14      // float (4 Byte)
+#define HZR_ChFrostTemp                         18      // float (4 Byte)
+#define HZR_ChHeatTemp                          22      // float (4 Byte)
+#define HZR_ChShiftMax                          26      // float (4 Byte)
+#define HZR_ChBoostDelta                        30      // float (4 Byte)
+#define HZR_ChWindowDelay                       34      // uint16_t
+#define HZR_ChBoostMinutes                      36      // uint8_t
+#define HZR_ChHumiditySet                       37      // uint8_t
+#define HZR_ChHumidityLimit                     38      // uint8_t
+#define HZR_ChEmergency                         39      // uint8_t
+#define HZR_ChOutAType                          40      // 3 Bits, Bit 7-5
+#define     HZR_ChOutATypeMask 0xE0
+#define     HZR_ChOutATypeShift 5
+#define HZR_ChOutAFunc                          40      // 2 Bits, Bit 4-3
+#define     HZR_ChOutAFuncMask 0x18
+#define     HZR_ChOutAFuncShift 3
+#define HZR_ChOutAChannel                       41      // 4 Bits, Bit 7-4
+#define     HZR_ChOutAChannelMask 0xF0
+#define     HZR_ChOutAChannelShift 4
+#define HZR_ChOutAOffset                        42      // uint8_t
+#define HZR_ChOutBType                          43      // 3 Bits, Bit 7-5
+#define     HZR_ChOutBTypeMask 0xE0
+#define     HZR_ChOutBTypeShift 5
+#define HZR_ChOutBFunc                          43      // 2 Bits, Bit 4-3
+#define     HZR_ChOutBFuncMask 0x18
+#define     HZR_ChOutBFuncShift 3
+#define HZR_ChOutBChannel                       44      // 4 Bits, Bit 7-4
+#define     HZR_ChOutBChannelMask 0xF0
+#define     HZR_ChOutBChannelShift 4
+#define HZR_ChOutBOffset                        45      // uint8_t
+#define HZR_ChOutCType                          46      // 3 Bits, Bit 7-5
+#define     HZR_ChOutCTypeMask 0xE0
+#define     HZR_ChOutCTypeShift 5
+#define HZR_ChOutCFunc                          46      // 2 Bits, Bit 4-3
+#define     HZR_ChOutCFuncMask 0x18
+#define     HZR_ChOutCFuncShift 3
+#define HZR_ChOutCChannel                       47      // 4 Bits, Bit 7-4
+#define     HZR_ChOutCChannelMask 0xF0
+#define     HZR_ChOutCChannelShift 4
+#define HZR_ChOutCOffset                        48      // uint8_t
+#define HZR_ChOutDType                          49      // 3 Bits, Bit 7-5
+#define     HZR_ChOutDTypeMask 0xE0
+#define     HZR_ChOutDTypeShift 5
+#define HZR_ChOutDFunc                          49      // 2 Bits, Bit 4-3
+#define     HZR_ChOutDFuncMask 0x18
+#define     HZR_ChOutDFuncShift 3
+#define HZR_ChOutDChannel                       50      // 4 Bits, Bit 7-4
+#define     HZR_ChOutDChannelMask 0xF0
+#define     HZR_ChOutDChannelShift 4
+#define HZR_ChOutDOffset                        51      // uint8_t
+
+// Raum verwenden
+#define ParamHZR_ChActive                            ((bool)(knx.paramByte(HZR_ParamCalcIndex(HZR_ChActive)) & HZR_ChActiveMask))
+// Betriebsart
+#define ParamHZR_ChMode                              ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChMode)) & HZR_ChModeMask) >> HZR_ChModeShift)
+// Sollwertverschiebung über
+#define ParamHZR_ChShiftType                         ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChShiftType)) & HZR_ChShiftTypeMask) >> HZR_ChShiftTypeShift)
+// Bei offenem Fenster
+#define ParamHZR_ChWindowAction                      ((bool)(knx.paramByte(HZR_ParamCalcIndex(HZR_ChWindowAction)) & HZR_ChWindowActionMask))
+// Lüftungsstufen ausgeben (Gebläsekonvektor)
+#define ParamHZR_ChFanUse                            ((bool)(knx.paramByte(HZR_ParamCalcIndex(HZR_ChFanUse)) & HZR_ChFanUseMask))
+// Flächenkühlung bei hoher Luftfeuchte sperren
+#define ParamHZR_ChHumidityBlock                     ((bool)(knx.paramByte(HZR_ParamCalcIndex(HZR_ChHumidityBlock)) & HZR_ChHumidityBlockMask))
+// Boost-Ausgang
+#define ParamHZR_ChBoostMode                         ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChBoostMode)) & HZR_ChBoostModeMask) >> HZR_ChBoostModeShift)
+// Anzahl der Lüftungsstufen
+#define ParamHZR_ChFanStages                         ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChFanStages)) & HZR_ChFanStagesMask) >> HZR_ChFanStagesShift)
+// Betriebsmodus nach dem ersten Start
+#define ParamHZR_ChStartMode                         ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChStartMode)) & HZR_ChStartModeMask) >> HZR_ChStartModeShift)
+// Basis-Sollwert (Komfort Heizen)
+#define ParamHZR_ChBase                              (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChBase), Float_Enc_IEEE754Single))
+// Abstand Komfort Kühlen zum Basis-Sollwert
+#define ParamHZR_ChDeadzone                          (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChDeadzone), Float_Enc_IEEE754Single))
+// Absenkung/Anhebung im Standby
+#define ParamHZR_ChStandbyDelta                      (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChStandbyDelta), Float_Enc_IEEE754Single))
+// Absenkung/Anhebung in der Nacht
+#define ParamHZR_ChNightDelta                        (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChNightDelta), Float_Enc_IEEE754Single))
+// Sollwert Frostschutz
+#define ParamHZR_ChFrostTemp                         (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChFrostTemp), Float_Enc_IEEE754Single))
+// Sollwert Hitzeschutz
+#define ParamHZR_ChHeatTemp                          (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChHeatTemp), Float_Enc_IEEE754Single))
+// Sollwertverschiebung höchstens ±
+#define ParamHZR_ChShiftMax                          (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChShiftMax), Float_Enc_IEEE754Single))
+// Boost selbsttätig starten ab einer Abweichung von
+#define ParamHZR_ChBoostDelta                        (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChBoostDelta), Float_Enc_IEEE754Single))
+// Fenster offen: Umschalten nach
+#define ParamHZR_ChWindowDelay                       (knx.paramWord(HZR_ParamCalcIndex(HZR_ChWindowDelay)))
+// Boost-Dauer höchstens
+#define ParamHZR_ChBoostMinutes                      (knx.paramByte(HZR_ParamCalcIndex(HZR_ChBoostMinutes)))
+// Luftfeuchte Soll
+#define ParamHZR_ChHumiditySet                       (knx.paramByte(HZR_ParamCalcIndex(HZR_ChHumiditySet)))
+// Flächenkühlung sperren ab
+#define ParamHZR_ChHumidityLimit                     (knx.paramByte(HZR_ParamCalcIndex(HZR_ChHumidityLimit)))
+// Stellwert Heizen, wenn die Ist-Temperatur ausbleibt
+#define ParamHZR_ChEmergency                         (knx.paramByte(HZR_ParamCalcIndex(HZR_ChEmergency)))
+// Gerät A
+#define ParamHZR_ChOutAType                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutAType)) & HZR_ChOutATypeMask) >> HZR_ChOutATypeShift)
+// Verwendung
+#define ParamHZR_ChOutAFunc                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutAFunc)) & HZR_ChOutAFuncMask) >> HZR_ChOutAFuncShift)
+// Wirkt auf
+#define ParamHZR_ChOutAChannel                       ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutAChannel)) & HZR_ChOutAChannelMask) >> HZR_ChOutAChannelShift)
+// Als zweite Stufe: Sollwert-Abstand (0 = gleichzeitig)
+#define ParamHZR_ChOutAOffset                        (knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutAOffset)))
+// Gerät B
+#define ParamHZR_ChOutBType                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutBType)) & HZR_ChOutBTypeMask) >> HZR_ChOutBTypeShift)
+// Verwendung
+#define ParamHZR_ChOutBFunc                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutBFunc)) & HZR_ChOutBFuncMask) >> HZR_ChOutBFuncShift)
+// Wirkt auf
+#define ParamHZR_ChOutBChannel                       ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutBChannel)) & HZR_ChOutBChannelMask) >> HZR_ChOutBChannelShift)
+// Als zweite Stufe: Sollwert-Abstand (0 = gleichzeitig)
+#define ParamHZR_ChOutBOffset                        (knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutBOffset)))
+// Gerät C
+#define ParamHZR_ChOutCType                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutCType)) & HZR_ChOutCTypeMask) >> HZR_ChOutCTypeShift)
+// Verwendung
+#define ParamHZR_ChOutCFunc                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutCFunc)) & HZR_ChOutCFuncMask) >> HZR_ChOutCFuncShift)
+// Wirkt auf
+#define ParamHZR_ChOutCChannel                       ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutCChannel)) & HZR_ChOutCChannelMask) >> HZR_ChOutCChannelShift)
+// Als zweite Stufe: Sollwert-Abstand (0 = gleichzeitig)
+#define ParamHZR_ChOutCOffset                        (knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutCOffset)))
+// Gerät D
+#define ParamHZR_ChOutDType                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutDType)) & HZR_ChOutDTypeMask) >> HZR_ChOutDTypeShift)
+// Verwendung
+#define ParamHZR_ChOutDFunc                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutDFunc)) & HZR_ChOutDFuncMask) >> HZR_ChOutDFuncShift)
+// Wirkt auf
+#define ParamHZR_ChOutDChannel                       ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutDChannel)) & HZR_ChOutDChannelMask) >> HZR_ChOutDChannelShift)
+// Als zweite Stufe: Sollwert-Abstand (0 = gleichzeitig)
+#define ParamHZR_ChOutDOffset                        (knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutDOffset)))
+
+// deprecated
+#define HZR_KoOffset 120
+
+// Communication objects per channel (multiple occurrence)
+#define HZR_KoBlockOffset 120
+#define HZR_KoBlockSize 26
+
+#define HZR_KoCalcNumber(index) (index + HZR_KoBlockOffset + _channelIndex * HZR_KoBlockSize)
+#define HZR_KoCalcIndex(number) ((number >= HZR_KoCalcNumber(0) && number < HZR_KoCalcNumber(HZR_KoBlockSize)) ? (number - HZR_KoBlockOffset) % HZR_KoBlockSize : -1)
+#define HZR_KoCalcChannel(number) ((number >= HZR_KoBlockOffset && number < HZR_KoBlockOffset + HZR_ChannelCount * HZR_KoBlockSize) ? (number - HZR_KoBlockOffset) / HZR_KoBlockSize : -1)
+
+#define HZR_KoChTempIst 0
+#define HZR_KoChHumIst 1
+#define HZR_KoChSetBase 2
+#define HZR_KoChSetStatus 3
+#define HZR_KoChHumSet 4
+#define HZR_KoChHumHigh 5
+#define HZR_KoChShiftK 6
+#define HZR_KoChShiftCount 7
+#define HZR_KoChShiftStep 8
+#define HZR_KoChShiftStatusK 9
+#define HZR_KoChShiftStatusCount 10
+#define HZR_KoChHvacMode 11
+#define HZR_KoChHvacStatus 12
+#define HZR_KoChPresence 13
+#define HZR_KoChWindow1 14
+#define HZR_KoChWindow2 15
+#define HZR_KoChFanStage 16
+#define HZR_KoChFanPercent 17
+#define HZR_KoChFanManual 18
+#define HZR_KoChBoostIn 19
+#define HZR_KoChBoostOut 20
+#define HZR_KoChFault 21
+#define HZR_KoChOutA 22
+#define HZR_KoChOutB 23
+#define HZR_KoChOutC 24
+#define HZR_KoChOutD 25
+
+// Temperatur Ist
+#define KoHZR_ChTempIst                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChTempIst)))
+// Luftfeuchte Ist
+#define KoHZR_ChHumIst                            (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChHumIst)))
+// Temperatur Soll (Basis-Sollwert setzen)
+#define KoHZR_ChSetBase                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChSetBase)))
+// Temperatur Soll aktuell
+#define KoHZR_ChSetStatus                         (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChSetStatus)))
+// Luftfeuchte Soll
+#define KoHZR_ChHumSet                            (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChHumSet)))
+// Luftfeuchte über Soll
+#define KoHZR_ChHumHigh                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChHumHigh)))
+// Sollwertverschiebung (K)
+#define KoHZR_ChShiftK                            (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChShiftK)))
+// Sollwertverschiebung (Schritte 0,5 K)
+#define KoHZR_ChShiftCount                        (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChShiftCount)))
+// Sollwertverschiebung (1 = wärmer, 0 = kälter)
+#define KoHZR_ChShiftStep                         (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChShiftStep)))
+// Status Sollwertverschiebung (K)
+#define KoHZR_ChShiftStatusK                      (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChShiftStatusK)))
+// Status Sollwertverschiebung (Schritte 0,5 K)
+#define KoHZR_ChShiftStatusCount                  (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChShiftStatusCount)))
+// Betriebsmodus
+#define KoHZR_ChHvacMode                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChHvacMode)))
+// Status Betriebsmodus
+#define KoHZR_ChHvacStatus                        (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChHvacStatus)))
+// Präsenz (1 = Komfort, 0 = Standby)
+#define KoHZR_ChPresence                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChPresence)))
+// Fensterkontakt 1 (1 = offen)
+#define KoHZR_ChWindow1                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChWindow1)))
+// Fensterkontakt 2 (1 = offen)
+#define KoHZR_ChWindow2                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChWindow2)))
+// Lüftungsstufe
+#define KoHZR_ChFanStage                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChFanStage)))
+// Lüftungsstufe in Prozent
+#define KoHZR_ChFanPercent                        (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChFanPercent)))
+// Lüftungsstufe vorgeben (0 = Automatik)
+#define KoHZR_ChFanManual                         (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChFanManual)))
+// Boost starten/beenden
+#define KoHZR_ChBoostIn                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChBoostIn)))
+// Boost-Ausgang
+#define KoHZR_ChBoostOut                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChBoostOut)))
+// Störung Ist-Temperatur
+#define KoHZR_ChFault                             (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChFault)))
+// Stellwert Gerät A
+#define KoHZR_ChOutA                              (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChOutA)))
+// Stellwert Gerät B
+#define KoHZR_ChOutB                              (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChOutB)))
+// Stellwert Gerät C
+#define KoHZR_ChOutC                              (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChOutC)))
+// Stellwert Gerät D
+#define KoHZR_ChOutD                              (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChOutD)))
 
 
 // enumeration types

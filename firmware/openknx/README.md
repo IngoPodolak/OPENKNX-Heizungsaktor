@@ -1,8 +1,8 @@
 # KNX-Firmware des HZA-12 (OpenKNX)
 
-Erste Fassung (0.1). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
+Fassung 0.2 (mit Raumtemperaturreglern). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
 
-Fertiges Paket: [`../HZA-12-Heizungsaktor-0.1.0.zip`](../HZA-12-Heizungsaktor-0.1.0.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
+Fertiges Paket: [`../HZA-12-Heizungsaktor-0.2.0.zip`](../HZA-12-Heizungsaktor-0.2.0.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
 
 ## Einspielen in Kürze
 1. **OpenKNX-Tools** auf einem Windows-Rechner mit ETS 5 oder 6 installieren (mindestens Version 4.3.11, <https://github.com/OpenKNX/OpenKNXproducer/releases>).
@@ -28,7 +28,20 @@ Die Applikation nutzt die Kennung `0xAF12` aus dem Bereich, den OpenKNX für pri
 - Handbetrieb an der Front mit selbsttätigem Rückfall
 - Konfigurationsübertragung von OpenKNX (Kanäle kopieren, exportieren, importieren)
 
-Noch **nicht** enthalten: eigener Temperaturregler, 1-Wire-Fühler, Logikmodul, Firmware-Update über den Bus.
+**Raumtemperaturregler (bis zu 12 Räume):**
+- Je Raum bis zu vier Heiz-/Kühlgeräte: Fußboden, Decke, Heizkörper, Konvektor/Gebläsekonvektor (PI-Regler mit passenden Voreinstellungen) oder Zweipunkt; jedes für Heizen, Kühlen oder beides
+- Jedes Gerät wirkt auf einen Kanal dieses Aktors oder über sein Objekt „Stellwert“ auf ein anderes Gerät. Wirken mehrere Räume auf denselben Kanal (Kühlung je Stockwerk), gilt der höchste Stellwert
+- Mischbetrieb: z. B. Fußbodenheizung auf Kanal 1 und Deckenkühlung auf Kanal 5 im selben Raum; ein Gerät kann als zweite Stufe mit Sollwert-Abstand arbeiten (Heizkörper hilft der Fußbodenheizung erst bei größerer Abweichung)
+- Heizen/Kühlen fest, über ein Umschaltobjekt oder selbsttätig nach Temperatur
+- Betriebsmodus Komfort/Standby/Nacht/Schutz (1 Byte, DPT 20.102) und Präsenzobjekt, Basis-Sollwert über Objekt
+- Sollwertverschiebung als 2 Byte in K (MDT), 1 Byte Zählwert (Gira) oder 1 Bit, jeweils mit Status
+- Zwei Fensterkontakte je Raum: nach einstellbarer Zeit Standby oder Frost-/Hitzeschutz
+- Luftfeuchte Ist/Soll: Meldung „über Soll“, Sperre der Flächenkühlung ab einem Grenzwert
+- Lüftungsstufen (1–3) für Gebläsekonvektoren, auch von Hand vorgebbar
+- Boost-Ausgang (1 Bit), z. B. für einen elektrischen Handtuchheizkörper am Schaltaktor: über Objekt oder selbsttätig bei großer Abweichung, mit Höchstdauer
+- Überwachung der Ist-Temperatur mit Notwert; Sollwert, Verschiebung und Betriebsmodus überstehen einen Busausfall
+
+Noch **nicht** enthalten: 1-Wire-Fühler, Logikmodul, Firmware-Update über den Bus, 1-Bit-PWM-Ausgänge für fremde Schaltaktoren.
 
 ### Kommunikationsobjekte
 | Nr. | Objekt | Typ |
@@ -45,6 +58,23 @@ Noch **nicht** enthalten: eigener Temperaturregler, 1-Wire-Fühler, Logikmodul, 
 | … + 3 / + 4 | Status Stellwert / Status Ventil | 1 Byte % / 1 Bit |
 | … + 5 | Störung des Kanals | 1 Bit |
 
+Raumregler: 30 Umschaltung Heizen/Kühlen, 31 Kühlanforderung, 32 Heizanforderung der Regler. Je Raum 26 Objekte ab 120 + 26·(Raum − 1):
+
+| Versatz | Objekt | Typ |
+|---|---|---|
+| 0 / 1 | Temperatur Ist / Luftfeuchte Ist | 2 Byte (9.001 / 9.007) |
+| 2 / 3 | Temperatur Soll (Basis setzen) / Temperatur Soll aktuell | 2 Byte (9.001) |
+| 4 / 5 | Luftfeuchte Soll / Luftfeuchte über Soll | 2 Byte / 1 Bit |
+| 6 / 7 / 8 | Sollwertverschiebung in K / als Zählwert / wärmer-kälter | 2 Byte (9.002) / 1 Byte (6.010) / 1 Bit |
+| 9 / 10 | Status Sollwertverschiebung in K / als Zählwert | 2 Byte / 1 Byte |
+| 11 / 12 | Betriebsmodus / Status Betriebsmodus | 1 Byte (20.102) |
+| 13 | Präsenz | 1 Bit |
+| 14 / 15 | Fensterkontakt 1 / 2 (1 = offen) | 1 Bit |
+| 16 / 17 / 18 | Lüftungsstufe / in Prozent / Vorgabe (0 = Automatik) | 1 Byte |
+| 19 / 20 | Boost starten-beenden / Boost-Ausgang | 1 Bit |
+| 21 | Störung Ist-Temperatur | 1 Bit |
+| 22–25 | Stellwert Gerät A–D | 1 Byte % |
+
 ## Bedienung und Anzeige
 | Lichtpunkt | Bedeutung |
 |---|---|
@@ -53,6 +83,7 @@ Noch **nicht** enthalten: eigener Temperaturregler, 1-Wire-Fühler, Logikmodul, 
 | NETZ rot | Grundplatine gesperrt: Netzteil ohne Spannung oder der Wächter hat abgeschaltet |
 | HAND gelb | Handbetrieb |
 | Kanal grün | Ventil wird geöffnet |
+| Kanal türkis | Ventil wird geöffnet, Kühlbetrieb (vom Raumregler) |
 | Kanal schwach grün | Stellwert über 0 %, gerade Pause im Takt |
 | Kanal gelb / schwach gelb | von Hand geöffnet / von Hand geschlossen |
 | Kanal blau | gesperrt und geschlossen |
@@ -75,14 +106,14 @@ Noch **nicht** enthalten: eigener Temperaturregler, 1-Wire-Fühler, Logikmodul, 
 | `src/main.cpp`, `include/hardware.h` | Start und Anschlussbelegung |
 | `include/knxprod.h` | von OpenKNXproducer erzeugt – passt zur Applikation im Paket |
 | `lib/OFM-Heizungsaktor/` | das Modul: Kanallogik, Treiber für Grundplatine und Front, ETS-Seiten |
-| `test/sim/` | Ablauf-Simulation der Kanallogik auf dem PC |
+| `test/sim/` | Ablauf-Simulation von Kanallogik und Raumreglern auf dem PC |
 | `scripts/` | Bibliotheken holen, Paket bauen |
 
 ## Selbst bauen
 ```sh
 scripts/abhaengigkeiten.sh            # OpenKNX-Bibliotheken nach lib/ (Windows: scripts\Abhaengigkeiten.ps1)
 python3 scripts/paket.py              # ETS-Beschreibung, Firmware und Paket unter release/
-test/sim/bauen.sh && test/sim/sim     # Simulation
+test/sim/bauen.sh && test/sim/sim && test/sim/sim_raum   # Simulation
 ```
 Gebraucht werden PlatformIO und OpenKNXproducer. Nach jeder Änderung an den XML-Dateien müssen Firmware **und** knxprod neu erzeugt werden; ändert sich dabei die Aufteilung der Parameter, die `ApplicationVersion` in `src/Heizungsaktor.xml` erhöhen.
 

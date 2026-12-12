@@ -2,7 +2,7 @@
 
 **Zum Testen des ersten Musters:** [`testfirmware/`](testfirmware/) – fertige Datei `hza12_test.uf2`, ohne KNX (Taster, Lichtpunkte, Kanäle, Strommessung, Wächter, 1-Wire).
 
-**KNX-Firmware (OpenKNX):** [`openknx/`](openknx/) – erste Fassung 0.1 mit ETS-Applikation; fertiges Paket [`HZA-12-Heizungsaktor-0.1.0.zip`](HZA-12-Heizungsaktor-0.1.0.zip). Gebaut und simuliert, auf dem Gerät noch nicht erprobt. Funktionen, Objekte und Bedienung stehen in [`openknx/README.md`](openknx/README.md).
+**KNX-Firmware (OpenKNX):** [`openknx/`](openknx/) – Fassung 0.2 mit ETS-Applikation und Raumtemperaturreglern; fertiges Paket [`HZA-12-Heizungsaktor-0.2.0.zip`](HZA-12-Heizungsaktor-0.2.0.zip). Gebaut und simuliert, auf dem Gerät noch nicht erprobt. Funktionen, Objekte und Bedienung stehen in [`openknx/README.md`](openknx/README.md).
 
 ## Regeln für die Basis (Hardware v2.0, Triac)
 1. **LATCH ruht auf low.** Der TLC5925 ist bei LATCH = high durchlässig – also erst 16 Bit schieben, dann LATCH kurz auf high und wieder auf low. Die fallende Flanke triggert den Wächter.

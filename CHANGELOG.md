@@ -1,11 +1,15 @@
 # Änderungen
 
+## Firmware 0.2 – 12.12.2026
+- **Raumtemperaturregler** für bis zu 12 Räume: je Raum bis zu vier Heiz-/Kühlgeräte (Fußboden, Decke, Heizkörper, Konvektor), Mischbetrieb und gemeinsame Kanäle, Betriebsmodus, Sollwertverschiebung (MDT- und Gira-Art), Fensterkontakte, Luftfeuchte, Lüftungsstufen, Boost-Ausgang.
+- Applikationsversion 0.2: Firmware und knxprod gehören zusammen; die knxprod neu erzeugen und das Gerät neu programmieren.
+
 ## v2.1 – 12.12.2026 (Grundplatine)
 - **Messwandler U6 im SOIC-8** (MCP3202-CI/SN, C56997) statt MSOP-8: Die MSOP-Ausführung war bei JLCPCB nicht lieferbar. Schaltung und Firmware unverändert; Grundplatine neu verlegt und geprüft. Frontplatine unverändert.
 
 ## Firmware 0.1 – 12.12.2026
 - **KNX-Firmware auf Basis von OpenKNX** (`firmware/openknx/`) mit ETS-Applikation: je Kanal Stellwert (PWM) oder Schalten, Ventilart, Sperre, Notwert, Rückmeldungen, Antriebserkennung über den Summenstrom; dazu Ventilschutz, Sommerbetrieb, Wärmeanforderung, Überstromschutz und Handbetrieb an der Front.
-- Release-Paket im OpenKNX-Format (`firmware/HZA-12-Heizungsaktor-0.1.0.zip`).
+- Release-Paket im OpenKNX-Format (`firmware/HZA-12-Heizungsaktor-0.2.0.zip`).
 - Stückliste: Nummern für alle Teile; Sicherung F2 als 2410 für 250 V AC beschrieben (das frühere Beispiel passte nicht auf den Platz).
 
 ## v2.0 – 12.12.2026 (Triac-Ausgänge)
