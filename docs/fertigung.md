@@ -1,7 +1,7 @@
 # Fertigung bei JLCPCB
 
 - 2 Lagen, 1,6 mm, 1 oz, HASL bleifrei oder ENIG; Basisplatine **mit Fräsungen** (Schlitze in Edge.Cuts sind enthalten).
-- SMT-Bestückung: BOM + CPL hochladen. Die Basis ist **einseitig** bestückt (alle SMD-Teile oben; unten nur das Netzteil zum Selbstlöten). Auf der Front liegen noch fünf Stützkondensatoren (C42–C44, C48, C49) neben dem RP2040 auf der Unterseite – beidseitig bestücken lassen oder von Hand löten. Die Drehwinkel im CPL kommen direkt aus KiCad – in der JLC-Vorschau jedes IC/Polungsteil kontrollieren (Pin-1-Markierung).
+- SMT-Bestückung: BOM + CPL hochladen. Die Basis ist **einseitig** bestückt (alle SMD-Teile oben; unten nur das Netzteil zum Selbstlöten). Die Front wird **beidseitig** bestückt: fünf Stützkondensatoren (C42–C44, C48, C49) liegen unter dem RP2040. Die Drehwinkel im CPL kommen direkt aus KiCad – in der JLC-Vorschau jedes IC/Polungsteil kontrollieren (Pin-1-Markierung).
 - Handbestückung: WAGO-Klemmen, Sicherungshalter TR5 mit Sicherung 4 A **flink**, Varistoren, HLK-2M05, Stiftleisten 2 × 7, KNX-Klemme, NanoBCU; dazu ein 14-poliges Flachbandkabel mit IDC-Buchsen (ca. 45 mm).
 - Bei Teilen ohne LCSC-Nummer in der BOM (z. B. ISO7762, MCP3202, MCP6002, 74LVC1G123, Messwiderstand 50 mΩ, 200 kΩ, 10 nF, Ferritperle L1, Elko, SMD-Sicherung, Taster) bitte im JLC-Katalog ein passendes Teil wählen. Die eingetragenen Nummern für Widerstände/Kondensatoren sind gängige Basic-Teile – kurz gegenprüfen.
 

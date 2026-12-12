@@ -14,7 +14,7 @@ v2.0 erfüllt die Designrichtlinie (4. Fassung): Eingänge von LS/FI unten (Ux U
 8. **NanoBCU:** Ausführung mit **5 V an VCC2** bestellen und so stecken, dass sie zur Gerätemitte zeigt (nicht über die 1-Wire-Klemme).
 9. **Gehäuse-Prototyp:** Leitereinführung der WAGO 2601 (angenommen 1–10 mm über der Platine), Passung der Klemmenblenden und Tastenkappen, Griff am KNX-Stecker prüfen.
    **Befestigung der Basis:** Die Basis hat keine Schraublöcher; sie liegt im Unterteil auf Randleisten und wird vom Oberteil mit Niederhaltern gehalten. Beim ersten Muster prüfen, ob das reicht.
-10. **Frontplatine:** fünf Stützkondensatoren (C42–C44, C48, C49) liegen noch auf der Unterseite. Entweder beidseitig bestücken lassen oder diese fünf von Hand löten.
+10. **Frontplatine:** wird beidseitig bestückt (festgelegt 12.12.2026) – fünf Stützkondensatoren (C42–C44, C48, C49) liegen unter dem RP2040, oben ist dort kein Platz.
 
 ## Erstinbetriebnahme (Reihenfolge)
 Die Grundplatine liegt im Betrieb auf Ux-Potential – erst `sicherheit.md` lesen.
