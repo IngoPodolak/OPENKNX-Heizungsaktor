@@ -12,7 +12,7 @@ const std::string HeizungsaktorModul::name()
 
 const std::string HeizungsaktorModul::version()
 {
-    return "0.3";
+    return "0.4";
 }
 
 // ---------------------------------------------------------------- Start
@@ -36,6 +36,9 @@ void HeizungsaktorModul::setup(bool configured)
         _statusCycleSec = (uint32_t)ParamHZA_StatusCycle * 60;
         _currentMinChange = max((uint16_t)5, (uint16_t)ParamHZA_CurrentMinChange);
         _currentCycleSec = (uint32_t)ParamHZA_CurrentCycle * 60;
+        _spreadCool = constrain(ParamHZA_SpreadCool, 1.0f, 25.0f);
+        _balancePauseSec = (uint32_t)constrain(ParamHZA_BalancePause, 2, 60) * 60;
+        _runSec = (uint32_t)constrain(ParamHZA_RunMinutes, 20, 240) * 60;
     }
     _protectNextSec = _protectIntervalSec;
 
@@ -118,6 +121,7 @@ void HeizungsaktorModul::loop(bool configured)
     if (_g.nowSec != _roomSec)
     {
         _roomSec = _g.nowSec;
+        handleBalance();
         handleRooms();
     }
 
@@ -149,6 +153,11 @@ void HeizungsaktorModul::processInputKo(GroupObject &ko)
     if (asap == HZA_KoSummer)
     {
         if (_summerObject) _g.summer = (bool)ko.value(DPT_Switch);
+        return;
+    }
+    if (asap == HZA_KoRunStart)
+    {
+        startRun((bool)ko.value(DPT_Switch));
         return;
     }
     if (asap == HZA_KoFaultReset)
@@ -430,6 +439,132 @@ void HeizungsaktorModul::handleWire(uint32_t now)
     }
 }
 
+// ---------------------------------------------------------------- Rücklauf und hydraulischer Abgleich
+//
+// Die Stellantriebe kennen nur auf und zu - der Durchfluss eines Kreises lässt sich nicht drosseln.
+// Abgeglichen wird deshalb über die Zeit: Ist ein Kreis durchgewärmt (Spreizung unter dem Sollwert),
+// schließt sein Ventil für eine Pause und lässt das Wasser den längeren Kreisen.
+
+void HeizungsaktorModul::startRun(bool on)
+{
+    if (on == _g.measureRun) return;
+    if (on)
+    {
+        if (!_supplySlot)
+        {
+            logErrorP("Messlauf nicht möglich: kein Vorlauf-Fühler gewählt (1-Wire, Allgemein)");
+            return;
+        }
+        for (uint8_t i = 0; i < HZA_CHANNELS; i++)
+        {
+            _ch[i]->runSum = 0;
+            _ch[i]->runCount = 0;
+            _ch[i]->hint = -1;
+        }
+        _runStartSec = _g.nowSec;
+        _g.measureRun = true;
+        logInfoP("Abgleich-Messlauf gestartet: alle Kreise mit Rücklauf-Fühler bleiben %u min offen", (unsigned)(_runSec / 60));
+    }
+    else
+    {
+        _g.measureRun = false;
+        logInfoP("Abgleich-Messlauf abgebrochen");
+    }
+}
+
+void HeizungsaktorModul::finishRun()
+{
+    _g.measureRun = false;
+    logInfoP("Abgleich-Messlauf beendet. Empfohlener Durchfluss je Kreis in %% des jetzigen (unter 100 = Ventil weiter zudrehen):");
+    for (uint8_t i = 0; i < HZA_CHANNELS; i++)
+    {
+        HeizungsaktorKanal *ch = _ch[i];
+        if (!ch->active() || !ch->returnSensor()) continue;
+        if (ch->runCount < 120)
+        {
+            logInfoP("Kanal %2u: kein Ergebnis (Fühler oder Vorlauf ohne brauchbaren Wert)", i + 1);
+            continue;
+        }
+        float spread = ch->runSum / ch->runCount;
+        float target = ch->cooling() ? _spreadCool : ch->spreadTarget();
+        // gleiche Wärmeleistung vorausgesetzt gilt Durchfluss x Spreizung = konstant
+        float percent = constrain(spread / target * 100.0f, 10.0f, 250.0f);
+        ch->hint = (int16_t)lroundf(percent);
+        logInfoP("Kanal %2u: Spreizung %.1f K (Soll %.1f K) -> Durchfluss auf etwa %d %%", i + 1, spread, target, ch->hint);
+    }
+}
+
+void HeizungsaktorModul::handleBalance()
+{
+    float supply = _supplySlot ? _rg.wireTemp[_supplySlot - 1] : NAN;
+
+    if (_g.measureRun && (_g.nowSec - _runStartSec) >= _runSec) finishRun();
+    bool runTail = _g.measureRun && (_g.nowSec - _runStartSec) + 600 >= _runSec; // gewertet werden die letzten 10 min
+
+    for (uint8_t i = 0; i < HZA_CHANNELS; i++)
+    {
+        HeizungsaktorKanal *ch = _ch[i];
+        uint8_t slot = ch->returnSensor();
+        if (!ch->active() || !slot)
+        {
+            ch->rtlBlock = ch->balanceBlock = false;
+            continue;
+        }
+        float ret = _rg.wireTemp[slot - 1];
+        bool cooling = ch->cooling();
+        float spread = cooling ? (ret - supply) : (supply - ret); // NAN, wenn ein Wert fehlt
+        // Abgleich nur, wenn die Anlage wirklich Wärme bzw. Kälte liefert
+        bool plausible = !isnan(spread) && (cooling ? supply <= 21.0f : supply >= 24.0f);
+
+        // Rücklaufbegrenzung (nur Heizen): schließen am Grenzwert, wieder öffnen 2 K darunter
+        if (ch->returnLimit() <= 0 || cooling || isnan(ret))
+            ch->rtlBlock = false;
+        else if (ret >= ch->returnLimit())
+            ch->rtlBlock = true;
+        else if (ret <= ch->returnLimit() - 2.0f)
+            ch->rtlBlock = false;
+
+        // Messlauf: Spreizung bei offenem Ventil mitteln
+        if (runTail && plausible && ch->valveOpen())
+        {
+            ch->runSum += spread;
+            ch->runCount++;
+        }
+
+        // selbsttätiger Abgleich
+        float target = cooling ? _spreadCool : ch->spreadTarget();
+        if (!ch->balance() || _g.measureRun || !plausible)
+            ch->balanceBlock = false;
+        else if (!ch->balanceBlock)
+        {
+            // erst urteilen, wenn das Ventil 3 min offen ist und das Wasser den Fühler erreicht hat
+            uint32_t open = ch->openSinceSec();
+            if (open && (_g.nowSec - open) >= 180 && !ch->forcedOpen() && spread < target)
+            {
+                // Pause so lang, dass der Anteil der offenen Zeit etwa Spreizung / Soll-Spreizung beträgt
+                float pause = (float)(_g.nowSec - open) * (target - spread) / max(0.5f, spread);
+                ch->balancePauseSec = (uint32_t)constrain(pause, 120.0f, (float)_balancePauseSec);
+                ch->balanceBlock = true;
+                ch->balanceSinceSec = _g.nowSec;
+            }
+        }
+        else if ((_g.nowSec - ch->balanceSinceSec) >= ch->balancePauseSec)
+            ch->balanceBlock = false;
+
+        // freigegebener Anteil der angeforderten Zeit (gleitend über etwa 2 h)
+        if (ch->value() > 0 && !ch->forcedOpen())
+        {
+            ch->demandSec++;
+            if (!ch->rtlBlock && !ch->balanceBlock) ch->allowedSec++;
+            if (ch->demandSec >= 7200)
+            {
+                ch->demandSec /= 2;
+                ch->allowedSec /= 2;
+            }
+        }
+    }
+}
+
 // Raumregler: einmal je Sekunde rechnen und die Stellwerte auf die Kanäle dieses Aktors geben.
 // Wirken mehrere Räume auf denselben Kanal, gilt der höchste Stellwert.
 void HeizungsaktorModul::handleRooms()
@@ -695,6 +830,7 @@ void HeizungsaktorModul::sendStatus(uint32_t now)
     {
         HeizungsaktorKanal *ch = _ch[i];
         ch->sendStatus(_g, force);
+        ch->sendBalance(_g, force);
         if (!ch->active()) continue;
         if (ch->value() > maxValue) maxValue = ch->value();
         if (ch->value() > 0 && !ch->cooling()) heat = true;
@@ -725,6 +861,12 @@ void HeizungsaktorModul::sendStatus(uint32_t now)
         KoHZA_FaultSupply.valueCompare(!_supplyOk, DPT_Alarm);
         if (_frontControl) KoHZA_ManualActive.valueCompare(_g.manual, DPT_Switch);
         if (_g.monitorSec) KoHZA_EmergencyActive.valueCompare(anyEmergency, DPT_Alarm);
+    }
+
+    if (_sentRun != (int8_t)_g.measureRun || force)
+    {
+        KoHZA_RunActive.value(_g.measureRun, DPT_Switch);
+        _sentRun = _g.measureRun;
     }
 
     if (_rooms)
@@ -818,6 +960,7 @@ void HeizungsaktorModul::showHelp()
 {
     openknx.console.printHelpLine("hza", "Zustand des Heizungsaktors anzeigen");
     openknx.console.printHelpLine("hza reset", "Störungen zurücksetzen");
+    openknx.console.printHelpLine("hza abgleich", "Abgleich-Messlauf starten; hza abgleich stop bricht ab");
     openknx.console.printHelpLine("hza wire", "1-Wire-Fühler neu suchen und anzeigen");
     openknx.console.printHelpLine("hza hand", "Handbetrieb ein/aus");
     openknx.console.printHelpLine("hza <1-12>", "im Handbetrieb: Ventil des Kanals auf/zu");
@@ -835,6 +978,10 @@ void HeizungsaktorModul::printStatus()
         logInfoP("Kanal %2u: Stellwert %3u %%, Ventil %s, Ausgang %u, Störung %u, Stromanstieg %.1f mA%s%s",
                  i + 1, ch->value(), ch->valveOpen() ? "auf" : "zu ", ch->energized, ch->faults(), ch->lastDeltaMa,
                  ch->emergency() ? ", Notbetrieb" : "", ch->locked() ? ", gesperrt" : "");
+        if (ch->returnSensor())
+            logInfoP("          Rücklauf %.1f °C%s%s, freigegeben %u %%, Messlauf-Empfehlung %d %%", _rg.wireTemp[ch->returnSensor() - 1],
+                     ch->rtlBlock ? ", Rücklaufbegrenzung" : "", ch->balanceBlock ? ", Abgleich-Pause" : "",
+                     ch->demandSec ? (unsigned)(ch->allowedSec * 100 / ch->demandSec) : 100, ch->hint);
     }
     for (uint8_t i = 0; i < _rooms; i++)
         _room[i]->print();
@@ -847,6 +994,10 @@ bool HeizungsaktorModul::processCommand(const std::string cmd, bool diagnoseKo)
     if (cmd.substr(0, 3) != "hza") return false;
     if (cmd == "hza")
         printStatus();
+    else if (cmd == "hza abgleich")
+        startRun(true);
+    else if (cmd == "hza abgleich stop")
+        startRun(false);
     else if (cmd == "hza wire")
     {
         if (!_sensors) logInfoP("1-Wire ist in der ETS nicht eingeschaltet (Anzahl der Fühler = 0)");

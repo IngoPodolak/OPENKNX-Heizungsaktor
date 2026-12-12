@@ -13,6 +13,7 @@ struct HzaGlobal
     uint32_t pwmCycleSec = 900;
     uint32_t monitorSec = 0;  // 0 = keine Überwachung
     int8_t protectChannel = -1; // Kanal, dessen Ventil gerade für den Ventilschutz geöffnet wird
+    bool measureRun = false;    // Abgleich-Messlauf: Kreise mit Rücklauf-Fühler bleiben offen
 };
 
 #define HZA_FAULT_MISSING 0x01  // beim Einschalten fließt kein Strom: Antrieb fehlt oder Leitung unterbrochen
@@ -46,6 +47,23 @@ class HeizungsaktorKanal : public OpenKNX::Channel
     uint8_t faults() { return _faults; }
     void fault(uint8_t mask, bool on);
 
+    // Rücklauf und Abgleich
+    uint8_t returnSensor() { return _returnSensor; } // 1..16, 0 = keiner
+    bool balance() { return _balance; }
+    float spreadTarget() { return _spreadTarget; }
+    float returnLimit() { return _returnLimit; }
+    uint32_t openSinceSec() { return _openSinceSec; }
+    bool forcedOpen() { return _forced; } // Handbetrieb, Ventilschutz oder Messlauf
+    void sendBalance(const HzaGlobal &g, bool force);
+    bool rtlBlock = false;      // Rücklauf über dem Grenzwert
+    bool balanceBlock = false;  // Kreis durchgewärmt, Pause
+    uint32_t balanceSinceSec = 0;
+    uint32_t balancePauseSec = 600;
+    uint32_t demandSec = 0, allowedSec = 0; // für den freigegebenen Anteil
+    float runSum = 0;           // Messlauf: Summe der Spreizung
+    uint32_t runCount = 0;
+    int16_t hint = -1;          // Ergebnis des Messlaufs in Prozent, -1 = keines
+
     // Handbetrieb: 0 = Automatik, 1 = zu, 2 = auf
     uint8_t manualState() { return _manual; }
     void manualToggle();
@@ -69,6 +87,15 @@ class HeizungsaktorKanal : public OpenKNX::Channel
     uint8_t _start = 0;
     uint8_t _emergencyValue = 30;
     uint8_t _lockValue = 0;
+    uint8_t _returnSensor = 0;
+    bool _balance = false;
+    float _spreadTarget = 5;
+    float _returnLimit = 0;
+    uint32_t _openSinceSec = 0;
+    bool _forced = false;
+    uint8_t _sentShare = 255;
+    int16_t _sentHint = -2;
+    int8_t _sentBlock = -1;
 
     uint8_t _input = 0;
     bool _hasTelegram = false;

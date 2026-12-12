@@ -51,6 +51,9 @@ class HeizungsaktorModul : public OpenKNX::Module
     void handleRooms();
     void handleWire(uint32_t now);
     void mapSensors();
+    void handleBalance();
+    void startRun(bool on);
+    void finishRun();
 
     Hza::Base _base;
     Hza::Front _front;
@@ -87,6 +90,13 @@ class HeizungsaktorModul : public OpenKNX::Module
     int8_t _announceIndex = -1;
     uint32_t _announceMs = 0;
     uint32_t _wireSec = 0;
+
+    // Hydraulischer Abgleich
+    float _spreadCool = 3;
+    uint32_t _balancePauseSec = 600;
+    uint32_t _runSec = 3600;
+    uint32_t _runStartSec = 0;
+    int8_t _sentRun = -1;
 
     // Einstellungen aus der ETS
     uint8_t _visible = HZA_CHANNELS;

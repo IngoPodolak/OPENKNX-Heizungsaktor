@@ -17,16 +17,16 @@
 #define MAIN_FirmwareName "Heizungsaktor HZA-12"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 18
-#define MAIN_ApplicationVersion 3
+#define MAIN_ApplicationVersion 4
 #define MAIN_ApplicationEncoding iso-8859-15
-#define MAIN_ParameterSize 1160
-#define MAIN_MaxKoNumber 527
+#define MAIN_ParameterSize 1274
+#define MAIN_MaxKoNumber 567
 #define MAIN_OrderNumber "HZA-12"
 #define BASE_ModuleVersion 25
 #define UCT_ModuleVersion 5
-#define HZA_ModuleVersion 3
-#define HZR_ModuleVersion 3
-#define HZW_ModuleVersion 3
+#define HZA_ModuleVersion 4
+#define HZR_ModuleVersion 4
+#define HZW_ModuleVersion 4
 // Parameter with single occurrence
 
 
@@ -216,6 +216,9 @@
 #define HZA_StatusCycle                         121      // uint8_t
 #define HZA_CurrentMinChange                    122      // uint16_t
 #define HZA_CurrentCycle                        124      // uint8_t
+#define HZA_SpreadCool                          125      // float (4 Byte)
+#define HZA_BalancePause                        129      // uint8_t
+#define HZA_RunMinutes                          130      // uint8_t
 
 // Verwendete Kanäle
 #define ParamHZA_VisibleChannels                     (knx.paramByte(HZA_VisibleChannels))
@@ -245,6 +248,12 @@
 #define ParamHZA_CurrentMinChange                    (knx.paramWord(HZA_CurrentMinChange))
 // Summenstrom zyklisch senden (0 = nur bei Änderung)
 #define ParamHZA_CurrentCycle                        (knx.paramByte(HZA_CurrentCycle))
+// Soll-Spreizung im Kühlbetrieb (Rücklauf minus Vorlauf)
+#define ParamHZA_SpreadCool                          (knx.paramFloat(HZA_SpreadCool, Float_Enc_IEEE754Single))
+// Abgleich: Ventil schließen für höchstens
+#define ParamHZA_BalancePause                        (knx.paramByte(HZA_BalancePause))
+// Dauer des Messlaufs
+#define ParamHZA_RunMinutes                          (knx.paramByte(HZA_RunMinutes))
 
 #define HZA_KoSummer 20
 #define HZA_KoDemand 21
@@ -255,6 +264,8 @@
 #define HZA_KoFaultReset 26
 #define HZA_KoManualActive 27
 #define HZA_KoEmergencyActive 28
+#define HZA_KoRunStart 29
+#define HZA_KoRunActive 30
 
 // Sommerbetrieb (1 = alle Ventile schließen)
 #define KoHZA_Summer                              (knx.getGroupObject(HZA_KoSummer))
@@ -274,12 +285,16 @@
 #define KoHZA_ManualActive                        (knx.getGroupObject(HZA_KoManualActive))
 // Notbetrieb aktiv (Stellwert ausgeblieben)
 #define KoHZA_EmergencyActive                     (knx.getGroupObject(HZA_KoEmergencyActive))
+// Abgleich-Messlauf starten (1) / abbrechen (0)
+#define KoHZA_RunStart                            (knx.getGroupObject(HZA_KoRunStart))
+// Abgleich-Messlauf läuft
+#define KoHZA_RunActive                           (knx.getGroupObject(HZA_KoRunActive))
 
 #define HZA_ChannelCount 12
 
 // Parameter per channel
-#define HZA_ParamBlockOffset 125
-#define HZA_ParamBlockSize 4
+#define HZA_ParamBlockOffset 131
+#define HZA_ParamBlockSize 13
 #define HZA_ParamCalcIndex(index) (index + HZA_ParamBlockOffset + _channelIndex * HZA_ParamBlockSize)
 
 #define HZA_ChActive                             0      // 1 Bit, Bit 7
@@ -305,6 +320,12 @@
 #define     HZA_ChLockUseShift 0
 #define HZA_ChEmergencyValue                     1      // uint8_t
 #define HZA_ChLockValue                          2      // uint8_t
+#define HZA_ChReturnSensor                       3      // 8 Bits, Bit 7-0
+#define HZA_ChSpreadTarget                       4      // float (4 Byte)
+#define HZA_ChReturnLimit                        8      // float (4 Byte)
+#define HZA_ChBalance                           12      // 1 Bit, Bit 7
+#define     HZA_ChBalanceMask 0x80
+#define     HZA_ChBalanceShift 7
 
 // Kanal verwenden
 #define ParamHZA_ChActive                            ((bool)(knx.paramByte(HZA_ParamCalcIndex(HZA_ChActive)) & HZA_ChActiveMask))
@@ -324,13 +345,21 @@
 #define ParamHZA_ChEmergencyValue                    (knx.paramByte(HZA_ParamCalcIndex(HZA_ChEmergencyValue)))
 // Stellwert bei Sperre
 #define ParamHZA_ChLockValue                         (knx.paramByte(HZA_ParamCalcIndex(HZA_ChLockValue)))
+// Rücklauf-Fühler dieses Heizkreises
+#define ParamHZA_ChReturnSensor                      (knx.paramByte(HZA_ParamCalcIndex(HZA_ChReturnSensor)))
+// Soll-Spreizung Heizen (Vorlauf minus Rücklauf)
+#define ParamHZA_ChSpreadTarget                      (knx.paramFloat(HZA_ParamCalcIndex(HZA_ChSpreadTarget), Float_Enc_IEEE754Single))
+// Rücklauftemperatur begrenzen auf (0 = aus)
+#define ParamHZA_ChReturnLimit                       (knx.paramFloat(HZA_ParamCalcIndex(HZA_ChReturnLimit), Float_Enc_IEEE754Single))
+// Selbsttätiger Abgleich über die Spreizung
+#define ParamHZA_ChBalance                           ((bool)(knx.paramByte(HZA_ParamCalcIndex(HZA_ChBalance)) & HZA_ChBalanceMask))
 
 // deprecated
 #define HZA_KoOffset 40
 
 // Communication objects per channel (multiple occurrence)
 #define HZA_KoBlockOffset 40
-#define HZA_KoBlockSize 6
+#define HZA_KoBlockSize 9
 
 #define HZA_KoCalcNumber(index) (index + HZA_KoBlockOffset + _channelIndex * HZA_KoBlockSize)
 #define HZA_KoCalcIndex(number) ((number >= HZA_KoCalcNumber(0) && number < HZA_KoCalcNumber(HZA_KoBlockSize)) ? (number - HZA_KoBlockOffset) % HZA_KoBlockSize : -1)
@@ -342,6 +371,9 @@
 #define HZA_KoChStatusValue 3
 #define HZA_KoChStatusOpen 4
 #define HZA_KoChFault 5
+#define HZA_KoChBalanceShare 6
+#define HZA_KoChBalanceHint 7
+#define HZA_KoChReturnBlock 8
 
 // Stellwert
 #define KoHZA_ChValue                             (knx.getGroupObject(HZA_KoCalcNumber(HZA_KoChValue)))
@@ -355,10 +387,16 @@
 #define KoHZA_ChStatusOpen                        (knx.getGroupObject(HZA_KoCalcNumber(HZA_KoChStatusOpen)))
 // Störung (Antrieb fehlt oder Überlast)
 #define KoHZA_ChFault                             (knx.getGroupObject(HZA_KoCalcNumber(HZA_KoChFault)))
+// Abgleich: freigegebener Anteil der Heizzeit
+#define KoHZA_ChBalanceShare                      (knx.getGroupObject(HZA_KoCalcNumber(HZA_KoChBalanceShare)))
+// Messlauf: empfohlener Durchfluss in % des jetzigen
+#define KoHZA_ChBalanceHint                       (knx.getGroupObject(HZA_KoCalcNumber(HZA_KoChBalanceHint)))
+// Rücklauf: Ventil vorübergehend geschlossen
+#define KoHZA_ChReturnBlock                       (knx.getGroupObject(HZA_KoCalcNumber(HZA_KoChReturnBlock)))
 
-#define HZR_VisibleRooms                        173      // uint8_t
-#define HZR_TempMonitor                         174      // uint8_t
-#define HZR_OutputCycle                         175      // uint8_t
+#define HZR_VisibleRooms                        287      // uint8_t
+#define HZR_TempMonitor                         288      // uint8_t
+#define HZR_OutputCycle                         289      // uint8_t
 
 // Anzahl der Räume mit Regler
 #define ParamHZR_VisibleRooms                        (knx.paramByte(HZR_VisibleRooms))
@@ -367,9 +405,9 @@
 // Stellwerte und Sollwerte zyklisch senden (0 = nur bei Änderung)
 #define ParamHZR_OutputCycle                         (knx.paramByte(HZR_OutputCycle))
 
-#define HZR_KoHeatCool 30
-#define HZR_KoCoolDemand 31
-#define HZR_KoHeatDemand 32
+#define HZR_KoHeatCool 32
+#define HZR_KoCoolDemand 33
+#define HZR_KoHeatDemand 34
 
 // Umschaltung Heizen/Kühlen (1 = Heizen, 0 = Kühlen)
 #define KoHZR_HeatCool                            (knx.getGroupObject(HZR_KoHeatCool))
@@ -381,7 +419,7 @@
 #define HZR_ChannelCount 12
 
 // Parameter per channel
-#define HZR_ParamBlockOffset 176
+#define HZR_ParamBlockOffset 290
 #define HZR_ParamBlockSize 59
 #define HZR_ParamCalcIndex(index) (index + HZR_ParamBlockOffset + _channelIndex * HZR_ParamBlockSize)
 
@@ -558,10 +596,10 @@
 #define ParamHZR_ChDewMargin                         (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChDewMargin), Float_Enc_IEEE754Single))
 
 // deprecated
-#define HZR_KoOffset 120
+#define HZR_KoOffset 160
 
 // Communication objects per channel (multiple occurrence)
-#define HZR_KoBlockOffset 120
+#define HZR_KoBlockOffset 160
 #define HZR_KoBlockSize 29
 
 #define HZR_KoCalcNumber(index) (index + HZR_KoBlockOffset + _channelIndex * HZR_KoBlockSize)
@@ -657,10 +695,10 @@
 // Taupunktalarm (Flächenkühlung gesperrt)
 #define KoHZR_ChDewAlarm                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChDewAlarm)))
 
-#define HZW_VisibleSensors                      884      // uint8_t
-#define HZW_SendCycle                           885      // uint8_t
-#define HZW_SendChange                          886      // uint8_t
-#define HZW_Supply                              887      // 8 Bits, Bit 7-0
+#define HZW_VisibleSensors                      998      // uint8_t
+#define HZW_SendCycle                           999      // uint8_t
+#define HZW_SendChange                          1000      // uint8_t
+#define HZW_Supply                              1001      // 8 Bits, Bit 7-0
 
 // Anzahl der 1-Wire-Fühler (DS18B20)
 #define ParamHZW_VisibleSensors                      (knx.paramByte(HZW_VisibleSensors))
@@ -671,8 +709,8 @@
 // Vorlauf-Fühler (Bezug für die Spreizung)
 #define ParamHZW_Supply                              (knx.paramByte(HZW_Supply))
 
-#define HZW_KoScan 34
-#define HZW_KoFound 35
+#define HZW_KoScan 36
+#define HZW_KoFound 37
 
 // Fühler suchen und Seriennummern senden
 #define KoHZW_Scan                                (knx.getGroupObject(HZW_KoScan))
@@ -682,7 +720,7 @@
 #define HZW_ChannelCount 16
 
 // Parameter per channel
-#define HZW_ParamBlockOffset 888
+#define HZW_ParamBlockOffset 1002
 #define HZW_ParamBlockSize 17
 #define HZW_ParamCalcIndex(index) (index + HZW_ParamBlockOffset + _channelIndex * HZW_ParamBlockSize)
 
@@ -702,10 +740,10 @@
 #define ParamHZW_ChOffset                            (knx.paramFloat(HZW_ParamCalcIndex(HZW_ChOffset), Float_Enc_IEEE754Single))
 
 // deprecated
-#define HZW_KoOffset 480
+#define HZW_KoOffset 520
 
 // Communication objects per channel (multiple occurrence)
-#define HZW_KoBlockOffset 480
+#define HZW_KoBlockOffset 520
 #define HZW_KoBlockSize 3
 
 #define HZW_KoCalcNumber(index) (index + HZW_KoBlockOffset + _channelIndex * HZW_KoBlockSize)

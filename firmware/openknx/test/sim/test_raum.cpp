@@ -1,7 +1,7 @@
 // Ablauf-Simulation der Raumregler: drei Räume, gemischter Betrieb, Kühlung über einen gemeinsamen Kanal
 #include "HeizungsaktorModul.h"
 Knx knx; OKX openknx;
-extern float simLoad[12]; extern bool simMains; extern float simWire[2];
+extern float simLoad[12]; extern bool simMains; extern float simWire[4];
 static void bits(int off, uint8_t mask, uint8_t shift, uint8_t v){ knx.par[off] = (knx.par[off] & ~mask) | ((v<<shift)&mask); }
 static void flt(int off, float f){ uint8_t b[4]; memcpy(b,&f,4); knx.par[off]=b[3]; knx.par[off+1]=b[2]; knx.par[off+2]=b[1]; knx.par[off+3]=b[0]; }
 #define R(i,idx) ((idx) + HZR_ParamBlockOffset + (i)*HZR_ParamBlockSize)
@@ -33,7 +33,7 @@ int main(){
   // 1-Wire: Platz 1 = Vorlauf (Seriennummer eingetragen), Platz 2 = Rücklauf (leer -> nächster freier Fühler), sendet seine Spreizung
   knx.par[HZW_VisibleSensors]=2; knx.par[HZW_SendCycle]=0; knx.par[HZW_SendChange]=5; knx.par[HZW_Supply]=1;
   for(int i=0;i<2;i++){ int o=HZW_ParamBlockOffset+i*HZW_ParamBlockSize; bits(o+HZW_ChActive,HZW_ChActiveMask,HZW_ChActiveShift,1); flt(o+HZW_ChOffset,0); }
-  memcpy(&knx.par[HZW_ParamBlockOffset+HZW_ChAddress],"aa5544332211",12);
+  memcpy(&knx.par[HZW_ParamBlockOffset+HZW_ChAddress],"a05544332211",12);
   // Raum 2: Taupunktschutz mit dem Vorlauf-Fühler (Platz 1), Abstand 2 K
   RB(1,DewUse,1); knx.par[R(1,HZR_ChDewSource)]=1; flt(R(1,HZR_ChDewMargin),2);
   simWire[0]=35; simWire[1]=30;

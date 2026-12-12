@@ -12,11 +12,12 @@ namespace Hza {
  void Front::begin(){} void Front::led(uint8_t i,uint8_t r,uint8_t g,uint8_t b){simLed[i]=r<<16|g<<8|b;} void Front::show(){} void Front::dark(){} uint16_t Front::buttons(){return simButtons;}
 }
 
-// 1-Wire: zwei Fühler mit festen Seriennummern, Temperaturen aus simWire[]
-float simWire[2]={NAN,NAN}; static bool scanned=false;
+// 1-Wire: vier Fühler mit festen Seriennummern (aufsteigend), Temperaturen aus simWire[]
+float simWire[4]={NAN,NAN,NAN,NAN};
+uint16_t simOutputs(){ return word; }
 namespace Hza {
- void OneWire::begin(){ _present=true; _count=2; uint8_t a[8]={0x28,0x11,0x22,0x33,0x44,0x55,0xAA,0}, b[8]={0x28,0x66,0x77,0x88,0x99,0x00,0x0B,0}; memcpy(_rom[0],a,8); memcpy(_rom[1],b,8); _temp[0]=_temp[1]=NAN; }
- void OneWire::loop(uint32_t now){ for(int i=0;i<2;i++){ _temp[i]=simWire[i]; _tempMs[i]=now; } if(_scanDue){ _scanDue=false; _scanDone=true; } }
+ void OneWire::begin(){ _present=true; _count=4; for(int i=0;i<4;i++){ uint8_t a[8]={0x28,(uint8_t)(0x11+i),0x22,0x33,0x44,0x55,(uint8_t)(0xA0+i),0}; memcpy(_rom[i],a,8); _temp[i]=NAN; } }
+ void OneWire::loop(uint32_t now){ for(int i=0;i<4;i++){ _temp[i]=simWire[i]; _tempMs[i]=now; } if(_scanDue){ _scanDue=false; _scanDone=true; } }
  bool OneWire::scanFinished(){ bool d=_scanDone; _scanDone=false; return d; }
  void OneWire::serialText(uint8_t i,char*o){ static const char h[]="0123456789ABCDEF"; for(int k=0;k<6;k++){ uint8_t b=_rom[i][6-k]; o[k*2]=h[b>>4]; o[k*2+1]=h[b&15]; } o[12]=0; }
 }

@@ -38,6 +38,10 @@ void HeizungsaktorKanal::setup(bool configured, bool visible)
     _start = ParamHZA_ChStart;
     _emergencyValue = min((uint8_t)100, (uint8_t)ParamHZA_ChEmergencyValue);
     _lockValue = min((uint8_t)100, (uint8_t)ParamHZA_ChLockValue);
+    _returnSensor = min((uint8_t)16, (uint8_t)ParamHZA_ChReturnSensor);
+    _balance = _returnSensor && ParamHZA_ChBalance;
+    _spreadTarget = constrain(ParamHZA_ChSpreadTarget, 1.0f, 25.0f);
+    _returnLimit = constrain(ParamHZA_ChReturnLimit, 0.0f, 70.0f);
     _input = (_start == 1) ? _emergencyValue : 0;
 }
 
@@ -96,10 +100,19 @@ void HeizungsaktorKanal::update(const HzaGlobal &g)
     _emergency = !_regulated && g.configured && g.monitorSec > 0 && (g.nowSec - _lastTelegramSec) > g.monitorSec;
 
     // Rangfolge: Handbetrieb, Ventilschutz, Sperre, Raumregler, Sommerbetrieb, Notbetrieb, Stellwert vom Bus
+    _forced = true;
     if (g.manual && _manual)
         _value = (_manual == 2) ? 100 : 0;
     else if (g.protectChannel == (int8_t)_channelIndex)
         _value = 100;
+    else if (g.measureRun && _returnSensor)
+        _value = 100;
+    else
+        _forced = false;
+
+    if (_forced)
+    {
+    }
     else if (_lockUse && _locked)
         _value = _lockValue;
     else if (_regulated)
@@ -124,6 +137,13 @@ void HeizungsaktorKanal::update(const HzaGlobal &g)
         _open = pos < (cycle * _value / 100);
     }
 
+    // Rücklaufbegrenzung und Abgleich schließen das Ventil vorübergehend; der Stellwert bleibt bestehen
+    if (!_forced && (rtlBlock || balanceBlock)) _open = false;
+    if (!_open)
+        _openSinceSec = 0;
+    else if (!_openSinceSec)
+        _openSinceSec = max((uint32_t)1, g.nowSec);
+
     // stromlos geschlossen: Strom = Ventil auf; stromlos offen: Strom = Ventil zu
     _want = _open != _valveNO;
     if (_faults & HZA_FAULT_OVERLOAD) _want = false;
@@ -141,6 +161,32 @@ void HeizungsaktorKanal::manualToggle()
 {
     // erster Druck: Ventil auf, danach abwechselnd zu / auf
     _manual = (_manual == 2) ? 1 : 2;
+}
+
+void HeizungsaktorKanal::sendBalance(const HzaGlobal &g, bool force)
+{
+    if (!g.configured || !g.afterStartup || !_active || !_returnSensor) return;
+    bool block = rtlBlock || balanceBlock;
+    if (force || _sentBlock != (int8_t)block)
+    {
+        KoHZA_ChReturnBlock.value(block, DPT_Switch);
+        _sentBlock = block;
+    }
+    // freigegebener Anteil: wie viel der angeforderten Zeit das Ventil offen bleiben durfte
+    if (demandSec >= 600)
+    {
+        uint8_t share = (uint8_t)(allowedSec * 100 / demandSec);
+        if (force || _sentShare == 255 || abs((int)share - (int)_sentShare) >= 3)
+        {
+            KoHZA_ChBalanceShare.value((uint8_t)(((uint16_t)share * 255 + 50) / 100), Dpt(5, 10));
+            _sentShare = share;
+        }
+    }
+    if (hint >= 0 && (force || hint != _sentHint))
+    {
+        KoHZA_ChBalanceHint.value((uint8_t)min((int16_t)255, hint), Dpt(5, 10));
+        _sentHint = hint;
+    }
 }
 
 void HeizungsaktorKanal::sendStatus(const HzaGlobal &g, bool force)

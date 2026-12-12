@@ -17,7 +17,7 @@ struct GroupObject {
   uint8_t* valueRef(){return raw;}
 };
 enum ParamFloatEncodings { Float_Enc_DPT9 = 0, Float_Enc_IEEE754Single = 1, Float_Enc_IEEE754Double = 2 };
-struct Knx { uint8_t par[1024]={0}; std::map<int,GroupObject> go;
+struct Knx { uint8_t par[4096]={0}; std::map<int,GroupObject> go;
   uint8_t paramByte(int i){return par[i];} uint8_t* paramData(int i){return &par[i];} float paramFloat(int i,int){ uint8_t b[4]={par[i+3],par[i+2],par[i+1],par[i]}; float f; memcpy(&f,b,4); return f; } uint16_t paramWord(int i){return par[i]<<8|par[i+1];}
   GroupObject& getGroupObject(int n){ go[n].n=n; return go[n]; } };
 extern Knx knx;

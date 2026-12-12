@@ -1,8 +1,8 @@
 # KNX-Firmware des HZA-12 (OpenKNX)
 
-Fassung 0.3 (Raumtemperaturregler, 1-Wire-Fühler, Taupunktschutz). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
+Fassung 0.4 (Raumtemperaturregler, 1-Wire-Fühler, Taupunktschutz, hydraulischer Abgleich). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
 
-Fertiges Paket: [`../HZA-12-Heizungsaktor-0.3.0.zip`](../HZA-12-Heizungsaktor-0.3.0.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
+Fertiges Paket: [`../HZA-12-Heizungsaktor-0.4.0.zip`](../HZA-12-Heizungsaktor-0.4.0.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
 
 ## Einspielen in Kürze
 1. **OpenKNX-Tools** auf einem Windows-Rechner mit ETS 5 oder 6 installieren (mindestens Version 4.3.11, <https://github.com/OpenKNX/OpenKNXproducer/releases>).
@@ -48,6 +48,13 @@ Die Applikation nutzt die Kennung `0xAF12` aus dem Bereich, den OpenKNX für pri
 - Ein Fühler kann einem Raum direkt als Ist-Temperatur oder als Messwert für den Taupunktschutz dienen
 - Messung alle 30 s, Suche nach neuen Fühlern alle 10 min
 
+**Rücklauf und hydraulischer Abgleich (je Kanal ein 1-Wire-Fühler am Rücklauf, dazu ein Vorlauf-Fühler):**
+- **Rücklaufbegrenzung:** Das Ventil schließt, sobald der Rücklauf den Grenzwert erreicht, und öffnet 2 K darunter wieder (Heizbetrieb).
+- **Selbsttätiger Abgleich:** Die Antriebe kennen nur auf und zu, der Durchfluss lässt sich nicht drosseln – abgeglichen wird über die Zeit. Ist ein Kreis durchgewärmt (Spreizung nach 3 min Öffnung unter dem Sollwert), schließt sein Ventil für eine Pause; je kleiner die Spreizung, desto länger. Kurze Kreise nehmen den langen dann kein Wasser weg. Ohne warmen (bzw. im Kühlbetrieb kalten) Vorlauf wird nicht gesperrt.
+- **Einstellhilfe für voreinstellbare Ventile (Messlauf):** Über Objekt oder `hza abgleich` bleiben alle Kreise mit Fühler für die eingestellte Dauer offen. Danach meldet jeder Kanal, auf wie viel Prozent des jetzigen Durchflusses sein Ventil gestellt werden sollte (Spreizung ÷ Soll-Spreizung; unter 100 = weiter zudrehen). Nach dem Verstellen den Messlauf wiederholen, bis alle Kreise nahe 100 % liegen.
+- Das Objekt „freigegebener Anteil“ zeigt im Betrieb, wie oft der selbsttätige Abgleich eingreift – bei gut voreingestellten Ventilen bleibt es bei 100 %.
+- Stellantrieb je Kanal stromlos geschlossen (NC) oder stromlos offen (NO) wählbar.
+
 Noch **nicht** enthalten: Logikmodul, Firmware-Update über den Bus, 1-Bit-PWM-Ausgänge für fremde Schaltaktoren.
 
 ### Kommunikationsobjekte
@@ -59,13 +66,16 @@ Noch **nicht** enthalten: Logikmodul, Firmware-Update über den Bus, 1-Bit-PWM-A
 | 24 / 25 | Sammelstörung / Störung Grundplatine | 1 Bit |
 | 26 | Störungen zurücksetzen (Eingang) | 1 Bit |
 | 27 / 28 | Handbetrieb aktiv / Notbetrieb aktiv | 1 Bit |
-| 40 + 6·(Kanal − 1) | Stellwert (Eingang) | 1 Byte % |
+| 29 / 30 | Abgleich-Messlauf starten / läuft | 1 Bit |
+| 40 + 9·(Kanal − 1) | Stellwert (Eingang) | 1 Byte % |
 | … + 1 | Schalten (Eingang) | 1 Bit |
 | … + 2 | Sperren (Eingang) | 1 Bit |
 | … + 3 / + 4 | Status Stellwert / Status Ventil | 1 Byte % / 1 Bit |
 | … + 5 | Störung des Kanals | 1 Bit |
+| … + 6 / + 7 | Abgleich: freigegebener Anteil / Messlauf: empfohlener Durchfluss | 1 Byte % |
+| … + 8 | Rücklauf: Ventil vorübergehend geschlossen | 1 Bit |
 
-Raumregler: 30 Umschaltung Heizen/Kühlen, 31 Kühlanforderung, 32 Heizanforderung der Regler. Je Raum 29 Objekte ab 120 + 29·(Raum − 1):
+Raumregler: 32 Umschaltung Heizen/Kühlen, 33 Kühlanforderung, 34 Heizanforderung der Regler. Je Raum 29 Objekte ab 160 + 29·(Raum − 1):
 
 | Versatz | Objekt | Typ |
 |---|---|---|
@@ -83,7 +93,7 @@ Raumregler: 30 Umschaltung Heizen/Kühlen, 31 Kühlanforderung, 32 Heizanforderu
 | 22–25 | Stellwert Gerät A–D | 1 Byte % |
 | 26 / 27 / 28 | Temperatur Kühlfläche/Vorlauf / Taupunkt / Taupunktalarm | 2 Byte / 2 Byte / 1 Bit |
 
-1-Wire: 34 Fühler suchen, 35 gefundener Fühler (Text). Je Fühler ab 480 + 3·(Fühler − 1): Temperatur, Störung, Spreizung zum Vorlauf.
+1-Wire: 36 Fühler suchen, 37 gefundener Fühler (Text). Je Fühler ab 520 + 3·(Fühler − 1): Temperatur, Störung, Spreizung zum Vorlauf.
 
 ## Bedienung und Anzeige
 | Lichtpunkt | Bedeutung |
@@ -102,7 +112,7 @@ Raumregler: 30 Umschaltung Heizen/Kühlen, 31 Kühlanforderung, 32 Heizanforderu
 - **HAND kurz:** Handbetrieb ein/aus. Im Handbetrieb schaltet jede Kanaltaste ihr Ventil auf und zu; nicht angefasste Kanäle laufen normal weiter.
 - **HAND 3 s halten:** Störungen zurücksetzen.
 - **Nicht programmiertes Gerät:** Handbetrieb funktioniert bereits (alle Kanäle als stromlos geschlossen) – praktisch für den ersten Test.
-- **USB-Konsole** (serielle Schnittstelle): `hza` zeigt Zustand, Strom und den gemessenen Stromanstieg je Kanal; `hza hand`, `hza 1` … `hza 12`, `hza reset`, `hza wire`.
+- **USB-Konsole** (serielle Schnittstelle): `hza` zeigt Zustand, Strom und den gemessenen Stromanstieg je Kanal; `hza hand`, `hza 1` … `hza 12`, `hza reset`, `hza wire`, `hza abgleich`.
 
 ## Schutz
 - Überstrom: Spitzenwert über 8 A schaltet sofort alle Kanäle ab, Effektivwert über 3,5 A den zuletzt eingeschalteten. Der Verursacher wird nach 1 s erneut versucht und nach dem dritten Mal gesperrt, bis die Störung zurückgesetzt wird.
@@ -123,7 +133,7 @@ Raumregler: 30 Umschaltung Heizen/Kühlen, 31 Kühlanforderung, 32 Heizanforderu
 ```sh
 scripts/abhaengigkeiten.sh            # OpenKNX-Bibliotheken nach lib/ (Windows: scripts\Abhaengigkeiten.ps1)
 python3 scripts/paket.py              # ETS-Beschreibung, Firmware und Paket unter release/
-test/sim/bauen.sh && test/sim/sim && test/sim/sim_raum   # Simulation
+test/sim/bauen.sh && test/sim/sim && test/sim/sim_raum && test/sim/sim_abgleich   # Simulation
 ```
 Gebraucht werden PlatformIO und OpenKNXproducer. Nach jeder Änderung an den XML-Dateien müssen Firmware **und** knxprod neu erzeugt werden; ändert sich dabei die Aufteilung der Parameter, die `ApplicationVersion` in `src/Heizungsaktor.xml` erhöhen.
 

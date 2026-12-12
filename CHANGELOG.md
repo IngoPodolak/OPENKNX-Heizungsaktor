@@ -1,5 +1,10 @@
 # Änderungen
 
+## Firmware 0.4 – 13.12.2026
+- **Rücklaufbegrenzung** je Kanal und **selbsttätiger hydraulischer Abgleich** über die Spreizung (zeitweises Schließen durchgewärmter Kreise).
+- **Messlauf als Einstellhilfe** für voreinstellbare Ventile: empfohlener Durchfluss je Kreis in Prozent des jetzigen.
+- Applikationsversion 0.4; die Objektnummern von Räumen und 1-Wire-Fühlern haben sich erneut verschoben.
+
 ## Firmware 0.3 – 13.12.2026
 - **1-Wire-Fühler:** bis zu 16 DS18B20 (z. B. ein Vorlauf, zwölf Rückläufe) mit Temperatur, Störung und Spreizung zum Vorlauf; Zuordnung über die Seriennummer.
 - **Taupunktschutz** je Raum: Taupunkt aus Temperatur und Feuchte, Sperre der Flächenkühlung mit Sicherheitsabstand; Messwert der Kühlfläche/des Vorlaufs über Objekt oder 1-Wire-Fühler.

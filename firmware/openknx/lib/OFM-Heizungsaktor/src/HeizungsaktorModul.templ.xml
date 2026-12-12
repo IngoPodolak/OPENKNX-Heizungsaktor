@@ -7,7 +7,7 @@
           <Static>
             <Parameters>
               <Parameter Id="%AID%_P-%TT%%CC%001" Name="Ch%C%Name" ParameterType="%AID%_PT-Text40Byte" Text="Bezeichnung (z. B. Raum)" Value="" />
-              <Union SizeInBit="32">
+              <Union SizeInBit="104">
                 <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
                 <Parameter Id="%AID%_UP-%TT%%CC%002" Name="Ch%C%Active" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="0" Text="Kanal verwenden" Value="1" />
                 <Parameter Id="%AID%_UP-%TT%%CC%003" Name="Ch%C%Input" ParameterType="%AID%_PT-HZAInput" Offset="0" BitOffset="1" Text="Ansteuerung" Value="0" />
@@ -18,7 +18,10 @@
                 <Parameter Id="%AID%_UP-%TT%%CC%008" Name="Ch%C%LockUse" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="7" Text="Sperrobjekt verwenden" Value="0" />
                 <Parameter Id="%AID%_UP-%TT%%CC%009" Name="Ch%C%EmergencyValue" ParameterType="%AID%_PT-ValueDpt5001" Offset="1" BitOffset="0" Text="Notwert" Value="30" SuffixText="%" />
                 <Parameter Id="%AID%_UP-%TT%%CC%010" Name="Ch%C%LockValue" ParameterType="%AID%_PT-ValueDpt5001" Offset="2" BitOffset="0" Text="Stellwert bei Sperre" Value="0" SuffixText="%" />
-                <!-- 1 Byte frei -->
+                <Parameter Id="%AID%_UP-%TT%%CC%011" Name="Ch%C%ReturnSensor" ParameterType="%AID%_PT-HZASensor" Offset="3" BitOffset="0" Text="Rücklauf-Fühler dieses Heizkreises" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%012" Name="Ch%C%SpreadTarget" ParameterType="%AID%_PT-HZASpread" Offset="4" BitOffset="0" Text="Soll-Spreizung Heizen (Vorlauf minus Rücklauf)" Value="5" SuffixText="K" />
+                <Parameter Id="%AID%_UP-%TT%%CC%013" Name="Ch%C%ReturnLimit" ParameterType="%AID%_PT-HZALimit" Offset="8" BitOffset="0" Text="Rücklauftemperatur begrenzen auf (0 = aus)" Value="0" SuffixText="°C" />
+                <Parameter Id="%AID%_UP-%TT%%CC%014" Name="Ch%C%Balance" ParameterType="%AID%_PT-OnOffYesNo" Offset="12" BitOffset="0" Text="Selbsttätiger Abgleich über die Spreizung" Value="0" />
               </Union>
             </Parameters>
             <ParameterRefs>
@@ -32,6 +35,10 @@
               <ParameterRef Id="%AID%_UP-%TT%%CC%008_R-%TT%%CC%00801" RefId="%AID%_UP-%TT%%CC%008" />
               <ParameterRef Id="%AID%_UP-%TT%%CC%009_R-%TT%%CC%00901" RefId="%AID%_UP-%TT%%CC%009" />
               <ParameterRef Id="%AID%_UP-%TT%%CC%010_R-%TT%%CC%01001" RefId="%AID%_UP-%TT%%CC%010" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%011_R-%TT%%CC%01101" RefId="%AID%_UP-%TT%%CC%011" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%012_R-%TT%%CC%01201" RefId="%AID%_UP-%TT%%CC%012" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%013_R-%TT%%CC%01301" RefId="%AID%_UP-%TT%%CC%013" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%014_R-%TT%%CC%01401" RefId="%AID%_UP-%TT%%CC%014" />
             </ParameterRefs>
             <ComObjectTable>
               <ComObject Id="%AID%_O-%TT%%CC%001" Name="Ch%C%Value" Number="%K0%" ObjectSize="1 Byte" Text="Stellwert" FunctionText="Kanal %C%: Eingang" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Enabled" ReadOnInitFlag="Disabled" DatapointType="DPST-5-1" />
@@ -40,6 +47,9 @@
               <ComObject Id="%AID%_O-%TT%%CC%004" Name="Ch%C%StatusValue" Number="%K3%" ObjectSize="1 Byte" Text="Status Stellwert" FunctionText="Kanal %C%: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-5-1" />
               <ComObject Id="%AID%_O-%TT%%CC%005" Name="Ch%C%StatusOpen" Number="%K4%" ObjectSize="1 Bit" Text="Status Ventil (1 = geöffnet oder taktend)" FunctionText="Kanal %C%: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
               <ComObject Id="%AID%_O-%TT%%CC%006" Name="Ch%C%Fault" Number="%K5%" ObjectSize="1 Bit" Text="Störung (Antrieb fehlt oder Überlast)" FunctionText="Kanal %C%: Störung" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
+              <ComObject Id="%AID%_O-%TT%%CC%007" Name="Ch%C%BalanceShare" Number="%K6%" ObjectSize="1 Byte" Text="Abgleich: freigegebener Anteil der Heizzeit" FunctionText="Kanal %C%: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-5-1" />
+              <ComObject Id="%AID%_O-%TT%%CC%008" Name="Ch%C%BalanceHint" Number="%K7%" ObjectSize="1 Byte" Text="Messlauf: empfohlener Durchfluss in % des jetzigen" FunctionText="Kanal %C%: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-5-4" />
+              <ComObject Id="%AID%_O-%TT%%CC%009" Name="Ch%C%ReturnBlock" Number="%K8%" ObjectSize="1 Bit" Text="Rücklauf: Ventil vorübergehend geschlossen" FunctionText="Kanal %C%: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
             </ComObjectTable>
             <ComObjectRefs>
               <ComObjectRef Id="%AID%_O-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_O-%TT%%CC%001" Text="{{0:Kanal %C%}}: Stellwert" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
@@ -48,6 +58,9 @@
               <ComObjectRef Id="%AID%_O-%TT%%CC%004_R-%TT%%CC%00401" RefId="%AID%_O-%TT%%CC%004" Text="{{0:Kanal %C%}}: Status Stellwert" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
               <ComObjectRef Id="%AID%_O-%TT%%CC%005_R-%TT%%CC%00501" RefId="%AID%_O-%TT%%CC%005" Text="{{0:Kanal %C%}}: Status Ventil (1 = geöffnet oder taktend)" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
               <ComObjectRef Id="%AID%_O-%TT%%CC%006_R-%TT%%CC%00601" RefId="%AID%_O-%TT%%CC%006" Text="{{0:Kanal %C%}}: Störung (Antrieb fehlt oder Überlast)" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%007_R-%TT%%CC%00701" RefId="%AID%_O-%TT%%CC%007" Text="{{0:Kanal %C%}}: Abgleich: freigegebener Anteil der Heizzeit" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%008_R-%TT%%CC%00801" RefId="%AID%_O-%TT%%CC%008" Text="{{0:Kanal %C%}}: Messlauf: empfohlener Durchfluss in % des jetzigen" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%009_R-%TT%%CC%00901" RefId="%AID%_O-%TT%%CC%009" Text="{{0:Kanal %C%}}: Rücklauf: Ventil vorübergehend geschlossen" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
             </ComObjectRefs>
           </Static>
           <Dynamic>
@@ -85,6 +98,19 @@
                           <when test="1">
                             <ParameterRefRef RefId="%AID%_UP-%TT%%CC%010_R-%TT%%CC%01001" IndentLevel="2" />
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%003_R-%TT%%CC%00301" />
+                          </when>
+                        </choose>
+
+                        <ParameterSeparator Id="%AID%_PS-nnn" Text="Rücklauf und hydraulischer Abgleich" UIHint="Headline" />
+                        <ParameterRefRef RefId="%AID%_UP-%TT%%CC%011_R-%TT%%CC%01101" IndentLevel="1" />
+                        <choose ParamRefId="%AID%_UP-%TT%%CC%011_R-%TT%%CC%01101">
+                          <when test="!=0">
+                            <ParameterRefRef RefId="%AID%_UP-%TT%%CC%013_R-%TT%%CC%01301" IndentLevel="2" />
+                            <ParameterRefRef RefId="%AID%_UP-%TT%%CC%012_R-%TT%%CC%01201" IndentLevel="2" />
+                            <ParameterRefRef RefId="%AID%_UP-%TT%%CC%014_R-%TT%%CC%01401" IndentLevel="2" />
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%007_R-%TT%%CC%00701" />
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%008_R-%TT%%CC%00801" />
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%009_R-%TT%%CC%00901" />
                           </when>
                         </choose>
 
