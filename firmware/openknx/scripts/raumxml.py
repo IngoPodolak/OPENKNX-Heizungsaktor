@@ -42,7 +42,11 @@ for i,l in enumerate(OUT):
     p(n+1,f'Out{l}Func','HZROutFunc',b,3,'Verwendung','0')
     p(n+2,f'Out{l}Channel','HZROutChannel',b+1,0,'Wirkt auf','0')
     p(n+3,f'Out{l}Offset','HZRStage',b+2,0,'Als zweite Stufe: Sollwert-Abstand (0 = gleichzeitig)','0','× 0,1 K')
-SIZE=52*8
+p(60,'TempSource','HZRSource',52,0,'Ist-Temperatur kommt von','0')
+p(61,'DewSource','HZRSource',53,0,'Temperatur der Kühlfläche oder des Vorlaufs kommt von','0')
+p(62,'DewUse','OnOffYesNo',54,0,'Taupunktschutz: Flächenkühlung sperren, bevor Kondensat entsteht','0')
+p(63,'DewMargin','HZRDelta',55,0,'Sicherheitsabstand zum Taupunkt','2','K')
+SIZE=59*8
 
 # ---- Objekte je Raum: (Nr, Name, Größe, Text, DPT, Richtung)
 O=[(1,'TempIst','2 Bytes','Temperatur Ist','DPST-9-1','in'),(2,'HumIst','2 Bytes','Luftfeuchte Ist','DPST-9-7','in'),
@@ -57,7 +61,8 @@ O=[(1,'TempIst','2 Bytes','Temperatur Ist','DPST-9-1','in'),(2,'HumIst','2 Bytes
 (19,'FanManual','1 Byte','Lüftungsstufe vorgeben (0 = Automatik)','DPST-5-10','in'),(20,'BoostIn','1 Bit','Boost starten/beenden','DPST-1-1','in'),
 (21,'BoostOut','1 Bit','Boost-Ausgang','DPST-1-1','out'),(22,'Fault','1 Bit','Störung Ist-Temperatur','DPST-1-5','out'),
 (23,'OutA','1 Byte','Stellwert Gerät A','DPST-5-1','out'),(24,'OutB','1 Byte','Stellwert Gerät B','DPST-5-1','out'),
-(25,'OutC','1 Byte','Stellwert Gerät C','DPST-5-1','out'),(26,'OutD','1 Byte','Stellwert Gerät D','DPST-5-1','out')]
+(25,'OutC','1 Byte','Stellwert Gerät C','DPST-5-1','out'),(26,'OutD','1 Byte','Stellwert Gerät D','DPST-5-1','out'),
+(27,'SurfaceTemp','2 Bytes','Temperatur Kühlfläche/Vorlauf','DPST-9-1','in'),(28,'DewPoint','2 Bytes','Taupunkt','DPST-9-1','out'),(29,'DewAlarm','1 Bit','Taupunktalarm (Flächenkühlung gesperrt)','DPST-1-5','out')]
 def flags(d): return ('ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Enabled" ReadOnInitFlag="Disabled"' if d=='in'
                      else 'ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled"')
 num={n:n for n,*_ in P}
@@ -100,8 +105,8 @@ for i,l in enumerate(OUT):
     outs+=SEP(f'Heiz-/Kühlgerät {l}')+PR(f'Out{l}Type')+CH(f'Out{l}Type',W('!=0',
         PR(f'Out{l}Func',2)+PR(f'Out{l}Channel',2)+PR(f'Out{l}Offset',2)+OR(f'Out{l}')))
 body=(SEP('Raum %C%')+f'<ParameterRefRef RefId="{NAMER}" IndentLevel="1" />'+PR('Active')+CH('Active',W('1',
-  SEP('Regelung')+PR('Mode')+PR('StartMode')
-  +OR('TempIst')+OR('SetBase')+OR('SetStatus')+OR('HvacMode')+OR('HvacStatus')+OR('Presence')+OR('Fault')
+  SEP('Regelung')+PR('Mode')+PR('StartMode')+PR('TempSource')
+  +CH('TempSource',W('0',OR('TempIst')))+OR('SetBase')+OR('SetStatus')+OR('HvacMode')+OR('HvacStatus')+OR('Presence')+OR('Fault')
   +SEP('Sollwerte')+PR('Base')
   +CH('Mode',W('!=0',PR('Deadzone')+PR('HeatTemp')))
   +PR('StandbyDelta')+PR('NightDelta')
@@ -112,6 +117,8 @@ body=(SEP('Raum %C%')+f'<ParameterRefRef RefId="{NAMER}" IndentLevel="1" />'+PR(
   +SEP('Luftfeuchte')+PR('HumiditySet')+OR('HumIst')+OR('HumSet')+OR('HumHigh')
   +CH('Mode',W('!=0',PR('HumidityBlock')+CH('HumidityBlock',W('1',PR('HumidityLimit',2)
      +SEP('Gilt für Fußboden und Decke im Kühlbetrieb. Ohne Feuchtewert wird nicht gesperrt - ein Taupunktwächter am Kühlkreis bleibt nötig.','Information')))))
+  +CH('Mode',W('!=0',SEP('Taupunktschutz')+PR('DewUse')+CH('DewUse',W('1',PR('DewSource',2)+CH('DewSource',W('0',OR('SurfaceTemp')))+PR('DewMargin',2)+OR('DewPoint')+OR('DewAlarm')
+     +SEP('Der Taupunkt wird aus Ist-Temperatur und Luftfeuchte des Raums berechnet. Am besten die Vorlauftemperatur des Kühlkreises messen - dort entsteht zuerst Kondensat. Fehlt ein Messwert, bleibt die Flächenkühlung gesperrt.','Information')))))
   +outs
   +SEP('Lüftung')+PR('FanUse')+CH('FanUse',W('1',PR('FanStages',2)+OR('FanStage')+OR('FanPercent')+OR('FanManual')))
   +SEP('Boost (z. B. elektrischer Handtuchheizkörper am Schaltaktor)')+PR('BoostMode')
@@ -147,6 +154,7 @@ types=(enum('HZRMode',2,[(0,'nur Heizen'),(1,'nur Kühlen'),(2,'Heizen und Kühl
 +enum('HZRStartMode',2,[(1,'Komfort'),(2,'Standby'),(3,'Nacht')])
 +enum('HZROutType',3,[(0,'nicht verwendet'),(1,'Fußbodenheizung/-kühlung (PI, 5 K / 240 min)'),(2,'Deckenheizung/-kühlung (PI, 5 K / 240 min)'),(3,'Heizkörper (PI, 5 K / 150 min)'),(4,'Konvektor / Gebläsekonvektor (PI, 4 K / 90 min)'),(5,'Zweipunkt (ein/aus, Hysterese 0,5 K)')])
 +enum('HZROutFunc',2,[(0,'Heizen'),(1,'Kühlen'),(2,'Heizen und Kühlen')])
++enum('HZRSource',8,[(0,'Objekt')]+[(k,f'1-Wire-Fühler {k}') for k in range(1,17)])
 +enum('HZROutChannel',4,[(0,'nur das Objekt Stellwert (anderes Gerät)')]+[(k,f'Kanal {k} dieses Aktors (und Objekt)') for k in range(1,13)])
 +f'''              <ParameterType Id="{A}_PT-HZRNumRooms" Name="HZRNumRooms">
                 <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="%N%" />
@@ -232,3 +240,148 @@ s+=f'''            </ParameterRefs>
 '''
 open(S+'HeizungsaktorRaum.share.xml','w').write(s)
 print('ok', len(P), len(O))
+
+def wid(n): return f'{A}_UP-%TT%%CC%{n:03d}'
+def wref(n): return f'{wid(n)}_R-%TT%%CC%{n:03d}01'
+WN=f'{A}_P-%TT%%CC%001'; WNR=f'{WN}_R-%TT%%CC%00101'
+w=f'''<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="{A}" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="HWT" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="4.0" ApplicationNumber="0" ApplicationVersion="0" ReplacesVersions="0">
+          <Static>
+            <Parameters>
+              <Parameter Id="{WN}" Name="Ch%C%Name" ParameterType="{A}_PT-Text40Byte" Text="Bezeichnung (z. B. Vorlauf EG)" Value="" />
+              <Union SizeInBit="136">
+                <Memory CodeSegment="{A}_RS-04-00000" Offset="0" BitOffset="0" />
+                <Parameter Id="{wid(2)}" Name="Ch%C%Active" ParameterType="{A}_PT-OnOffYesNo" Offset="0" BitOffset="0" Text="Fühler verwenden" Value="1" />
+                <Parameter Id="{wid(3)}" Name="Ch%C%Address" ParameterType="{A}_PT-HZWAddress" Offset="1" BitOffset="0" Text="Seriennummer (12 Zeichen; leer = nächster freier Fühler)" Value="" />
+                <Parameter Id="{wid(4)}" Name="Ch%C%Offset" ParameterType="{A}_PT-HZWOffset" Offset="13" BitOffset="0" Text="Abgleich" Value="0" SuffixText="K" />
+              </Union>
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="{WNR}" RefId="{WN}" />
+              <ParameterRef Id="{wref(2)}" RefId="{wid(2)}" />
+              <ParameterRef Id="{wref(3)}" RefId="{wid(3)}" />
+              <ParameterRef Id="{wref(4)}" RefId="{wid(4)}" />
+            </ParameterRefs>
+            <ComObjectTable>
+              <ComObject Id="{oid(1)}" Name="Ch%C%Temp" Number="%K0%" ObjectSize="2 Bytes" Text="Temperatur" FunctionText="Fühler %C%: Ausgang" {flags('out')} DatapointType="DPST-9-1" />
+              <ComObject Id="{oid(2)}" Name="Ch%C%Fault" Number="%K1%" ObjectSize="1 Bit" Text="Störung Fühler" FunctionText="Fühler %C%: Ausgang" {flags('out')} DatapointType="DPST-1-5" />
+              <ComObject Id="{oid(3)}" Name="Ch%C%Spread" Number="%K2%" ObjectSize="2 Bytes" Text="Spreizung zum Vorlauf" FunctionText="Fühler %C%: Ausgang" {flags('out')} DatapointType="DPST-9-2" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="{oref(1)}" RefId="{oid(1)}" Text="{{{{0:Fühler %C%}}}}: Temperatur" TextParameterRefId="{WNR}" />
+              <ComObjectRef Id="{oref(2)}" RefId="{oid(2)}" Text="{{{{0:Fühler %C%}}}}: Störung Fühler" TextParameterRefId="{WNR}" />
+              <ComObjectRef Id="{oref(3)}" RefId="{oid(3)}" Text="{{{{0:Fühler %C%}}}}: Spreizung zum Vorlauf" TextParameterRefId="{WNR}" />
+            </ComObjectRefs>
+          </Static>
+          <Dynamic>
+            <ChannelIndependentBlock>
+              <choose ParamRefId="{A}_UP-%TT%00001_R-%TT%0000101">
+                <when test="&gt;=%C%">
+                  <ParameterBlock Id="{A}_PB-nnn" Text="Fühler %C%: {{{{0: ...}}}}" TextParameterRefId="{WNR}" ShowInComObjectTree="true">
+                    <ParameterSeparator Id="{A}_PS-nnn" Text="1-Wire-Fühler %C%" UIHint="Headline" />
+                    <ParameterRefRef RefId="{WNR}" IndentLevel="1" />
+                    <ParameterRefRef RefId="{wref(2)}" IndentLevel="1" />
+                    <choose ParamRefId="{wref(2)}">
+                      <when test="1">
+                        <ParameterRefRef RefId="{wref(3)}" IndentLevel="1" />
+                        <ParameterRefRef RefId="{wref(4)}" IndentLevel="1" />
+                        <ComObjectRefRef RefId="{oref(1)}" />
+                        <ComObjectRefRef RefId="{oref(2)}" />
+                        <choose ParamRefId="{A}_UP-%TT%00004_R-%TT%0000401">
+                          <when test="!=0">
+                            <ComObjectRefRef RefId="{oref(3)}" />
+                          </when>
+                        </choose>
+                      </when>
+                    </choose>
+                  </ParameterBlock>
+                </when>
+              </choose>
+            </ChannelIndependentBlock>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>
+'''
+open(S+'HeizungsaktorWire.templ.xml','w').write(w)
+wp=[(1,'VisibleSensors','HZWNum',0,0,'Anzahl der 1-Wire-Fühler (DS18B20)','0',' von %N%'),(2,'SendCycle','HZWMinutes',1,0,'Temperaturen zyklisch senden (0 = nur bei Änderung)','5','min'),
+    (3,'SendChange','HZWChange',2,0,'Senden bei Änderung um','5','× 0,1 K'),(4,'Supply','HZWSlot',3,0,'Vorlauf-Fühler (Bezug für die Spreizung)','0',None)]
+slot=enum('HZWSlot',8,[(0,'keiner (keine Spreizung)')]+[(k,f'Fühler {k}') for k in range(1,17)])
+w=f'''<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="{A}" ApplicationNumber="200" ApplicationVersion="1" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="HZW" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="false" MinEtsVersion="4.0">
+          <Static>
+            <ParameterTypes>
+{slot}              <ParameterType Id="{A}_PT-HZWNum" Name="HZWNum">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="%N%" />
+              </ParameterType>
+              <ParameterType Id="{A}_PT-HZWMinutes" Name="HZWMinutes">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="{A}_PT-HZWChange" Name="HZWChange">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="50" />
+              </ParameterType>
+              <ParameterType Id="{A}_PT-HZWAddress" Name="HZWAddress">
+                <TypeText SizeInBit="96" />
+              </ParameterType>
+              <ParameterType Id="{A}_PT-HZWOffset" Name="HZWOffset">
+                <TypeFloat Encoding="IEEE-754 Single" minInclusive="-5" maxInclusive="5" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Union SizeInBit="32">
+                <Memory CodeSegment="{A}_RS-04-00000" Offset="0" BitOffset="0" />
+'''
+for n,name,typ,off,bit,text,val,suf in wp:
+    sx=f' SuffixText="{suf}"' if suf else ''
+    w+=f'                <Parameter Id="{gid(n)}" Name="{name}" ParameterType="{A}_PT-{typ}" Offset="{off}" BitOffset="{bit}" Text="{text}" Value="{val}"{sx} />\n'
+w+='              </Union>\n            </Parameters>\n            <ParameterRefs>\n'
+for n,*_ in wp: w+=f'              <ParameterRef Id="{gref(n)}" RefId="{gid(n)}" />\n'
+w+=f'''            </ParameterRefs>
+            <ComObjectTable>
+              <ComObject Id="{goid(1)}" Name="Scan" Number="0" ObjectSize="1 Bit" Text="Fühler suchen und Seriennummern senden" FunctionText="1-Wire: Eingang" {flags('in')} DatapointType="DPST-1-17" />
+              <ComObject Id="{goid(2)}" Name="Found" Number="1" ObjectSize="14 Bytes" Text="Gefundener Fühler (Seriennummer)" FunctionText="1-Wire: Ausgang" {flags('out')} DatapointType="DPST-16-1" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="{goref(1)}" RefId="{goid(1)}" />
+              <ComObjectRef Id="{goref(2)}" RefId="{goid(2)}" />
+            </ComObjectRefs>
+          </Static>
+          <Dynamic>
+            <Channel Id="{A}_CH-%PREFIX%" Number="%PREFIX%" Name="Main" Text="1-Wire-Fühler">
+              <ParameterBlock Id="{A}_PB-nnn" Name="Settings" Text="Allgemein" ShowInComObjectTree="true">
+                <ParameterSeparator Id="{A}_PS-nnn" Text="Temperaturfühler am 1-Wire-Anschluss" UIHint="Headline" />
+                <ParameterSeparator Id="{A}_PS-nnn" Text="Bis zu 16 Fühler DS18B20, z. B. ein Vorlauf und je Heizkreis ein Rücklauf. Jeder Fühler hat eine feste Seriennummer. Über das Objekt 'Fühler suchen' sendet das Gerät die Nummern aller angeschlossenen Fühler nacheinander als Text (im Gruppenmonitor ablesen, 12 Zeichen). Bleibt die Seriennummer leer, bekommt der Platz den nächsten noch nicht zugeordneten Fühler in aufsteigender Reihenfolge - das reicht bei einem einzelnen Fühler, bei mehreren die Nummern eintragen." UIHint="Information" />
+                <ParameterRefRef RefId="{gref(1)}" IndentLevel="1" />
+                <choose ParamRefId="{gref(1)}">
+                  <when test="&gt;0">
+                    <ParameterRefRef RefId="{gref(2)}" IndentLevel="1" />
+                    <ParameterRefRef RefId="{gref(3)}" IndentLevel="1" />
+                    <ComObjectRefRef RefId="{goref(1)}" />
+                    <ComObjectRefRef RefId="{goref(2)}" />
+                    <ParameterSeparator Id="{A}_PS-nnn" Text="Spreizung" UIHint="Headline" />
+                    <ParameterRefRef RefId="{gref(4)}" IndentLevel="1" />
+                    <ParameterSeparator Id="{A}_PS-nnn" Text="Ist ein Vorlauf-Fühler gewählt, sendet jeder andere Fühler zusätzlich seine Spreizung (Vorlauf minus eigener Wert), z. B. je Heizkreis-Rücklauf." UIHint="Information" />
+                  </when>
+                </choose>
+              </ParameterBlock>
+              <op:include href="HeizungsaktorWire.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/*" type="template" prefix="HZW" IsInner="true" />
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>
+'''
+open(S+'HeizungsaktorWire.share.xml','w').write(w)
+print('1-Wire ok')

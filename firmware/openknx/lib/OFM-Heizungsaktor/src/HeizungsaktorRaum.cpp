@@ -44,6 +44,10 @@ void HeizungsaktorRaum::setup(bool configured, bool visible)
     _humiditySet = ParamHZR_ChHumiditySet;
     _humidityLimit = ParamHZR_ChHumidityLimit;
     _emergency = min((uint8_t)100, (uint8_t)ParamHZR_ChEmergency);
+    _tempSource = min((uint8_t)16, (uint8_t)ParamHZR_ChTempSource);
+    _dewSource = min((uint8_t)16, (uint8_t)ParamHZR_ChDewSource);
+    _dewUse = ParamHZR_ChDewUse;
+    _dewMargin = constrain(ParamHZR_ChDewMargin, 0.0f, 10.0f);
     uint8_t start = ParamHZR_ChStartMode;
     _mode = (start >= HVAC_COMFORT && start <= HVAC_NIGHT) ? start : HVAC_COMFORT;
 
@@ -94,7 +98,7 @@ void HeizungsaktorRaum::processInputKo(GroupObject &ko, const HzaRoomGlobal &g)
         case HZR_KoChTempIst:
         {
             float t = (float)ko.value(Dpt(9, 1));
-            if (t > -40 && t < 80)
+            if (_tempSource == 0 && t > -40 && t < 80)
             {
                 _temp = t;
                 _tempSec = g.nowSec;
@@ -103,6 +107,14 @@ void HeizungsaktorRaum::processInputKo(GroupObject &ko, const HzaRoomGlobal &g)
         }
         case HZR_KoChHumIst:
             _humidity = (float)ko.value(Dpt(9, 7));
+            _humiditySec = g.nowSec;
+            break;
+        case HZR_KoChSurfaceTemp:
+            if (_dewSource == 0)
+            {
+                _surface = (float)ko.value(Dpt(9, 1));
+                _surfaceSec = g.nowSec;
+            }
             break;
         case HZR_KoChSetBase:
         {
@@ -199,6 +211,34 @@ float HeizungsaktorRaum::coolSetpoint()
     return s;
 }
 
+// Taupunkt aus Raumtemperatur und Luftfeuchte (Magnus-Formel). Die Flächenkühlung wird gesperrt, bevor die
+// gemessene Fläche bzw. der Vorlauf den Taupunkt erreicht - und auch dann, wenn ein Messwert fehlt.
+void HeizungsaktorRaum::dewPoint(const HzaRoomGlobal &g)
+{
+    bool fresh = g.monitorSec == 0;
+    bool humOk = !isnan(_humidity) && _humidity > 1 && (fresh || (g.nowSec - _humiditySec) <= g.monitorSec);
+    bool tempOk = !isnan(_temp) && (fresh || (g.nowSec - _tempSec) <= g.monitorSec);
+    if (humOk && tempOk)
+    {
+        float x = logf(_humidity / 100.0f) + 17.62f * _temp / (243.12f + _temp);
+        _dew = 243.12f * x / (17.62f - x);
+    }
+    else
+        _dew = NAN;
+    if (!_dewUse)
+    {
+        _dewBlock = false;
+        return;
+    }
+    bool surfOk = !isnan(_surface) && (_dewSource > 0 || fresh || (g.nowSec - _surfaceSec) <= g.monitorSec);
+    if (isnan(_dew) || !surfOk)
+        _dewBlock = true;
+    else if (_surface < _dew + _dewMargin)
+        _dewBlock = true;
+    else if (_surface >= _dew + _dewMargin + 1.0f)
+        _dewBlock = false; // 1 K Hysterese bis zur Freigabe
+}
+
 void HeizungsaktorRaum::control(const HzaRoomGlobal &g, float dt)
 {
     // Heizen oder Kühlen
@@ -218,7 +258,8 @@ void HeizungsaktorRaum::control(const HzaRoomGlobal &g, float dt)
     bool valid = !isnan(_temp) && (g.monitorSec == 0 || (g.nowSec - _tempSec) <= g.monitorSec);
     _tempFault = !valid && (g.monitorSec > 0) && (g.nowSec > g.monitorSec || !isnan(_temp));
 
-    bool humidityBlocks = _cooling && _humidityBlock && !isnan(_humidity) && _humidity >= _humidityLimit;
+    dewPoint(g);
+    bool humidityBlocks = _cooling && ((_humidityBlock && !isnan(_humidity) && _humidity >= _humidityLimit) || (_dewUse && _dewBlock));
 
     for (uint8_t i = 0; i < HZA_ROOM_OUTPUTS; i++)
     {
@@ -329,6 +370,23 @@ bool HeizungsaktorRaum::coolDemand()
 void HeizungsaktorRaum::loop(const HzaRoomGlobal &g)
 {
     if (!_active) return;
+    // Messwerte von 1-Wire-Fühlern am Aktor übernehmen
+    if (_tempSource)
+    {
+        float t = g.wireTemp[_tempSource - 1];
+        if (!isnan(t))
+        {
+            if (isnan(_temp) || fabsf(t - _temp) >= 0.1f) _dirty = true;
+            _temp = t;
+            _tempSec = g.nowSec;
+        }
+    }
+    if (_dewSource)
+    {
+        float t = g.wireTemp[_dewSource - 1];
+        if (_dewUse && isnan(t) != isnan(_surface)) _dirty = true;
+        _surface = t;
+    }
     uint8_t mode = effectiveMode(g);
     if (mode != _effMode || g.heatingByObject != _lastHeating) _dirty = true;
     _effMode = mode;
@@ -384,6 +442,20 @@ void HeizungsaktorRaum::send(const HzaRoomGlobal &g)
         KoHZR_ChHumHigh.value(_humidityHigh, DPT_Alarm);
         _sentHumHigh = _humidityHigh;
     }
+    if (_dewUse)
+    {
+        if (!isnan(_dew) && (force || isnan(_sentDew) || fabsf(_dew - _sentDew) >= 0.3f))
+        {
+            KoHZR_ChDewPoint.value(_dew, Dpt(9, 1));
+            _sentDew = _dew;
+        }
+        bool alarm = _cooling && _dewBlock;
+        if (_sentDewAlarm != (int8_t)alarm)
+        {
+            KoHZR_ChDewAlarm.value(alarm, DPT_Alarm);
+            _sentDewAlarm = alarm;
+        }
+    }
     if (_fanUse && (force || _sentFan != _fanStage))
     {
         KoHZR_ChFanStage.value(_fanStage, Dpt(5, 10));
@@ -412,8 +484,8 @@ void HeizungsaktorRaum::print()
 {
     if (!_active) return;
     static const char *modes[] = {"?", "Komfort", "Standby", "Nacht", "Schutz"};
-    logInfoP("Raum %2u: Ist %.1f, Soll %.1f (%s, %s%s), Verschiebung %+.1f K, Feuchte %.0f %%, Stellwerte %u/%u/%u/%u %%, Lüfter %u, Boost %u%s",
+    logInfoP("Raum %2u: Ist %.1f, Soll %.1f (%s, %s%s), Verschiebung %+.1f K, Feuchte %.0f %%, Stellwerte %u/%u/%u/%u %%, Lüfter %u, Boost %u, Taupunkt %.1f (Fläche %.1f)%s%s",
              _channelIndex + 1, _temp, _cooling ? coolSetpoint() : heatSetpoint(), modes[_effMode <= 4 ? _effMode : 0], _cooling ? "Kühlen" : "Heizen",
-             _windowActive ? ", Fenster offen" : "", _shift, _humidity, _out[0].value, _out[1].value, _out[2].value, _out[3].value, _fanStage, _boost,
-             _tempFault ? ", Ist-Temperatur fehlt" : "");
+             _windowActive ? ", Fenster offen" : "", _shift, _humidity, _out[0].value, _out[1].value, _out[2].value, _out[3].value, _fanStage, _boost, _dew, _surface,
+             (_dewUse && _dewBlock) ? ", Taupunktsperre" : "", _tempFault ? ", Ist-Temperatur fehlt" : "");
 }

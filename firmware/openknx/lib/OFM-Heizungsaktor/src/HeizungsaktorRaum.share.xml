@@ -65,6 +65,27 @@
                   <Enumeration Text="Heizen und Kühlen" Value="2" Id="%ENID%" />
                 </TypeRestriction>
               </ParameterType>
+              <ParameterType Id="%AID%_PT-HZRSource" Name="HZRSource">
+                <TypeRestriction Base="Value" SizeInBit="8" UIHint="DropDown">
+                  <Enumeration Text="Objekt" Value="0" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 1" Value="1" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 2" Value="2" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 3" Value="3" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 4" Value="4" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 5" Value="5" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 6" Value="6" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 7" Value="7" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 8" Value="8" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 9" Value="9" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 10" Value="10" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 11" Value="11" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 12" Value="12" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 13" Value="13" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 14" Value="14" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 15" Value="15" Id="%ENID%" />
+                  <Enumeration Text="1-Wire-Fühler 16" Value="16" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
               <ParameterType Id="%AID%_PT-HZROutChannel" Name="HZROutChannel">
                 <TypeRestriction Base="Value" SizeInBit="4" UIHint="DropDown">
                   <Enumeration Text="nur das Objekt Stellwert (anderes Gerät)" Value="0" Id="%ENID%" />

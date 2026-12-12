@@ -10,7 +10,7 @@ KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantrie
 
 > **v2.1 (12.12.2026):** Messwandler U6 im SOIC-8 statt MSOP-8 (Lieferbarkeit); Grundplatine neu verlegt, sonst unverändert.
 >
-> **Status:** Entwurf v2.1 – noch nicht als Muster gebaut. KNX-Firmware 0.2 (mit Raumreglern) liegt vor, ist aber auf dem Gerät noch nicht erprobt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
+> **Status:** Entwurf v2.1 – noch nicht als Muster gebaut. KNX-Firmware 0.3 (Raumregler, 1-Wire) liegt vor, ist aber auf dem Gerät noch nicht erprobt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
 > ⚠️ 230-V-Gerät: Aufbau, Prüfung und Einbau nur durch eine Elektrofachkraft. Prototyp ohne Zulassung.
 
 ## Eckdaten

@@ -2,6 +2,7 @@
 #include "HeizungsaktorKanal.h"
 #include "HeizungsaktorRaum.h"
 #include "HzaHardware.h"
+#include "HzaOneWire.h"
 #include "OpenKNX.h"
 #include "knxprod.h"
 
@@ -48,6 +49,8 @@ class HeizungsaktorModul : public OpenKNX::Module
     void setManual(bool on);
     void printStatus();
     void handleRooms();
+    void handleWire(uint32_t now);
+    void mapSensors();
 
     Hza::Base _base;
     Hza::Front _front;
@@ -58,6 +61,32 @@ class HeizungsaktorModul : public OpenKNX::Module
     uint8_t _rooms = 0;
     uint32_t _roomSec = 0;
     bool _heatDemand = false, _coolDemand = false;
+
+    // 1-Wire-Fühler: Platz 1..16 aus der ETS, zugeordnet zu einem gefundenen Fühler
+    struct Sensor
+    {
+        bool active = false;
+        bool hasSerial = false;
+        char serial[13] = {};
+        float offset = 0;
+        int8_t index = -1; // Nummer in der Liste der gefundenen Fühler
+        float temp = NAN;
+        float sent = NAN;
+        uint32_t sentSec = 0;
+        int8_t sentFault = -1;
+        float sentSpread = NAN;
+        uint32_t spreadSec = 0;
+    };
+    Hza::OneWire _wire;
+    Sensor _sensor[HZA_WIRE_MAX];
+    uint8_t _sensors = 0;
+    uint32_t _wireCycleSec = 300;
+    float _wireChange = 0.5f;
+    uint8_t _supplySlot = 0; // Platz des Vorlauf-Fühlers, 0 = keiner
+    bool _announce = true;      // Seriennummern nach der nächsten Suche senden
+    int8_t _announceIndex = -1;
+    uint32_t _announceMs = 0;
+    uint32_t _wireSec = 0;
 
     // Einstellungen aus der ETS
     uint8_t _visible = HZA_CHANNELS;

@@ -13,18 +13,20 @@
 #define ETS_ModuleId_UCT 2
 #define ETS_ModuleId_HZA 3
 #define ETS_ModuleId_HZR 4
+#define ETS_ModuleId_HZW 5
 #define MAIN_FirmwareName "Heizungsaktor HZA-12"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 18
-#define MAIN_ApplicationVersion 2
+#define MAIN_ApplicationVersion 3
 #define MAIN_ApplicationEncoding iso-8859-15
-#define MAIN_ParameterSize 800
-#define MAIN_MaxKoNumber 431
+#define MAIN_ParameterSize 1160
+#define MAIN_MaxKoNumber 527
 #define MAIN_OrderNumber "HZA-12"
 #define BASE_ModuleVersion 25
 #define UCT_ModuleVersion 5
-#define HZA_ModuleVersion 2
-#define HZR_ModuleVersion 2
+#define HZA_ModuleVersion 3
+#define HZR_ModuleVersion 3
+#define HZW_ModuleVersion 3
 // Parameter with single occurrence
 
 
@@ -97,6 +99,9 @@
 #define BASE_ModuleEnabled_HZR                   110      // 1 Bit, Bit 4
 #define     BASE_ModuleEnabled_HZRMask 0x10
 #define     BASE_ModuleEnabled_HZRShift 4
+#define BASE_ModuleEnabled_HZW                   110      // 1 Bit, Bit 3
+#define     BASE_ModuleEnabled_HZWMask 0x08
+#define     BASE_ModuleEnabled_HZWShift 3
 
 // Zeitbasis
 #define ParamBASE_StartupDelayBase                    ((knx.paramByte(BASE_StartupDelayBase) & BASE_StartupDelayBaseMask) >> BASE_StartupDelayBaseShift)
@@ -159,6 +164,8 @@
 #define ParamBASE_ModuleEnabled_HZA                   ((bool)(knx.paramByte(BASE_ModuleEnabled_HZA) & BASE_ModuleEnabled_HZAMask))
 // HZR
 #define ParamBASE_ModuleEnabled_HZR                   ((bool)(knx.paramByte(BASE_ModuleEnabled_HZR) & BASE_ModuleEnabled_HZRMask))
+// HZW
+#define ParamBASE_ModuleEnabled_HZW                   ((bool)(knx.paramByte(BASE_ModuleEnabled_HZW) & BASE_ModuleEnabled_HZWMask))
 
 #define BASE_KoHeartbeat 1
 #define BASE_KoTime 2
@@ -375,7 +382,7 @@
 
 // Parameter per channel
 #define HZR_ParamBlockOffset 176
-#define HZR_ParamBlockSize 52
+#define HZR_ParamBlockSize 59
 #define HZR_ParamCalcIndex(index) (index + HZR_ParamBlockOffset + _channelIndex * HZR_ParamBlockSize)
 
 #define HZR_ChActive                             0      // 1 Bit, Bit 7
@@ -458,6 +465,12 @@
 #define     HZR_ChOutDChannelMask 0xF0
 #define     HZR_ChOutDChannelShift 4
 #define HZR_ChOutDOffset                        51      // uint8_t
+#define HZR_ChTempSource                        52      // 8 Bits, Bit 7-0
+#define HZR_ChDewSource                         53      // 8 Bits, Bit 7-0
+#define HZR_ChDewUse                            54      // 1 Bit, Bit 7
+#define     HZR_ChDewUseMask 0x80
+#define     HZR_ChDewUseShift 7
+#define HZR_ChDewMargin                         55      // float (4 Byte)
 
 // Raum verwenden
 #define ParamHZR_ChActive                            ((bool)(knx.paramByte(HZR_ParamCalcIndex(HZR_ChActive)) & HZR_ChActiveMask))
@@ -535,13 +548,21 @@
 #define ParamHZR_ChOutDChannel                       ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutDChannel)) & HZR_ChOutDChannelMask) >> HZR_ChOutDChannelShift)
 // Als zweite Stufe: Sollwert-Abstand (0 = gleichzeitig)
 #define ParamHZR_ChOutDOffset                        (knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutDOffset)))
+// Ist-Temperatur kommt von
+#define ParamHZR_ChTempSource                        (knx.paramByte(HZR_ParamCalcIndex(HZR_ChTempSource)))
+// Temperatur der Kühlfläche oder des Vorlaufs kommt von
+#define ParamHZR_ChDewSource                         (knx.paramByte(HZR_ParamCalcIndex(HZR_ChDewSource)))
+// Taupunktschutz: Flächenkühlung sperren, bevor Kondensat entsteht
+#define ParamHZR_ChDewUse                            ((bool)(knx.paramByte(HZR_ParamCalcIndex(HZR_ChDewUse)) & HZR_ChDewUseMask))
+// Sicherheitsabstand zum Taupunkt
+#define ParamHZR_ChDewMargin                         (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChDewMargin), Float_Enc_IEEE754Single))
 
 // deprecated
 #define HZR_KoOffset 120
 
 // Communication objects per channel (multiple occurrence)
 #define HZR_KoBlockOffset 120
-#define HZR_KoBlockSize 26
+#define HZR_KoBlockSize 29
 
 #define HZR_KoCalcNumber(index) (index + HZR_KoBlockOffset + _channelIndex * HZR_KoBlockSize)
 #define HZR_KoCalcIndex(number) ((number >= HZR_KoCalcNumber(0) && number < HZR_KoCalcNumber(HZR_KoBlockSize)) ? (number - HZR_KoBlockOffset) % HZR_KoBlockSize : -1)
@@ -573,6 +594,9 @@
 #define HZR_KoChOutB 23
 #define HZR_KoChOutC 24
 #define HZR_KoChOutD 25
+#define HZR_KoChSurfaceTemp 26
+#define HZR_KoChDewPoint 27
+#define HZR_KoChDewAlarm 28
 
 // Temperatur Ist
 #define KoHZR_ChTempIst                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChTempIst)))
@@ -626,6 +650,78 @@
 #define KoHZR_ChOutC                              (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChOutC)))
 // Stellwert Gerät D
 #define KoHZR_ChOutD                              (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChOutD)))
+// Temperatur Kühlfläche/Vorlauf
+#define KoHZR_ChSurfaceTemp                       (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChSurfaceTemp)))
+// Taupunkt
+#define KoHZR_ChDewPoint                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChDewPoint)))
+// Taupunktalarm (Flächenkühlung gesperrt)
+#define KoHZR_ChDewAlarm                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChDewAlarm)))
+
+#define HZW_VisibleSensors                      884      // uint8_t
+#define HZW_SendCycle                           885      // uint8_t
+#define HZW_SendChange                          886      // uint8_t
+#define HZW_Supply                              887      // 8 Bits, Bit 7-0
+
+// Anzahl der 1-Wire-Fühler (DS18B20)
+#define ParamHZW_VisibleSensors                      (knx.paramByte(HZW_VisibleSensors))
+// Temperaturen zyklisch senden (0 = nur bei Änderung)
+#define ParamHZW_SendCycle                           (knx.paramByte(HZW_SendCycle))
+// Senden bei Änderung um
+#define ParamHZW_SendChange                          (knx.paramByte(HZW_SendChange))
+// Vorlauf-Fühler (Bezug für die Spreizung)
+#define ParamHZW_Supply                              (knx.paramByte(HZW_Supply))
+
+#define HZW_KoScan 34
+#define HZW_KoFound 35
+
+// Fühler suchen und Seriennummern senden
+#define KoHZW_Scan                                (knx.getGroupObject(HZW_KoScan))
+// Gefundener Fühler (Seriennummer)
+#define KoHZW_Found                               (knx.getGroupObject(HZW_KoFound))
+
+#define HZW_ChannelCount 16
+
+// Parameter per channel
+#define HZW_ParamBlockOffset 888
+#define HZW_ParamBlockSize 17
+#define HZW_ParamCalcIndex(index) (index + HZW_ParamBlockOffset + _channelIndex * HZW_ParamBlockSize)
+
+#define HZW_ChActive                             0      // 1 Bit, Bit 7
+#define     HZW_ChActiveMask 0x80
+#define     HZW_ChActiveShift 7
+#define HZW_ChAddress                            1      // char*, 12 Byte
+#define     HZW_ChAddressLength 12
+#define HZW_ChOffset                            13      // float (4 Byte)
+
+// Fühler verwenden
+#define ParamHZW_ChActive                            ((bool)(knx.paramByte(HZW_ParamCalcIndex(HZW_ChActive)) & HZW_ChActiveMask))
+// Seriennummer (12 Zeichen; leer = nächster freier Fühler)
+#define ParamHZW_ChAddress                           (knx.paramData(HZW_ParamCalcIndex(HZW_ChAddress)))
+#define ParamHZW_ChAddressStr                        (knx.paramString(HZW_ParamCalcIndex(HZW_ChAddress), HZW_ChAddressLength))
+// Abgleich
+#define ParamHZW_ChOffset                            (knx.paramFloat(HZW_ParamCalcIndex(HZW_ChOffset), Float_Enc_IEEE754Single))
+
+// deprecated
+#define HZW_KoOffset 480
+
+// Communication objects per channel (multiple occurrence)
+#define HZW_KoBlockOffset 480
+#define HZW_KoBlockSize 3
+
+#define HZW_KoCalcNumber(index) (index + HZW_KoBlockOffset + _channelIndex * HZW_KoBlockSize)
+#define HZW_KoCalcIndex(number) ((number >= HZW_KoCalcNumber(0) && number < HZW_KoCalcNumber(HZW_KoBlockSize)) ? (number - HZW_KoBlockOffset) % HZW_KoBlockSize : -1)
+#define HZW_KoCalcChannel(number) ((number >= HZW_KoBlockOffset && number < HZW_KoBlockOffset + HZW_ChannelCount * HZW_KoBlockSize) ? (number - HZW_KoBlockOffset) / HZW_KoBlockSize : -1)
+
+#define HZW_KoChTemp 0
+#define HZW_KoChFault 1
+#define HZW_KoChSpread 2
+
+// Temperatur
+#define KoHZW_ChTemp                              (knx.getGroupObject(HZW_KoCalcNumber(HZW_KoChTemp)))
+// Störung Fühler
+#define KoHZW_ChFault                             (knx.getGroupObject(HZW_KoCalcNumber(HZW_KoChFault)))
+// Spreizung zum Vorlauf
+#define KoHZW_ChSpread                            (knx.getGroupObject(HZW_KoCalcNumber(HZW_KoChSpread)))
 
 
 // enumeration types

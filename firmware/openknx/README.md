@@ -1,8 +1,8 @@
 # KNX-Firmware des HZA-12 (OpenKNX)
 
-Fassung 0.2 (mit Raumtemperaturreglern). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
+Fassung 0.3 (Raumtemperaturregler, 1-Wire-Fühler, Taupunktschutz). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
 
-Fertiges Paket: [`../HZA-12-Heizungsaktor-0.2.0.zip`](../HZA-12-Heizungsaktor-0.2.0.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
+Fertiges Paket: [`../HZA-12-Heizungsaktor-0.3.0.zip`](../HZA-12-Heizungsaktor-0.3.0.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
 
 ## Einspielen in Kürze
 1. **OpenKNX-Tools** auf einem Windows-Rechner mit ETS 5 oder 6 installieren (mindestens Version 4.3.11, <https://github.com/OpenKNX/OpenKNXproducer/releases>).
@@ -37,11 +37,18 @@ Die Applikation nutzt die Kennung `0xAF12` aus dem Bereich, den OpenKNX für pri
 - Sollwertverschiebung als 2 Byte in K (MDT), 1 Byte Zählwert (Gira) oder 1 Bit, jeweils mit Status
 - Zwei Fensterkontakte je Raum: nach einstellbarer Zeit Standby oder Frost-/Hitzeschutz
 - Luftfeuchte Ist/Soll: Meldung „über Soll“, Sperre der Flächenkühlung ab einem Grenzwert
+- Taupunktschutz: Taupunkt aus Ist-Temperatur und Feuchte; die Flächenkühlung wird gesperrt, bevor die gemessene Kühlfläche bzw. der Vorlauf (Objekt oder 1-Wire-Fühler) näher als der Sicherheitsabstand an den Taupunkt kommt – und auch dann, wenn ein Messwert fehlt. Ein Taupunktwächter am Kühlkreis bleibt als Notabschaltung sinnvoll
 - Lüftungsstufen (1–3) für Gebläsekonvektoren, auch von Hand vorgebbar
 - Boost-Ausgang (1 Bit), z. B. für einen elektrischen Handtuchheizkörper am Schaltaktor: über Objekt oder selbsttätig bei großer Abweichung, mit Höchstdauer
 - Überwachung der Ist-Temperatur mit Notwert; Sollwert, Verschiebung und Betriebsmodus überstehen einen Busausfall
 
-Noch **nicht** enthalten: 1-Wire-Fühler, Logikmodul, Firmware-Update über den Bus, 1-Bit-PWM-Ausgänge für fremde Schaltaktoren.
+**1-Wire-Fühler (bis zu 16 DS18B20 am Anschluss des Aktors):**
+- z. B. ein Vorlauf und zwölf Rückläufe; je Fühler Temperatur, Störung und – wenn ein Vorlauf-Fühler gewählt ist – die Spreizung zum Vorlauf
+- Zuordnung über die Seriennummer (12 Zeichen). Das Objekt „Fühler suchen“ oder der Konsolenbefehl `hza wire` sendet die Nummern aller angeschlossenen Fühler als Text; Plätze ohne Nummer bekommen den nächsten freien Fühler
+- Ein Fühler kann einem Raum direkt als Ist-Temperatur oder als Messwert für den Taupunktschutz dienen
+- Messung alle 30 s, Suche nach neuen Fühlern alle 10 min
+
+Noch **nicht** enthalten: Logikmodul, Firmware-Update über den Bus, 1-Bit-PWM-Ausgänge für fremde Schaltaktoren.
 
 ### Kommunikationsobjekte
 | Nr. | Objekt | Typ |
@@ -58,7 +65,7 @@ Noch **nicht** enthalten: 1-Wire-Fühler, Logikmodul, Firmware-Update über den 
 | … + 3 / + 4 | Status Stellwert / Status Ventil | 1 Byte % / 1 Bit |
 | … + 5 | Störung des Kanals | 1 Bit |
 
-Raumregler: 30 Umschaltung Heizen/Kühlen, 31 Kühlanforderung, 32 Heizanforderung der Regler. Je Raum 26 Objekte ab 120 + 26·(Raum − 1):
+Raumregler: 30 Umschaltung Heizen/Kühlen, 31 Kühlanforderung, 32 Heizanforderung der Regler. Je Raum 29 Objekte ab 120 + 29·(Raum − 1):
 
 | Versatz | Objekt | Typ |
 |---|---|---|
@@ -74,6 +81,9 @@ Raumregler: 30 Umschaltung Heizen/Kühlen, 31 Kühlanforderung, 32 Heizanforderu
 | 19 / 20 | Boost starten-beenden / Boost-Ausgang | 1 Bit |
 | 21 | Störung Ist-Temperatur | 1 Bit |
 | 22–25 | Stellwert Gerät A–D | 1 Byte % |
+| 26 / 27 / 28 | Temperatur Kühlfläche/Vorlauf / Taupunkt / Taupunktalarm | 2 Byte / 2 Byte / 1 Bit |
+
+1-Wire: 34 Fühler suchen, 35 gefundener Fühler (Text). Je Fühler ab 480 + 3·(Fühler − 1): Temperatur, Störung, Spreizung zum Vorlauf.
 
 ## Bedienung und Anzeige
 | Lichtpunkt | Bedeutung |
@@ -92,7 +102,7 @@ Raumregler: 30 Umschaltung Heizen/Kühlen, 31 Kühlanforderung, 32 Heizanforderu
 - **HAND kurz:** Handbetrieb ein/aus. Im Handbetrieb schaltet jede Kanaltaste ihr Ventil auf und zu; nicht angefasste Kanäle laufen normal weiter.
 - **HAND 3 s halten:** Störungen zurücksetzen.
 - **Nicht programmiertes Gerät:** Handbetrieb funktioniert bereits (alle Kanäle als stromlos geschlossen) – praktisch für den ersten Test.
-- **USB-Konsole** (serielle Schnittstelle): `hza` zeigt Zustand, Strom und den gemessenen Stromanstieg je Kanal; `hza hand`, `hza 1` … `hza 12`, `hza reset`.
+- **USB-Konsole** (serielle Schnittstelle): `hza` zeigt Zustand, Strom und den gemessenen Stromanstieg je Kanal; `hza hand`, `hza 1` … `hza 12`, `hza reset`, `hza wire`.
 
 ## Schutz
 - Überstrom: Spitzenwert über 8 A schaltet sofort alle Kanäle ab, Effektivwert über 3,5 A den zuletzt eingeschalteten. Der Verursacher wird nach 1 s erneut versucht und nach dem dritten Mal gesperrt, bis die Störung zurückgesetzt wird.

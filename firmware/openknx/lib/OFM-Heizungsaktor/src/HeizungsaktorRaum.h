@@ -1,6 +1,7 @@
 #pragma once
 #include "OpenKNX.h"
 #include "knxprod.h"
+#include <math.h>
 
 #define HZA_ROOM_OUTPUTS 4
 
@@ -15,6 +16,12 @@ struct HzaRoomGlobal
     uint32_t nowSec = 0;
     uint32_t monitorSec = 3600;  // Überwachung der Ist-Temperatur, 0 = aus
     uint32_t cycleSec = 600;     // zyklisches Senden, 0 = aus
+    float wireTemp[16]; // 1-Wire-Fühler 1..16, NAN = kein Wert
+    HzaRoomGlobal()
+    {
+        for (uint8_t i = 0; i < 16; i++)
+            wireTemp[i] = NAN;
+    }
 };
 
 // Raumtemperaturregler: ein Raum mit bis zu vier Heiz-/Kühlgeräten
@@ -62,6 +69,7 @@ class HeizungsaktorRaum : public OpenKNX::Channel
     void boost(const HzaRoomGlobal &g);
     void send(const HzaRoomGlobal &g);
     void setShift(float k);
+    void dewPoint(const HzaRoomGlobal &g);
 
     // Einstellungen
     bool _active = false;
@@ -77,6 +85,10 @@ class HeizungsaktorRaum : public OpenKNX::Channel
     uint32_t _boostMaxSec = 1800;
     float _humidityLimit = 65;
     uint8_t _emergency = 30;
+    uint8_t _tempSource = 0; // 0 = Objekt, 1..16 = 1-Wire-Fühler
+    uint8_t _dewSource = 0;
+    bool _dewUse = false;
+    float _dewMargin = 2;
     Output _out[HZA_ROOM_OUTPUTS];
 
     // Zustand
@@ -87,6 +99,13 @@ class HeizungsaktorRaum : public OpenKNX::Channel
     uint32_t _tempSec = 0;
     bool _tempFault = false;
     float _humidity = NAN;
+    uint32_t _humiditySec = 0;
+    float _surface = NAN; // Temperatur der Kühlfläche oder des Vorlaufs
+    uint32_t _surfaceSec = 0;
+    float _dew = NAN;
+    bool _dewBlock = false;
+    float _sentDew = NAN;
+    int8_t _sentDewAlarm = -1;
     float _humiditySet = 60;
     bool _humidityHigh = false;
     bool _window[2] = {false, false};

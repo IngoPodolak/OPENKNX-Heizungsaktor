@@ -12,7 +12,7 @@ const std::string HeizungsaktorModul::name()
 
 const std::string HeizungsaktorModul::version()
 {
-    return "0.2";
+    return "0.3";
 }
 
 // ---------------------------------------------------------------- Start
@@ -47,6 +47,32 @@ void HeizungsaktorModul::setup(bool configured)
         _rg.monitorSec = (uint32_t)ParamHZR_TempMonitor * 60;
         _rg.cycleSec = (uint32_t)ParamHZR_OutputCycle * 60;
     }
+    // 1-Wire-Fühler
+    if (configured)
+    {
+        _sensors = min((uint8_t)HZA_WIRE_MAX, (uint8_t)ParamHZW_VisibleSensors);
+        _wireCycleSec = (uint32_t)ParamHZW_SendCycle * 60;
+        _wireChange = max((uint8_t)1, (uint8_t)ParamHZW_SendChange) / 10.0f;
+        _supplySlot = ParamHZW_Supply;
+        for (uint8_t _channelIndex = 0; _channelIndex < _sensors; _channelIndex++)
+        {
+            Sensor &s = _sensor[_channelIndex];
+            s.active = ParamHZW_ChActive;
+            s.offset = constrain(ParamHZW_ChOffset, -5.0f, 5.0f);
+            // Seriennummer: 12 Hex-Zeichen, Leerzeichen und Striche werden überlesen
+            const uint8_t *text = ParamHZW_ChAddress;
+            uint8_t n = 0;
+            for (uint8_t k = 0; k < 12 && text[k]; k++)
+            {
+                char c = toupper((char)text[k]);
+                if (isxdigit(c)) s.serial[n++] = c;
+            }
+            s.serial[n] = 0;
+            s.hasSerial = n == 12;
+        }
+        if (_sensors) _wire.begin();
+    }
+
     for (uint8_t i = 0; i < HZR_ChannelCount; i++)
     {
         _room[i] = new HeizungsaktorRaum(i);
@@ -87,6 +113,8 @@ void HeizungsaktorModul::loop(bool configured)
         _g.nowSec++;
     }
 
+    if (_sensors) handleWire(now);
+
     if (_g.nowSec != _roomSec)
     {
         _roomSec = _g.nowSec;
@@ -126,6 +154,15 @@ void HeizungsaktorModul::processInputKo(GroupObject &ko)
     if (asap == HZA_KoFaultReset)
     {
         if ((bool)ko.value(DPT_Trigger)) resetFaults();
+        return;
+    }
+    if (asap == HZW_KoScan)
+    {
+        if ((bool)ko.value(DPT_Trigger))
+        {
+            _wire.rescan();
+            _announce = true;
+        }
         return;
     }
     if (asap == HZR_KoHeatCool)
@@ -269,6 +306,128 @@ void HeizungsaktorModul::resetFaults()
         _ch[i]->blockedUntilMs = 0;
     }
     _tripCount = 0;
+}
+
+// Gefundene Fühler den Plätzen aus der ETS zuordnen: zuerst nach Seriennummer, dann füllen
+// Plätze ohne Seriennummer in aufsteigender Reihenfolge mit den übrigen Fühlern auf.
+void HeizungsaktorModul::mapSensors()
+{
+    bool used[HZA_WIRE_MAX] = {};
+    char text[13];
+    for (uint8_t i = 0; i < _sensors; i++)
+    {
+        Sensor &s = _sensor[i];
+        s.index = -1;
+        if (!s.active || !s.hasSerial) continue;
+        for (uint8_t k = 0; k < _wire.count(); k++)
+        {
+            _wire.serialText(k, text);
+            if (!used[k] && strcmp(text, s.serial) == 0)
+            {
+                s.index = k;
+                used[k] = true;
+                break;
+            }
+        }
+    }
+    for (uint8_t i = 0; i < _sensors; i++)
+    {
+        Sensor &s = _sensor[i];
+        if (!s.active || s.hasSerial) continue;
+        int8_t best = -1;
+        char bestText[13] = "";
+        for (uint8_t k = 0; k < _wire.count(); k++)
+        {
+            if (used[k]) continue;
+            _wire.serialText(k, text);
+            if (best < 0 || strcmp(text, bestText) < 0)
+            {
+                best = k;
+                strcpy(bestText, text);
+            }
+        }
+        if (best >= 0)
+        {
+            s.index = best;
+            used[best] = true;
+        }
+    }
+}
+
+void HeizungsaktorModul::handleWire(uint32_t now)
+{
+    _wire.loop(now);
+    if (_wire.scanFinished())
+    {
+        mapSensors();
+        if (_announce)
+        {
+            _announce = false;
+            _announceIndex = 0;
+            logInfoP("1-Wire: %u Fühler gefunden%s", _wire.count(), _wire.present() ? "" : " (DS2484 antwortet nicht)");
+        }
+    }
+    // Seriennummern nacheinander als Text senden: "Nummer:Seriennummer"
+    if (_announceIndex >= 0 && _g.afterStartup && (now - _announceMs) >= 500)
+    {
+        _announceMs = now;
+        if (_announceIndex < _wire.count())
+        {
+            char text[15], serial[13];
+            _wire.serialText(_announceIndex, serial);
+            snprintf(text, sizeof(text), "%u:%s", _announceIndex + 1, serial);
+            logInfoP("1-Wire-Fühler %s, %.1f °C", text, _wire.temperature(_announceIndex));
+            KoHZW_Found.value(text, Dpt(16, 1));
+            _announceIndex++;
+        }
+        else
+            _announceIndex = -1;
+    }
+
+    if (_wireSec == _g.nowSec) return;
+    _wireSec = _g.nowSec;
+    for (uint8_t _channelIndex = 0; _channelIndex < HZA_WIRE_MAX; _channelIndex++)
+    {
+        Sensor &s = _sensor[_channelIndex];
+        float t = NAN;
+        if (_channelIndex < _sensors && s.active && s.index >= 0 && _wire.age(s.index, now) < 120000) t = _wire.temperature(s.index);
+        s.temp = isnan(t) ? NAN : t + s.offset;
+        _rg.wireTemp[_channelIndex] = s.temp;
+        if (_channelIndex >= _sensors || !s.active || !_g.afterStartup) continue;
+
+        bool cyclic = _wireCycleSec && (_g.nowSec - s.sentSec) >= _wireCycleSec;
+        if (!isnan(s.temp) && (isnan(s.sent) || cyclic || fabsf(s.temp - s.sent) >= _wireChange))
+        {
+            KoHZW_ChTemp.value(s.temp, Dpt(9, 1));
+            s.sent = s.temp;
+            s.sentSec = _g.nowSec;
+        }
+        // Störung erst melden, wenn der Fühler 2 min nach dem Start noch fehlt
+        bool fault = isnan(s.temp) && _g.nowSec > 120;
+        if (s.sentFault != (int8_t)fault)
+        {
+            KoHZW_ChFault.value(fault, DPT_Alarm);
+            s.sentFault = fault;
+        }
+    }
+
+    // Spreizung: Vorlauf minus eigener Wert, für jeden Fühler außer dem Vorlauf selbst
+    if (!_supplySlot || _supplySlot > _sensors || !_g.afterStartup) return;
+    float supply = _rg.wireTemp[_supplySlot - 1];
+    if (isnan(supply)) return;
+    for (uint8_t _channelIndex = 0; _channelIndex < _sensors; _channelIndex++)
+    {
+        Sensor &s = _sensor[_channelIndex];
+        if (_channelIndex == _supplySlot - 1 || !s.active || isnan(s.temp)) continue;
+        float spread = supply - s.temp;
+        bool cyclic = _wireCycleSec && (_g.nowSec - s.spreadSec) >= _wireCycleSec;
+        if (isnan(s.sentSpread) || cyclic || fabsf(spread - s.sentSpread) >= _wireChange)
+        {
+            KoHZW_ChSpread.value(spread, Dpt(9, 2));
+            s.sentSpread = spread;
+            s.spreadSec = _g.nowSec;
+        }
+    }
 }
 
 // Raumregler: einmal je Sekunde rechnen und die Stellwerte auf die Kanäle dieses Aktors geben.
@@ -659,6 +818,7 @@ void HeizungsaktorModul::showHelp()
 {
     openknx.console.printHelpLine("hza", "Zustand des Heizungsaktors anzeigen");
     openknx.console.printHelpLine("hza reset", "Störungen zurücksetzen");
+    openknx.console.printHelpLine("hza wire", "1-Wire-Fühler neu suchen und anzeigen");
     openknx.console.printHelpLine("hza hand", "Handbetrieb ein/aus");
     openknx.console.printHelpLine("hza <1-12>", "im Handbetrieb: Ventil des Kanals auf/zu");
 }
@@ -678,6 +838,8 @@ void HeizungsaktorModul::printStatus()
     }
     for (uint8_t i = 0; i < _rooms; i++)
         _room[i]->print();
+    for (uint8_t i = 0; i < _sensors; i++)
+        if (_sensor[i].active) logInfoP("Fühler %u: %.1f °C%s", i + 1, _sensor[i].temp, _sensor[i].index < 0 ? " (nicht gefunden)" : "");
 }
 
 bool HeizungsaktorModul::processCommand(const std::string cmd, bool diagnoseKo)
@@ -685,6 +847,12 @@ bool HeizungsaktorModul::processCommand(const std::string cmd, bool diagnoseKo)
     if (cmd.substr(0, 3) != "hza") return false;
     if (cmd == "hza")
         printStatus();
+    else if (cmd == "hza wire")
+    {
+        if (!_sensors) logInfoP("1-Wire ist in der ETS nicht eingeschaltet (Anzahl der Fühler = 0)");
+        _wire.rescan();
+        _announce = true;
+    }
     else if (cmd == "hza reset")
         resetFaults();
     else if (cmd == "hza hand")

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%" ApplicationNumber="200" ApplicationVersion="1" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="HZW" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="false" MinEtsVersion="4.0">
+          <Static>
+            <ParameterTypes>
+              <ParameterType Id="%AID%_PT-HZWSlot" Name="HZWSlot">
+                <TypeRestriction Base="Value" SizeInBit="8" UIHint="DropDown">
+                  <Enumeration Text="keiner (keine Spreizung)" Value="0" Id="%ENID%" />
+                  <Enumeration Text="Fühler 1" Value="1" Id="%ENID%" />
+                  <Enumeration Text="Fühler 2" Value="2" Id="%ENID%" />
+                  <Enumeration Text="Fühler 3" Value="3" Id="%ENID%" />
+                  <Enumeration Text="Fühler 4" Value="4" Id="%ENID%" />
+                  <Enumeration Text="Fühler 5" Value="5" Id="%ENID%" />
+                  <Enumeration Text="Fühler 6" Value="6" Id="%ENID%" />
+                  <Enumeration Text="Fühler 7" Value="7" Id="%ENID%" />
+                  <Enumeration Text="Fühler 8" Value="8" Id="%ENID%" />
+                  <Enumeration Text="Fühler 9" Value="9" Id="%ENID%" />
+                  <Enumeration Text="Fühler 10" Value="10" Id="%ENID%" />
+                  <Enumeration Text="Fühler 11" Value="11" Id="%ENID%" />
+                  <Enumeration Text="Fühler 12" Value="12" Id="%ENID%" />
+                  <Enumeration Text="Fühler 13" Value="13" Id="%ENID%" />
+                  <Enumeration Text="Fühler 14" Value="14" Id="%ENID%" />
+                  <Enumeration Text="Fühler 15" Value="15" Id="%ENID%" />
+                  <Enumeration Text="Fühler 16" Value="16" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZWNum" Name="HZWNum">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="%N%" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZWMinutes" Name="HZWMinutes">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZWChange" Name="HZWChange">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="50" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZWAddress" Name="HZWAddress">
+                <TypeText SizeInBit="96" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZWOffset" Name="HZWOffset">
+                <TypeFloat Encoding="IEEE-754 Single" minInclusive="-5" maxInclusive="5" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Union SizeInBit="32">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+                <Parameter Id="%AID%_UP-%TT%00001" Name="VisibleSensors" ParameterType="%AID%_PT-HZWNum" Offset="0" BitOffset="0" Text="Anzahl der 1-Wire-Fühler (DS18B20)" Value="0" SuffixText=" von %N%" />
+                <Parameter Id="%AID%_UP-%TT%00002" Name="SendCycle" ParameterType="%AID%_PT-HZWMinutes" Offset="1" BitOffset="0" Text="Temperaturen zyklisch senden (0 = nur bei Änderung)" Value="5" SuffixText="min" />
+                <Parameter Id="%AID%_UP-%TT%00003" Name="SendChange" ParameterType="%AID%_PT-HZWChange" Offset="2" BitOffset="0" Text="Senden bei Änderung um" Value="5" SuffixText="× 0,1 K" />
+                <Parameter Id="%AID%_UP-%TT%00004" Name="Supply" ParameterType="%AID%_PT-HZWSlot" Offset="3" BitOffset="0" Text="Vorlauf-Fühler (Bezug für die Spreizung)" Value="0" />
+              </Union>
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_UP-%TT%00001_R-%TT%0000101" RefId="%AID%_UP-%TT%00001" />
+              <ParameterRef Id="%AID%_UP-%TT%00002_R-%TT%0000201" RefId="%AID%_UP-%TT%00002" />
+              <ParameterRef Id="%AID%_UP-%TT%00003_R-%TT%0000301" RefId="%AID%_UP-%TT%00003" />
+              <ParameterRef Id="%AID%_UP-%TT%00004_R-%TT%0000401" RefId="%AID%_UP-%TT%00004" />
+            </ParameterRefs>
+            <ComObjectTable>
+              <ComObject Id="%AID%_O-%TT%00001" Name="Scan" Number="0" ObjectSize="1 Bit" Text="Fühler suchen und Seriennummern senden" FunctionText="1-Wire: Eingang" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Enabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-17" />
+              <ComObject Id="%AID%_O-%TT%00002" Name="Found" Number="1" ObjectSize="14 Bytes" Text="Gefundener Fühler (Seriennummer)" FunctionText="1-Wire: Ausgang" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-16-1" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="%AID%_O-%TT%00001_R-%TT%0000101" RefId="%AID%_O-%TT%00001" />
+              <ComObjectRef Id="%AID%_O-%TT%00002_R-%TT%0000201" RefId="%AID%_O-%TT%00002" />
+            </ComObjectRefs>
+          </Static>
+          <Dynamic>
+            <Channel Id="%AID%_CH-%PREFIX%" Number="%PREFIX%" Name="Main" Text="1-Wire-Fühler">
+              <ParameterBlock Id="%AID%_PB-nnn" Name="Settings" Text="Allgemein" ShowInComObjectTree="true">
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Temperaturfühler am 1-Wire-Anschluss" UIHint="Headline" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Bis zu 16 Fühler DS18B20, z. B. ein Vorlauf und je Heizkreis ein Rücklauf. Jeder Fühler hat eine feste Seriennummer. Über das Objekt 'Fühler suchen' sendet das Gerät die Nummern aller angeschlossenen Fühler nacheinander als Text (im Gruppenmonitor ablesen, 12 Zeichen). Bleibt die Seriennummer leer, bekommt der Platz den nächsten noch nicht zugeordneten Fühler in aufsteigender Reihenfolge - das reicht bei einem einzelnen Fühler, bei mehreren die Nummern eintragen." UIHint="Information" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00001_R-%TT%0000101" IndentLevel="1" />
+                <choose ParamRefId="%AID%_UP-%TT%00001_R-%TT%0000101">
+                  <when test="&gt;0">
+                    <ParameterRefRef RefId="%AID%_UP-%TT%00002_R-%TT%0000201" IndentLevel="1" />
+                    <ParameterRefRef RefId="%AID%_UP-%TT%00003_R-%TT%0000301" IndentLevel="1" />
+                    <ComObjectRefRef RefId="%AID%_O-%TT%00001_R-%TT%0000101" />
+                    <ComObjectRefRef RefId="%AID%_O-%TT%00002_R-%TT%0000201" />
+                    <ParameterSeparator Id="%AID%_PS-nnn" Text="Spreizung" UIHint="Headline" />
+                    <ParameterRefRef RefId="%AID%_UP-%TT%00004_R-%TT%0000401" IndentLevel="1" />
+                    <ParameterSeparator Id="%AID%_PS-nnn" Text="Ist ein Vorlauf-Fühler gewählt, sendet jeder andere Fühler zusätzlich seine Spreizung (Vorlauf minus eigener Wert), z. B. je Heizkreis-Rücklauf." UIHint="Information" />
+                  </when>
+                </choose>
+              </ParameterBlock>
+              <op:include href="HeizungsaktorWire.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/*" type="template" prefix="HZW" IsInner="true" />
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

@@ -1,5 +1,11 @@
 # Änderungen
 
+## Firmware 0.3 – 13.12.2026
+- **1-Wire-Fühler:** bis zu 16 DS18B20 (z. B. ein Vorlauf, zwölf Rückläufe) mit Temperatur, Störung und Spreizung zum Vorlauf; Zuordnung über die Seriennummer.
+- **Taupunktschutz** je Raum: Taupunkt aus Temperatur und Feuchte, Sperre der Flächenkühlung mit Sicherheitsabstand; Messwert der Kühlfläche/des Vorlaufs über Objekt oder 1-Wire-Fühler.
+- Räume können ihre Ist-Temperatur direkt von einem 1-Wire-Fühler nehmen.
+- Applikationsversion 0.3 (die Objektnummern der Räume haben sich gegenüber 0.2 verschoben).
+
 ## Firmware 0.2 – 12.12.2026
 - **Raumtemperaturregler** für bis zu 12 Räume: je Raum bis zu vier Heiz-/Kühlgeräte (Fußboden, Decke, Heizkörper, Konvektor), Mischbetrieb und gemeinsame Kanäle, Betriebsmodus, Sollwertverschiebung (MDT- und Gira-Art), Fensterkontakte, Luftfeuchte, Lüftungsstufen, Boost-Ausgang.
 - Applikationsversion 0.2: Firmware und knxprod gehören zusammen; die knxprod neu erzeugen und das Gerät neu programmieren.

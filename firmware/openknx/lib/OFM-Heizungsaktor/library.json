@@ -1,6 +1,6 @@
 {
     "name": "OFM-Heizungsaktor",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Heizungsaktor-Modul (12 Kanäle, Triac, Summenstrommessung) für den HZA-12 auf Basis von OpenKNX",
     "frameworks": "arduino",
     "license": "GPL-3.0-or-later"
