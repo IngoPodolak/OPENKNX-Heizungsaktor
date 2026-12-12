@@ -1,0 +1,10 @@
+.pio/
+release/
+lib/OGM-Common
+lib/knx
+lib/OFM-ConfigTransfer
+src/*.debug.xml
+src/*.baggages/
+platformio.local.ini
+test/sim/sim
+include/buildtime.h

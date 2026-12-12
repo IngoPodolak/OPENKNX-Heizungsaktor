@@ -1,0 +1,5 @@
+Gebaut mit (Stand der Bibliotheken unter lib/):
+66bc4af v1.9.1  lib/OGM-Common          https://github.com/OpenKNX/OGM-Common.git
+8e4c5bc v2.4.0  lib/knx                 https://github.com/OpenKNX/knx.git
+eca6977 v0.5.0  lib/OFM-ConfigTransfer  https://github.com/OpenKNX/OFM-ConfigTransfer.git
+Werkzeuge: OpenKNXproducer 4.3.9, PlatformIO Core 6.2.0, arduino-pico 5.6.0

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
+  <op:config name="%HZA_NumChannelsDefault%" value="%N%" />
+
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%" ApplicationNumber="200" ApplicationVersion="1" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="HZA" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="false" MinEtsVersion="4.0">
+          <Static>
+            <ParameterTypes>
+              <ParameterType Id="%AID%_PT-HZANumChannels" Name="HZANumChannels">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="%N%" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZAMinutes" Name="HZAMinutes">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZAPwmCycle" Name="HZAPwmCycle">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="5" maxInclusive="60" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZADays" Name="HZADays">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="30" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZAProtectMinutes" Name="HZAProtectMinutes">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="3" maxInclusive="15" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZAMilliAmp" Name="HZAMilliAmp">
+                <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="5" maxInclusive="2000" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZAInput" Name="HZAInput">
+                <TypeRestriction Base="Value" SizeInBit="1">
+                  <Enumeration Text="Stellwert 0 bis 100 % (1 Byte, PWM)" Value="0" Id="%ENID%" />
+                  <Enumeration Text="Schalten (1 Bit)" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZAValve" Name="HZAValve">
+                <TypeRestriction Base="Value" SizeInBit="1">
+                  <Enumeration Text="stromlos geschlossen (NC)" Value="0" Id="%ENID%" />
+                  <Enumeration Text="stromlos offen (NO)" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZAStart" Name="HZAStart">
+                <TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">
+                  <Enumeration Text="Ventil geschlossen (0 %)" Value="0" Id="%ENID%" />
+                  <Enumeration Text="Notwert" Value="1" Id="%ENID%" />
+                  <Enumeration Text="Wert vor dem Busausfall" Value="2" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Union SizeInBit="16">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+                <Parameter Id="%AID%_UP-%TT%00001" Name="VisibleChannels" ParameterType="%AID%_PT-HZANumChannels" Offset="0" BitOffset="0" Text="Verwendete Kanäle" Value="%HZA_NumChannelsDefault%" SuffixText=" von %N%" />
+                <Parameter Id="%AID%_UP-%TT%00002" Name="FrontControl" ParameterType="%AID%_PT-OnOffYesNo" Offset="1" BitOffset="0" Text="Handbedienung an der Front erlauben" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%00003" Name="ValveProtect" ParameterType="%AID%_PT-OnOffYesNo" Offset="1" BitOffset="1" Text="Ventilschutz (Festsitzschutz)" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%00004" Name="SummerObject" ParameterType="%AID%_PT-OnOffYesNo" Offset="1" BitOffset="2" Text="Objekt Sommerbetrieb verwenden" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%00005" Name="CurrentSend" ParameterType="%AID%_PT-OnOffYesNo" Offset="1" BitOffset="3" Text="Summenstrom senden" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%00006" Name="DemandSend" ParameterType="%AID%_PT-OnOffYesNo" Offset="1" BitOffset="4" Text="Wärmeanforderung und höchsten Stellwert senden" Value="1" />
+                <!-- 3 Bit frei -->
+              </Union>
+              <Union SizeInBit="72">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="2" BitOffset="0" />
+                <Parameter Id="%AID%_UP-%TT%00010" Name="PwmCycle" ParameterType="%AID%_PT-HZAPwmCycle" Offset="0" BitOffset="0" Text="PWM-Zykluszeit" Value="15" SuffixText="min" />
+                <Parameter Id="%AID%_UP-%TT%00011" Name="ProtectDays" ParameterType="%AID%_PT-HZADays" Offset="1" BitOffset="0" Text="Ventilschutz alle" Value="7" SuffixText="Tage" />
+                <Parameter Id="%AID%_UP-%TT%00012" Name="ProtectMinutes" ParameterType="%AID%_PT-HZAProtectMinutes" Offset="2" BitOffset="0" Text="Ventil dabei öffnen für" Value="5" SuffixText="min" />
+                <Parameter Id="%AID%_UP-%TT%00013" Name="MonitorTime" ParameterType="%AID%_PT-HZAMinutes" Offset="3" BitOffset="0" Text="Überwachung der Stellwerte (0 = aus)" Value="0" SuffixText="min" />
+                <Parameter Id="%AID%_UP-%TT%00014" Name="ManualTimeout" ParameterType="%AID%_PT-HZAMinutes" Offset="4" BitOffset="0" Text="Handbetrieb endet selbsttätig nach (0 = nie)" Value="60" SuffixText="min" />
+                <Parameter Id="%AID%_UP-%TT%00015" Name="StatusCycle" ParameterType="%AID%_PT-HZAMinutes" Offset="5" BitOffset="0" Text="Status zyklisch senden (0 = nur bei Änderung)" Value="0" SuffixText="min" />
+                <Parameter Id="%AID%_UP-%TT%00016" Name="CurrentMinChange" ParameterType="%AID%_PT-HZAMilliAmp" Offset="6" BitOffset="0" Text="Senden bei Änderung um" Value="50" SuffixText="mA" />
+                <Parameter Id="%AID%_UP-%TT%00017" Name="CurrentCycle" ParameterType="%AID%_PT-HZAMinutes" Offset="8" BitOffset="0" Text="Summenstrom zyklisch senden (0 = nur bei Änderung)" Value="0" SuffixText="min" />
+              </Union>
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_UP-%TT%00001_R-%TT%0000101" RefId="%AID%_UP-%TT%00001" />
+              <ParameterRef Id="%AID%_UP-%TT%00002_R-%TT%0000201" RefId="%AID%_UP-%TT%00002" />
+              <ParameterRef Id="%AID%_UP-%TT%00003_R-%TT%0000301" RefId="%AID%_UP-%TT%00003" />
+              <ParameterRef Id="%AID%_UP-%TT%00004_R-%TT%0000401" RefId="%AID%_UP-%TT%00004" />
+              <ParameterRef Id="%AID%_UP-%TT%00005_R-%TT%0000501" RefId="%AID%_UP-%TT%00005" />
+              <ParameterRef Id="%AID%_UP-%TT%00006_R-%TT%0000601" RefId="%AID%_UP-%TT%00006" />
+              <ParameterRef Id="%AID%_UP-%TT%00010_R-%TT%0001001" RefId="%AID%_UP-%TT%00010" />
+              <ParameterRef Id="%AID%_UP-%TT%00011_R-%TT%0001101" RefId="%AID%_UP-%TT%00011" />
+              <ParameterRef Id="%AID%_UP-%TT%00012_R-%TT%0001201" RefId="%AID%_UP-%TT%00012" />
+              <ParameterRef Id="%AID%_UP-%TT%00013_R-%TT%0001301" RefId="%AID%_UP-%TT%00013" />
+              <ParameterRef Id="%AID%_UP-%TT%00014_R-%TT%0001401" RefId="%AID%_UP-%TT%00014" />
+              <ParameterRef Id="%AID%_UP-%TT%00015_R-%TT%0001501" RefId="%AID%_UP-%TT%00015" />
+              <ParameterRef Id="%AID%_UP-%TT%00016_R-%TT%0001601" RefId="%AID%_UP-%TT%00016" />
+              <ParameterRef Id="%AID%_UP-%TT%00017_R-%TT%0001701" RefId="%AID%_UP-%TT%00017" />
+            </ParameterRefs>
+            <ComObjectTable>
+              <ComObject Id="%AID%_O-%TT%00001" Name="Summer" Number="0" ObjectSize="1 Bit" Text="Sommerbetrieb (1 = alle Ventile schließen)" FunctionText="HZA: Eingang" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Enabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="%AID%_O-%TT%00002" Name="Demand" Number="1" ObjectSize="1 Bit" Text="Wärmeanforderung (mindestens ein Ventil geöffnet)" FunctionText="HZA: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="%AID%_O-%TT%00003" Name="MaxValue" Number="2" ObjectSize="1 Byte" Text="Höchster Stellwert aller Kanäle" FunctionText="HZA: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-5-1" />
+              <ComObject Id="%AID%_O-%TT%00004" Name="TotalCurrent" Number="3" ObjectSize="2 Bytes" Text="Summenstrom" FunctionText="HZA: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-9-21" />
+              <ComObject Id="%AID%_O-%TT%00005" Name="FaultAny" Number="4" ObjectSize="1 Bit" Text="Sammelstörung" FunctionText="HZA: Störung" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
+              <ComObject Id="%AID%_O-%TT%00006" Name="FaultSupply" Number="5" ObjectSize="1 Bit" Text="Störung Grundplatine (Netzteil ohne Spannung oder Wächter)" FunctionText="HZA: Störung" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
+              <ComObject Id="%AID%_O-%TT%00007" Name="FaultReset" Number="6" ObjectSize="1 Bit" Text="Störungen zurücksetzen" FunctionText="HZA: Eingang" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-17" />
+              <ComObject Id="%AID%_O-%TT%00008" Name="ManualActive" Number="7" ObjectSize="1 Bit" Text="Handbetrieb aktiv" FunctionText="HZA: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="%AID%_O-%TT%00009" Name="EmergencyActive" Number="8" ObjectSize="1 Bit" Text="Notbetrieb aktiv (Stellwert ausgeblieben)" FunctionText="HZA: Störung" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="%AID%_O-%TT%00001_R-%TT%0000101" RefId="%AID%_O-%TT%00001" />
+              <ComObjectRef Id="%AID%_O-%TT%00002_R-%TT%0000201" RefId="%AID%_O-%TT%00002" />
+              <ComObjectRef Id="%AID%_O-%TT%00003_R-%TT%0000301" RefId="%AID%_O-%TT%00003" />
+              <ComObjectRef Id="%AID%_O-%TT%00004_R-%TT%0000401" RefId="%AID%_O-%TT%00004" />
+              <ComObjectRef Id="%AID%_O-%TT%00005_R-%TT%0000501" RefId="%AID%_O-%TT%00005" />
+              <ComObjectRef Id="%AID%_O-%TT%00006_R-%TT%0000601" RefId="%AID%_O-%TT%00006" />
+              <ComObjectRef Id="%AID%_O-%TT%00007_R-%TT%0000701" RefId="%AID%_O-%TT%00007" />
+              <ComObjectRef Id="%AID%_O-%TT%00008_R-%TT%0000801" RefId="%AID%_O-%TT%00008" />
+              <ComObjectRef Id="%AID%_O-%TT%00009_R-%TT%0000901" RefId="%AID%_O-%TT%00009" />
+            </ComObjectRefs>
+          </Static>
+          <Dynamic>
+            <Channel Id="%AID%_CH-%PREFIX%" Number="%PREFIX%" Name="Main" Text="Heizungsaktor">
+              <ParameterBlock Id="%AID%_PB-nnn" Name="Settings" Text="Allgemein" ShowInComObjectTree="true">
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Heizungsaktor HZA-12, Modul-Version %ModuleVersion%" UIHint="Headline" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Die Kanäle schalten Wechselspannung (24 V AC oder 230 V AC) über Triacs. Fällt die Busspannung aus oder reagiert die Firmware nicht mehr, schaltet die Grundplatine alle Kanäle nach etwa einer halben Sekunde stromlos." UIHint="Information" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="" UIHint="HorizontalRuler" />
+
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanäle" UIHint="Headline" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00001_R-%TT%0000101" IndentLevel="1" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00010_R-%TT%0001001" IndentLevel="1" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00015_R-%TT%0001501" IndentLevel="1" />
+
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Überwachung" UIHint="Headline" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00013_R-%TT%0001301" IndentLevel="1" />
+                <choose ParamRefId="%AID%_UP-%TT%00013_R-%TT%0001301">
+                  <when test="&gt;0">
+                    <ParameterSeparator Id="%AID%_PS-nnn" Text="Kommt für einen Kanal länger als diese Zeit kein Telegramm, fährt er auf seinen Notwert. Der Regler muss den Stellwert dafür zyklisch senden." UIHint="Information" />
+                    <ComObjectRefRef RefId="%AID%_O-%TT%00009_R-%TT%0000901" />
+                  </when>
+                </choose>
+
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Ventilschutz" UIHint="Headline" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00003_R-%TT%0000301" IndentLevel="1" />
+                <choose ParamRefId="%AID%_UP-%TT%00003_R-%TT%0000301">
+                  <when test="1">
+                    <ParameterRefRef RefId="%AID%_UP-%TT%00011_R-%TT%0001101" IndentLevel="2" />
+                    <ParameterRefRef RefId="%AID%_UP-%TT%00012_R-%TT%0001201" IndentLevel="2" />
+                  </when>
+                </choose>
+
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Sommerbetrieb" UIHint="Headline" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00004_R-%TT%0000401" IndentLevel="1" />
+                <choose ParamRefId="%AID%_UP-%TT%00004_R-%TT%0000401">
+                  <when test="1">
+                    <ComObjectRefRef RefId="%AID%_O-%TT%00001_R-%TT%0000101" />
+                  </when>
+                </choose>
+
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Rückmeldungen" UIHint="Headline" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00006_R-%TT%0000601" IndentLevel="1" />
+                <choose ParamRefId="%AID%_UP-%TT%00006_R-%TT%0000601">
+                  <when test="1">
+                    <ComObjectRefRef RefId="%AID%_O-%TT%00002_R-%TT%0000201" />
+                    <ComObjectRefRef RefId="%AID%_O-%TT%00003_R-%TT%0000301" />
+                  </when>
+                </choose>
+                <ParameterRefRef RefId="%AID%_UP-%TT%00005_R-%TT%0000501" IndentLevel="1" />
+                <choose ParamRefId="%AID%_UP-%TT%00005_R-%TT%0000501">
+                  <when test="1">
+                    <ParameterRefRef RefId="%AID%_UP-%TT%00016_R-%TT%0001601" IndentLevel="2" />
+                    <ParameterRefRef RefId="%AID%_UP-%TT%00017_R-%TT%0001701" IndentLevel="2" />
+                    <ComObjectRefRef RefId="%AID%_O-%TT%00004_R-%TT%0000401" />
+                  </when>
+                </choose>
+                <ComObjectRefRef RefId="%AID%_O-%TT%00005_R-%TT%0000501" />
+                <ComObjectRefRef RefId="%AID%_O-%TT%00006_R-%TT%0000601" />
+                <ComObjectRefRef RefId="%AID%_O-%TT%00007_R-%TT%0000701" />
+
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Bedienung am Gerät" UIHint="Headline" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00002_R-%TT%0000201" IndentLevel="1" />
+                <choose ParamRefId="%AID%_UP-%TT%00002_R-%TT%0000201">
+                  <when test="1">
+                    <ParameterRefRef RefId="%AID%_UP-%TT%00014_R-%TT%0001401" IndentLevel="2" />
+                    <ComObjectRefRef RefId="%AID%_O-%TT%00008_R-%TT%0000801" />
+                  </when>
+                </choose>
+              </ParameterBlock>
+              <op:include href="HeizungsaktorModul.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/*" type="template" prefix="HZA" IsInner="true" />
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

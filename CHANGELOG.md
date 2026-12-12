@@ -1,5 +1,10 @@
 # Änderungen
 
+## Firmware 0.1 – 12.12.2026
+- **KNX-Firmware auf Basis von OpenKNX** (`firmware/openknx/`) mit ETS-Applikation: je Kanal Stellwert (PWM) oder Schalten, Ventilart, Sperre, Notwert, Rückmeldungen, Antriebserkennung über den Summenstrom; dazu Ventilschutz, Sommerbetrieb, Wärmeanforderung, Überstromschutz und Handbetrieb an der Front.
+- Release-Paket im OpenKNX-Format (`firmware/HZA-12-Heizungsaktor-0.1.0.zip`).
+- Stückliste: Nummern für alle Teile; Sicherung F2 als 2410 für 250 V AC beschrieben (das frühere Beispiel passte nicht auf den Platz).
+
 ## v2.0 – 12.12.2026 (Triac-Ausgänge)
 Frontplatine und Gehäuse unverändert. Die MOSFET-Fassung bleibt im Branch `v1.2-mosfet` erhalten.
 - **Ausgänge mit Triacs** (BT137S-600D, DPAK) statt Gleichrichter + MOSFET + Photovoltaik-Treiber + Selbsthaltung – wie bei gekauften Heizungsaktoren. 86 statt 154 Bauteile auf der Grundplatine.

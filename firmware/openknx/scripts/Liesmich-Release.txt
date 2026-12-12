@@ -1,0 +1,29 @@
+Heizungsaktor HZA-12 - KNX-Firmware und ETS-Applikation (OpenKNX)
+=================================================================
+
+Das Paket besteht aus zwei Teilen: der Firmware fuer das Geraet und den Daten, aus denen auf
+einem Windows-Rechner mit installierter ETS (5 oder 6) die Produktdatenbank (knxprod) entsteht.
+
+Vorher einmalig: die OpenKNX-Tools installieren (mindestens Version 4.3.11)
+    https://github.com/OpenKNX/OpenKNXproducer/releases
+    Zip entpacken, Rechtsklick auf Install-OpenKNX-Tools.ps1 -> "Mit PowerShell ausfuehren".
+
+1. Produktdatenbank erzeugen
+    - Ordner ETS-Applikation oeffnen
+    - Rechtsklick auf Build-knxprod.ps1 -> "Mit PowerShell ausfuehren"
+    - Es entsteht Heizungsaktor.knxprod. Diese Datei in der ETS im Katalog importieren.
+
+2. Firmware auf das Geraet laden (USB-C an der Front)
+    - Ordner Firmware\HZA-12 oeffnen
+    - Geraet per USB anschliessen (nur ein OpenKNX-Geraet gleichzeitig)
+    - Rechtsklick auf USB-Upload-Firmware.ps1 -> "Mit PowerShell ausfuehren"
+    Ohne Skript geht es auch: beim Einstecken die BOOT-Taste halten, dann erscheint das Laufwerk
+    RPI-RP2; die Datei firmware-HZA-12.uf2 darauf kopieren.
+
+3. In der ETS wie gewohnt: physikalische Adresse programmieren (PROG-Taste), parametrieren,
+   Applikation programmieren.
+
+Ein Firmware-Update ueber den KNX-Bus ist in dieser Fassung noch nicht enthalten.
+Meldet PowerShell, dass Skripte nicht ausgefuehrt werden duerfen: PowerShell oeffnen und
+    PowerShell.exe -ExecutionPolicy Bypass -File .\Build-knxprod.ps1
+aufrufen (entsprechend fuer das Upload-Skript).

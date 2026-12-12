@@ -1,0 +1,5 @@
+#!/bin/sh
+# Ablauf-Simulation der Kanallogik auf dem PC (ohne Hardware): ./bauen.sh && ./sim
+cd "$(dirname "$0")"
+S=../../lib/OFM-Heizungsaktor/src
+g++ -std=c++17 -O1 -I. -I$S -I../../include test.cpp simhw.cpp $S/HeizungsaktorModul.cpp $S/HeizungsaktorKanal.cpp -o sim

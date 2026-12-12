@@ -8,7 +8,7 @@ KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantrie
 
 > **v2.0 (12.12.2026):** Grundplatine mit **Triac-Ausgängen** wie bei gekauften Heizungsaktoren – deutlich weniger Bauteile, nur noch einseitige SMD-Bestückung. Die MOSFET-Fassung ist im Branch `v1.2-mosfet` erhalten.
 
-> **Status:** Entwurf v2.0 – noch nicht als Muster gebaut, Firmware fehlt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
+> **Status:** Entwurf v2.0 – noch nicht als Muster gebaut. KNX-Firmware 0.1 liegt vor, ist aber auf dem Gerät noch nicht erprobt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
 > ⚠️ 230-V-Gerät: Aufbau, Prüfung und Einbau nur durch eine Elektrofachkraft. Prototyp ohne Zulassung.
 
 ## Eckdaten
@@ -34,7 +34,7 @@ KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantrie
 | [`front/`](front) | KiCad-Projekt Frontplatine + Schaltplan-PDF |
 | [`fertigung/`](fertigung) | Gerber, BOM, CPL für JLCPCB |
 | [`gehaeuse/`](gehaeuse) | OpenSCAD-Quelle, STL (Gehäuse + Schrift für Zweifarbdruck) |
-| [`firmware/`](firmware) | OpenKNX-Firmware (folgt) |
+| [`firmware/`](firmware) | Test-Firmware für die Inbetriebnahme, KNX-Firmware (OpenKNX) mit ETS-Applikation |
 
 ## Dokumentation
 - [Designrichtlinie der OpenKNX-Familie](docs/openknx-designrichtlinie.md) · [Controllerfront](common/controllerfront/README.md)
