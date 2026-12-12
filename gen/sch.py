@@ -1,6 +1,6 @@
 """Erzeugt flache KiCad-7-Schaltpläne (.kicad_sch) aus design.py.
 Bauteile als Kästchen-Symbole, Verbindungen über Netz-Labels an den Pin-Enden."""
-from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path
+from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path, board_dir
 import uuid, math, json, sys
 import design
 from design import PT
@@ -187,7 +187,7 @@ def link_pcb(B, syminfo):
 if __name__ == '__main__':
     for B in (design.base_board(), design.front_board()):
         txt, info, root = build(B)
-        open(str(KICAD / B.name / f'{B.name}.kicad_sch'), 'w').write(txt)
+        open(str(board_dir(B.name) / f'{B.name}.kicad_sch'), 'w').write(txt)
         if '--link' in sys.argv:
             link_pcb(B, info)
         print(B.name, len(info), 'symbols')

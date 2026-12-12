@@ -1,5 +1,5 @@
 """Grid maze autorouter driver for KiCad 7 boards (uses librouter.so)."""
-from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path
+from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path, board_dir
 import ctypes as C, sys, math, random, time, json
 import numpy as np
 import pcbnew

@@ -4,9 +4,9 @@
 *.lck
 fp-info-cache
 _autosave-*
-generator/*.so
-generator/__pycache__/
-generator/freerouting.jar
+gen/*.so
+gen/__pycache__/
+gen/freerouting.jar
 *.dsn
 *.ses
 *.rpt

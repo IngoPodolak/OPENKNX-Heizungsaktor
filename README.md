@@ -6,7 +6,7 @@ KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantrie
 
 ![Gehäuse](gehaeuse/HZA12_Gehaeuse_Vorschau.png)
 
-> **Status:** Entwurf v1.0 – noch nicht als Muster gebaut, Firmware fehlt. Vor einer Bestellung `docs/07-Offene-Punkte.md` lesen.
+> **Status:** Entwurf v1.0 – noch nicht als Muster gebaut, Firmware fehlt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
 > ⚠️ 230-V-Gerät: Aufbau, Prüfung und Einbau nur durch eine Elektrofachkraft. Prototyp ohne Zulassung.
 
 ## Eckdaten
@@ -24,28 +24,26 @@ KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantrie
 ## Inhalt
 | Ordner | Inhalt |
 |---|---|
-| [`docs/`](docs) | Beschreibung – zuerst die **[Designrichtlinie der Familie](docs/01-Designrichtlinie-OpenKNX-Familie.md)** |
-| [`hardware/kicad/`](hardware/kicad) | KiCad-Projekte Basis- und Frontplatine, eigene Footprints |
-| [`hardware/schaltplan/`](hardware/schaltplan) | Schaltpläne als PDF |
-| [`hardware/fertigung/`](hardware/fertigung) | Gerber, BOM, CPL für JLCPCB |
-| [`hardware/bilder/`](hardware/bilder) | Layout- und Bestückungsansichten |
+| [`common/`](common) | gemeinsame Bausteine der OpenKNX-Familie (Controllerfront, Designrichtlinie) – in allen Geräte-Repos gleich |
+| [`docs/`](docs) | Konzept, Hardware, Sicherheit, Varianten, Fertigung, Gehäuse, Generator, Designrichtlinie |
+| [`gen/`](gen) | Python-Generatoren für Schaltplan, Layout, Fertigung, Gehäuse |
+| [`lib/`](lib) | Footprints (KiCad) |
+| [`leistung/`](leistung) | KiCad-Projekt Grundplatine (Basis) + Schaltplan-PDF |
+| [`front/`](front) | KiCad-Projekt Frontplatine + Schaltplan-PDF |
+| [`fertigung/`](fertigung) | Gerber, BOM, CPL für JLCPCB |
 | [`gehaeuse/`](gehaeuse) | OpenSCAD-Quelle, STL (Gehäuse + Schrift für Zweifarbdruck) |
-| [`generator/`](generator) | Skripte, aus denen alles erzeugt wird – Grundlage für Varianten |
+| [`firmware/`](firmware) | OpenKNX-Firmware (folgt) |
 
 ## Dokumentation
-1. [Designrichtlinie der OpenKNX-Familie](docs/01-Designrichtlinie-OpenKNX-Familie.md)
-2. [Hardware](docs/02-Hardware.md)
-3. [Varianten ableiten](docs/03-Varianten.md)
-4. [ETS-Applikation (Konzept)](docs/04-ETS-Applikation.md)
-5. [Fertigung bei JLCPCB](docs/05-Fertigung-JLCPCB.md)
-6. [Gehäuse](docs/06-Gehaeuse.md)
-7. [Offene Punkte und Abweichungen](docs/07-Offene-Punkte.md)
+- [Designrichtlinie der OpenKNX-Familie](docs/openknx-designrichtlinie.md) · [Controllerfront](common/controllerfront/README.md)
+- [Konzept und ETS-Applikation](docs/konzept.md) · [Hardware](docs/hardware.md) · [Sicherheit](docs/sicherheit.md)
+- [Varianten ableiten](docs/varianten.md) · [Fertigung](docs/fertigung.md) · [Gehäuse](docs/gehaeuse.md) · [Generator](docs/generator.md) · [Offene Punkte](docs/offene-punkte.md)
 
 ## Platinen
 | Basis (Leistungsteil) | Front (Logik, Anzeige, KNX) |
 |---|---|
-| ![Basis](hardware/bilder/HZA12_Base_Layout.png) | ![Front](hardware/bilder/HZA12_Front_Layout.png) |
+| ![Basis](docs/bilder/HZA12_Base_Layout.png) | ![Front](docs/bilder/HZA12_Front_Layout.png) |
 
 ## Lizenz
-Hardware (KiCad, Gehäuse, Dokumentation): **CERN-OHL-S-2.0** · Skripte im Ordner `generator/`: **GPL-3.0-or-later** – siehe [LICENSE](LICENSE).
+Hardware (KiCad, Gehäuse, Dokumentation): **CERN-OHL-S-2.0** · Skripte im Ordner `gen/`: **GPL-3.0-or-later** – siehe [LICENSE](LICENSE).
 Der Footprint der KNX-Klemme stammt aus der [OpenKNX-KiCad-Lib](https://github.com/OpenKNX).

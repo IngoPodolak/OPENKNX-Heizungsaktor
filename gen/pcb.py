@@ -1,4 +1,4 @@
-from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path
+from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path, board_dir
 import os, json, sys, uuid
 import pcbnew
 from design import PT, KLIB, HLIB, base_board, front_board
@@ -145,7 +145,7 @@ def via(board, net, x, y, d=1.0, drill=0.5):
 
 
 def build(B, extra):
-    d = os.path.join(OUT, B.name)
+    d = str(board_dir(B.name))
     os.makedirs(d, exist_ok=True)
     pcb_path = os.path.join(d, B.name + '.kicad_pcb')
     board = pcbnew.NewBoard(pcb_path)
@@ -352,6 +352,9 @@ def front_extra(board, nets):
         via(board, 'GND', 22.1, yy, 0.6, 0.3)
     track(board, 'GND', 'F.Cu', [(65.575, 14.86), (65.575, 16.25)], 0.3)
     via(board, 'GND', 65.575, 16.25, 0.6, 0.3)
+    for dx in (-0.8, 0.8):          # Wärme-/GND-Vias im Exposed Pad des RP2040
+        for dy in (-0.8, 0.8):
+            via(board, 'GND', 75.0 + dx, 10.5 + dy, 0.6, 0.3)
 
     def txt(s, x, y, size=1.0, layer=pcbnew.F_SilkS):
         t = pcbnew.PCB_TEXT(board)
@@ -364,7 +367,7 @@ def front_extra(board, nets):
     from design import LED_X
     for k, x in enumerate(LED_X):
         txt(str(k + 1), x, 32.2, 1.0)
-    txt('HZA-12 Front v1.0', 86.0, 41.0, 1.0)
+    txt('HZA-12 Front v1.1', 86.0, 41.0, 1.0)
 
 
 if __name__ == '__main__':

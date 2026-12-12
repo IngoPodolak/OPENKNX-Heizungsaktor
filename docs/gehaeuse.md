@@ -10,7 +10,7 @@
 ## Dateien (`gehaeuse/`)
 | Datei | Inhalt |
 |---|---|
-| `HZA12_Gehaeuse.scad` | Parametrische Quelle (erzeugt von `generator/housing.py`) |
+| `HZA12_Gehaeuse.scad` | Parametrische Quelle (erzeugt von `gen/housing.py`) |
 | `stl/HZA12_oberteil.stl` + `stl/HZA12_oberteil_schrift.stl` | Oberteil schwarz + Beschriftung weiß (als zwei Körper eines Objekts laden) |
 | `stl/HZA12_kappe.stl` + `stl/HZA12_kappe_schrift.stl` | Magnetkappe schwarz + Beschriftung weiß |
 | `stl/HZA12_unterteil.stl` | Unterteil mit Hutschienenclip und Aufputzbohrungen |

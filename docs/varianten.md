@@ -1,6 +1,6 @@
 # Varianten ableiten
 
-Alles in diesem Repository wird aus **einer Quelle** erzeugt: `generator/design.py`. Schaltplan, Platine, Stückliste, Bestückungsliste und Gehäuse folgen daraus. Eine Variante entsteht, indem man diese Datei (bzw. eine Kopie) ändert und die Kette in `generator/build.sh` neu durchlaufen lässt.
+Alles in diesem Repository wird aus **einer Quelle** erzeugt: `gen/design.py`. Schaltplan, Platine, Stückliste, Bestückungsliste und Gehäuse folgen daraus. Eine Variante entsteht, indem man diese Datei (bzw. eine Kopie) ändert und die Kette in `gen/build.sh` neu durchlaufen lässt.
 
 ## Wo was steht
 | Was | Datei / Stelle |
@@ -9,8 +9,8 @@ Alles in diesem Repository wird aus **einer Quelle** erzeugt: `generator/design.
 | Basisplatine (Leistungsteil, Klemmen, Netzteil, 1-Wire) | `design.py` → `base_board()` – Kanalschleife `for i in range(12)`, Kanalraster `c = 21.0 + 6.6·i` |
 | Frontplatine (XIAO, LEDs, Tasten, KNX) | `design.py` → `front_board()`, LED-/Tastenraster `LED_X` |
 | Platinenumriss, Schlitze, Sperrflächen, feste 230-V-Leitungen | `pcb.py` → `base_extra()` / `front_extra()` (Kanalraster dort ebenfalls `21.0 + 6.6·i`) |
-| Netzklassen und Abstände | `design.py` (Netzklassen HV/FLOAT/Default) + `hardware/kicad/*/*.kicad_dru` (6,4-mm-Regel) |
-| Eigene Footprints | `fplib.py` → `hardware/kicad/lib/HZA.pretty` |
+| Netzklassen und Abstände | `design.py` (Netzklassen HV/FLOAT/Default) + `leistung|front */*.kicad_dru` (6,4-mm-Regel) |
+| Eigene Footprints | `fplib.py` → `leistung|front lib/HZA.pretty` |
 | Gehäuse | `housing.py` (Breite `W`, Buckel, Klemmenschlitze aus `gehaeuse/klemmen.json`) |
 
 ## Typische Varianten
@@ -24,9 +24,9 @@ Alles in diesem Repository wird aus **einer Quelle** erzeugt: `generator/design.
 ## Ablauf für eine neue Variante
 1. Neuen Zweig anlegen, z. B. `variante/hza-8`.
 2. `design.py` anpassen; Referenzen müssen eindeutig bleiben (wird geprüft).
-3. `generator/build.sh platinen` – erzeugt die unverdrahteten Platinen (**überschreibt das Layout!**).
-4. `generator/build.sh routen` – Freerouting + Nachbesserung + GND-Vernähung + DRC.
-5. `generator/build.sh rest` – Schaltplan, Fertigungsdaten, Gehäuse, Bilder.
+3. `gen/build.sh platinen` – erzeugt die unverdrahteten Platinen (**überschreibt das Layout!**).
+4. `gen/build.sh routen` – Freerouting + Nachbesserung + GND-Vernähung + DRC.
+5. `gen/build.sh rest` – Schaltplan, Fertigungsdaten, Gehäuse, Bilder.
 6. In KiCad öffnen, DRC ansehen, Designrichtlinie (docs/01) abhaken.
 
 > Hinweis: Einige Koordinaten (feste Netzspannungs-Leitungen, Sperrflächen) sind in `pcb.py` noch für 12 Kanäle ausgelegt und müssen bei anderen Kanalzahlen mitgeändert werden.

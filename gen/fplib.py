@@ -1,5 +1,5 @@
 """Custom footprints for the HZA (Heizungsaktor) project."""
-from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path
+from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path, board_dir
 import os, uuid, re
 
 LIB = str(LIBDIR)

@@ -1,6 +1,6 @@
 """HZA-12 – KNX-Heizungsaktor 12-fach, 6 TE, 24-230 V AC/DC.
 Single source of truth: parts, nets and placement for both boards."""
-from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path
+from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path, board_dir
 from dataclasses import dataclass, field
 
 KLIB = '/usr/share/kicad/footprints/'
@@ -124,6 +124,11 @@ pt('PCA9555', 'U', [('22', 'SCL', 'L'), ('23', 'SDA', 'L'), ('1', '~INT', 'L'), 
    'Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm', 'PCA9555PW', 'NXP/TI PCA9555PW 16-bit I2C-Portexpander mit Pull-ups', '')
 pt('AHCT125', 'U', [('2', 'A', 'L'), ('1', '~OE', 'L'), ('4', 'Y', 'R'), ('5', 'VCC', 'T'), ('3', 'GND', 'B')],
    'Package_TO_SOT_SMD:SOT-23-5', '74AHCT1G125', 'SN74AHCT1G125DBVR Pegelwandler 3,3->5 V', '')
+pt('USBCV', 'J', [('A4', 'VBUS', 'L'), ('B9', 'VBUS', 'L'), ('A9', 'VBUS', 'L'), ('B4', 'VBUS', 'L'),
+                  ('A6', 'D+', 'R'), ('B6', 'D+', 'R'), ('A7', 'D-', 'R'), ('B7', 'D-', 'R'),
+                  ('A5', 'CC1', 'R'), ('B5', 'CC2', 'R'), ('A8', 'SBU1', 'R'), ('B8', 'SBU2', 'R'),
+                  ('A1', 'GND', 'L'), ('B1', 'GND', 'L'), ('A12', 'GND', 'L'), ('B12', 'GND', 'L'), ('S1', 'SHIELD', 'L')],
+   'Connector_USB:USB_C_Receptacle_G-Switch_GT-USB-7051x', 'USB-C vertikal', 'G-Switch GT-USB-7051A USB-C senkrecht (nach vorne)', 'C2843970')
 pt('TP', 'TP', [('1', '', 'T')], 'TestPoint:TestPoint_Pad_D1.0mm', 'TP', 'Testpunkt')
 pt('MH', 'MH', [], 'MountingHole:MountingHole_2.7mm_M2.5', 'M2.5', 'Befestigungsloch')
 
@@ -281,10 +286,43 @@ LED_X = [15.5 + 7.0 * i for i in range(6)] + [59.0 + 7.0 * i for i in range(6)]
 
 def front_board():
     F = Board('HZA12_Front', 101.0, 43.0)
-    # --- MCU module (USB-C at top edge)
-    F.add('U1', 'XIAO', {'1': 'I_SENSE', '2': 'LATCH', '3': 'PROG_LED', '4': 'SSR_OE_N', '5': 'I2C_SDA', '6': 'I2C_SCL',
-                         '7': 'MCU_TX', '8': 'MCU_RX', '9': 'SCK', '10': 'WS_3V', '11': 'SDO_CHAIN', '12': '+3V3', '13': 'GND',
-                         '14': 'XV5'}, 'XIAO RP2040', (1.8, 20.9, 0, 'F'), 'MCU')
+    # --- MCU: RP2040 diskret, USB-C senkrecht nach vorne (Designrichtlinie: gleich bei allen Geräten)
+    rp = {'57': 'GND', '19': 'GND', '20': 'XIN', '21': 'XOUT', '26': 'RUN', '46': 'USB_DM', '47': 'USB_DP',
+          '51': 'QSPI_SD3', '52': 'QSPI_SCLK', '53': 'QSPI_SD0', '54': 'QSPI_SD2', '55': 'QSPI_SD1', '56': 'QSPI_SS',
+          '44': '+3V3', '45': '1V1', '23': '1V1', '50': '1V1', '48': '+3V3', '43': '+3V3'}
+    for p in ('1', '10', '22', '33', '42', '49'):
+        rp[p] = '+3V3'
+    GPMAP = {0: 'MCU_TX', 1: 'MCU_RX', 4: 'PROG_LED', 12: 'I2C_SDA', 13: 'I2C_SCL', 15: 'SSR_OE_N', 17: 'LATCH', 18: 'SCK', 19: 'SDO_CHAIN', 22: 'WS_3V', 26: 'I_SENSE'}
+    for g, n in GPMAP.items():
+        rp[str(RP_GPIO_PIN[g])] = n
+    F.add('U1', 'RP2040', rp, 'RP2040', (75.0, 10.5, 0, 'F'), 'MCU')
+    F.add('U2', 'W25Q16', {'1': 'QSPI_SS', '6': 'QSPI_SCLK', '5': 'QSPI_SD0', '2': 'QSPI_SD1', '3': 'QSPI_SD2',
+                           '7': 'QSPI_SD3', '8': '+3V3', '4': 'GND'}, 'W25Q16JVSSIQ', (65.6, 3.9, 0, 'F'), 'MCU')
+    F.add('Y1', 'XTAL12', {'1': 'XIN', '3': 'XOUT', '2': 'GND', '4': 'GND'}, '12MHz', (72.0, 17.0, 0, 'F'), 'MCU')
+    F.add('C40', 'C0402', {'1': 'XIN', '2': 'GND'}, '15pF', (68.8, 17.0, 90, 'F'), 'MCU', lcsc='C1548')
+    F.add('C41', 'C0402', {'1': 'XOUT', '2': 'GND'}, '15pF', (75.2, 17.0, 90, 'F'), 'MCU', lcsc='C1548')
+    for k, (x, y) in enumerate([(69.6, 8.0), (69.6, 10.0), (69.6, 12.0), (80.4, 12.0), (80.4, 14.0), (77.6, 15.8),
+                                (71.0, 5.6), (73.4, 5.6), (63.6, 7.4)]):
+        F.add(f'C{42+k}', 'C0402', {'1': '+3V3' if k != 4 else '1V1', '2': 'GND'}, '100nF', (x, y, 0, 'F'), 'MCU')
+    F.add('C51', 'C0603', {'1': '+3V3', '2': 'GND'}, '1uF', (79.0, 5.4, 0, 'F'), 'MCU', lcsc='C15849')
+    F.add('C52', 'C0603', {'1': '1V1', '2': 'GND'}, '1uF', (81.2, 7.0, 90, 'F'), 'MCU', lcsc='C15849')
+    F.add('R20', 'R0402', {'1': '+3V3', '2': 'RUN'}, '10k', (69.6, 14.2, 0, 'F'), 'MCU')
+    F.add('R21', 'R0402', {'1': 'QSPI_SS', '2': 'BOOT_N'}, '1k', (64.0, 1.8, 0, 'F'), 'MCU')
+    F.add('SW15', 'SW', {'1': 'BOOT_N', '2': 'GND'}, 'BOOT', (66.0, 37.5, 0, 'F'), 'MCU')
+    # USB-C (senkrecht) mit ESD-Schutz
+    F.add('J1', 'USBCV', {'A4': 'VBUS', 'B9': 'VBUS', 'A9': 'VBUS', 'B4': 'VBUS', 'A6': 'USB_DP_C', 'B6': 'USB_DP_C',
+                          'A7': 'USB_DM_C', 'B7': 'USB_DM_C', 'A5': 'CC1', 'B5': 'CC2', 'A1': 'GND', 'B1': 'GND',
+                          'A12': 'GND', 'B12': 'GND', 'S1': 'GND'}, 'USB-C', (86.0, 5.0, 0, 'F'), 'USB')
+    F.add('U3', 'USBLC6', {'1': 'USB_DP_C', '6': 'USB_DP_C', '3': 'USB_DM_C', '4': 'USB_DM_C', '5': 'VBUS', '2': 'GND'},
+          'USBLC6-2SC6', (86.0, 11.0, 0, 'F'), 'USB')
+    F.add('R22', 'R0402', {'1': 'USB_DP_C', '2': 'USB_DP'}, '27R', (82.6, 9.4, 90, 'F'), 'USB', lcsc='C25100')
+    F.add('R23', 'R0402', {'1': 'USB_DM_C', '2': 'USB_DM'}, '27R', (83.8, 9.4, 90, 'F'), 'USB', lcsc='C25100')
+    F.add('R24', 'R0402', {'1': 'CC1', '2': 'GND'}, '5.1k', (92.0, 3.6, 90, 'F'), 'USB', lcsc='C25905')
+    F.add('R25', 'R0402', {'1': 'CC2', '2': 'GND'}, '5.1k', (93.2, 3.6, 90, 'F'), 'USB', lcsc='C25905')
+    F.add('D3', 'B5819W', {'2': 'VBUS', '1': 'XV5'}, 'B5819W', (93.5, 10.0, 0, 'F'), 'USB')
+    # 3,3-V-Regler
+    F.add('U4', 'ME6211', {'1': 'XV5', '3': 'XV5', '5': '+3V3', '2': 'GND'}, 'ME6211C33', (18.5, 8.2, 0, 'F'), 'Versorgung')
+    F.add('C4', 'C0805', {'1': 'XV5', '2': 'GND'}, '10uF', (14.5, 8.2, 90, 'F'), 'Versorgung')
     F.add('D1', 'B5819W', {'2': '+5V', '1': 'XV5'}, 'B5819W', (24.4, 3.4, 0, 'F'), 'Versorgung')
     F.add('D2', 'B5819W', {'2': 'BCU_5V', '1': 'XV5'}, 'B5819W', (24.4, 6.6, 0, 'F'), 'Versorgung')
     F.add('C1', 'C0805', {'1': 'XV5', '2': 'GND'}, '10uF', (28.6, 5.0, 90, 'F'), 'Versorgung')

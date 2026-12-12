@@ -1,5 +1,5 @@
 """PathFinder (negotiated congestion) driver – used for the logic/front board."""
-from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path
+from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path, board_dir
 import ctypes as C, math, sys, time, json
 import numpy as np
 import pcbnew

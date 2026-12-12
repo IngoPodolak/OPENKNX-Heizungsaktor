@@ -1,5 +1,5 @@
 """Erzeugt das OpenSCAD-Gehäuse (6 TE, DIN 43880) für HZA-12 aus den Platinendaten."""
-from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path
+from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path, board_dir
 import json
 import design
 

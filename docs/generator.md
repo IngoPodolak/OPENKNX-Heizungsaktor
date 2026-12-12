@@ -1,6 +1,6 @@
 # Generator
 
-Python-Skripte, aus denen Schaltplan, Layout, Fertigungsdaten und Gehäuse des HZA-12 erzeugt werden. Gesamtablauf: `build.sh` (siehe `docs/03-Varianten.md`).
+Python-Skripte, aus denen Schaltplan, Layout, Fertigungsdaten und Gehäuse des HZA-12 erzeugt werden. Gesamtablauf: `build.sh` (siehe `docs/varianten.md`).
 
 | Skript | Aufgabe |
 |---|---|

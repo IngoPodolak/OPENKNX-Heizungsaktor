@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 STEP=${1:-alles}
 FR=${FREEROUTING:-./freerouting.jar}
-K=../hardware/kicad
+K=..
 
 libs() {
   [ -f librouter.so ] || gcc -O3 -shared -fPIC -o librouter.so router.c

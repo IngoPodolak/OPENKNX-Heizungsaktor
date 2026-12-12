@@ -1,5 +1,5 @@
 """Fertigungsdaten für JLCPCB: Gerber+Bohrdaten (ZIP), BOM und Bestückungsliste (CPL)."""
-from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path
+from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path, board_dir
 import subprocess, csv, os, shutil, zipfile, collections
 import design
 from design import PT
