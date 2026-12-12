@@ -1,6 +1,7 @@
 # Änderungen
 
 ## v1.1 – 12.12.2026
+- Gehäuse nach gemeinsamer Vorgabe: Basis 22 mm, Schulter 44 mm, Front 58,8 mm (wie Dimmer); Klemmenblenden oben/unten (nur Klemmen und KNX-Stecker sichtbar, Hebel frei); runde Tastenkappen statt Federzungen.
 - Neu aufgebaut nach Designrichtlinie 4. Fassung, weiterhin 6 TE mit 12 Kanälen.
 - Front = gemeinsame Controllerfront: RP2040 + W25Q128 diskret, NanoBCU V2, USB-C stehend nach vorne, BOOT/RESET, 14 RGB-Lichtpunkte (12 Kanäle, NETZ, HAND), 13 Taster über 74HC165, DS2484 für 1-Wire.
 - Basis ohne Controller: TLC5925 + MCP3202 am SPI hinter ISO7762, Wächter 74LVC1G123 → Ausfallzustand „alle Kanäle stromlos“.
