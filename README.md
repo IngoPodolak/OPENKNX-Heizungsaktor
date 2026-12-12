@@ -2,7 +2,7 @@
 
 KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantriebe **24 V AC/DC oder 230 V AC**, mit **1-Wire-Eingang** für Vor- und Rücklauftemperaturen. Teil einer OpenKNX-Gerätefamilie (Heizungsaktor, Schaltaktor, LED-Dimmer) mit gemeinsamer technischer Basis und gleicher Optik.
 
-> **Umstellung auf die gemeinsame Controllerfront (Designrichtlinie 3. Fassung, 12.12.2026):** NanoBCU, RP2040, USB-C und adressierbare RGB-LEDs wandern auf die Frontplatine, die Trennung (ISO7741) auf die Basis. Konzept, Blockschaltbild und Pinbelegung: [`common/controllerfront/`](common/controllerfront/README.md). Die KiCad-Daten dieses Geräts sind noch auf dem alten Stand und werden nachgezogen.
+> **Umstellung auf die gemeinsame Controllerfront (Designrichtlinie 4. Fassung, 12.12.2026):** NanoBCU, RP2040, USB-C und adressierbare RGB-LEDs wandern auf die Frontplatine, die Trennung (ISO7762) auf die Basis, die Basis hat keinen eigenen Controller mehr. Konzept, Blockschaltbild und Pinbelegung: [`common/controllerfront/`](common/controllerfront/README.md). Die KiCad-Daten dieses Geräts sind noch auf dem alten Stand und werden nachgezogen.
 
 ![Gehäuse](gehaeuse/HZA12_Gehaeuse_Vorschau.png)
 
