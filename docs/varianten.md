@@ -17,8 +17,8 @@ Alles in diesem Repository wird aus **einer Quelle** erzeugt: `gen/design.py`. S
 | Variante | Änderungen |
 |---|---|
 | **HZA-8 in 4 TE** | Kanalschleife auf 8, Kanalraster enger/Platinenbreite 69 mm, Klemmen 2 × 8-polig (`WAGO_2601-1108` mit `fplib.py` erzeugen), `LED_X` auf 8 Positionen, `W = 72` im Gehäuse |
-| **Nur 24 V (SELV)** | Isolationsregel/Schlitze entfallen, MOSFET 100 V statt 600 V, Varistor RV1 → TVS; Netzteil kann über Ux (24 V) laufen |
-| **Mit Stromsensor je Kanal** | Shunt-Spannung je Kanal über Optokoppler/ADC – mehr Platz nötig (eher 8 Kanäle in 6 TE) |
+| **Nur 24 V AC** | Varistor RV1 → kleinerer Typ; Netzteil könnte über Ux (24 V AC) laufen, dann entfallen L/N und der Schlitz am Netzteil |
+| **Gleichspannung 24 V DC** | mit Triacs nicht möglich; dafür die MOSFET-Fassung (Git-Tag `v1.2-mosfet`) |
 | **Anderes Gerät der Familie** | `front_board()` übernehmen (gleiche Frontplatine), neue `base_board()` schreiben; Steckerbelegung der Richtlinie einhalten |
 
 ## Ablauf für eine neue Variante

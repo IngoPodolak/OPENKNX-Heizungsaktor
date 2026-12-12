@@ -58,6 +58,18 @@ def knx_conn():
     return 'KNX_Connector', src
 
 
+def soic16w_8mm():
+    """SOIC-16W (DW) für Isolatoren: Pads innen gekürzt, damit auf der Platine 8,0 mm zwischen den Padreihen
+    bleiben (Standard-Footprint: 7,25 mm). Aussenkante der Pads unverändert."""
+    import re
+    name = 'SOIC-16W_7.5x10.3mm_P1.27mm_8mm'
+    src = open('/usr/share/kicad/footprints/Package_SO.pretty/SOIC-16W_7.5x10.3mm_P1.27mm.kicad_mod').read()
+    src = src.replace('"SOIC-16W_7.5x10.3mm_P1.27mm"', f'"{name}"', 1)
+    src, n = re.subn(r'\(at (-?)4\.65 (-?[0-9.]+)\) \(size 2\.05 0\.6\)', r'(at \g<1>4.8375 \2) (size 1.675 0.6)', src)
+    assert n == 16, n
+    return name, src
+
+
 def fuse2410():
     name='Fuse_2410_6125Metric'
     t=f'''(footprint "{name}" (version 20221018) (generator hza)
@@ -84,7 +96,7 @@ def write_all():
         nm, txt = wago2601(n)
         open(os.path.join(LIB, nm + '.kicad_mod'), 'w').write(txt)
         names[n] = nm
-    for f in (sot223_hv, knx_conn, fuse2410):
+    for f in (sot223_hv, knx_conn, fuse2410, soic16w_8mm):
         nm, txt = f()
         open(os.path.join(LIB, nm + '.kicad_mod'), 'w').write(txt)
     return names

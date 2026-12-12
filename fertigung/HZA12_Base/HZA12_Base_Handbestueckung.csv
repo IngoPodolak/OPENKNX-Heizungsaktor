@@ -3,8 +3,9 @@ J2,K1-K6 (A/N),"WAGO 2601-1112 Hebelklemme 1,5mm² RM3,5 0°",WAGO_2601-1112_1x1
 J3,K7-K12 (A/N),"WAGO 2601-1112 Hebelklemme 1,5mm² RM3,5 0°",WAGO_2601-1112_1x12_P3.50mm_Lever,,THT – JLC-THT-Bestückung oder von Hand
 J1,Ux Ux Nx Nx,"WAGO 2601-1104 Hebelklemme 1,5mm² RM3,5 0°",WAGO_2601-1104_1x04_P3.50mm_Lever,,THT – JLC-THT-Bestückung oder von Hand
 J4,L L N N,"WAGO 2601-1104 Hebelklemme 1,5mm² RM3,5 0°",WAGO_2601-1104_1x04_P3.50mm_Lever,,THT – JLC-THT-Bestückung oder von Hand
-F1,TR5 4A T,Littelfuse TR5 Sockel 560 + Sicherung 372 4A träge,Fuseholder_TR5_Littelfuse_No560_No460,,THT – JLC-THT-Bestückung oder von Hand
+F1,TR5 4A F,"Littelfuse TR5 Sockel 560 + Sicherung 370 4 A flink (Schmelzintegral 6,7 A²s, schützt die Triacs)",Fuseholder_TR5_Littelfuse_No560_No460,,THT – JLC-THT-Bestückung oder von Hand
 RV1,10D431K,Varistor 10D431K (275 VAC),RV_Disc_D12mm_W4.2mm_P7.5mm,,THT – JLC-THT-Bestückung oder von Hand
+NT1,Netzbrücke,Kupferbrücke auf der Platine (kein Bauteil),NetTie-2_SMD_Pad0.5mm,,THT – JLC-THT-Bestückung oder von Hand
 RV2,07D561K,Varistor 07D561K (350 VAC),RV_Disc_D7mm_W3.4mm_P5mm,,THT – JLC-THT-Bestückung oder von Hand
 PS1,HLK-2M05 (Unterseite),Hi-Link HLK-2M05 230VAC->5V 2W,Converter_ACDC_Hi-Link_HLK-2Mxx,C209909,THT – JLC-THT-Bestückung oder von Hand
 J5,X1 zur Controllerfront,"Stiftleiste 2x7 RM2,54 (X1, Flachband 14-pol.)",PinHeader_2x07_P2.54mm_Vertical,,THT – JLC-THT-Bestückung oder von Hand

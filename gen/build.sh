@@ -1,5 +1,5 @@
 #!/bin/bash
-# Erzeugungskette HZA-12 (v1.2). Aufruf: ./build.sh [alles|platinen|routen|rest]
+# Erzeugungskette HZA-12 (v2.0). Aufruf: ./build.sh [alles|platinen|routen|rest]
 # Voraussetzungen: KiCad 7/8 (pcbnew-Python, kicad-cli), Python 3 (numpy, pillow, shapely),
 # gcc, Java 17+ mit freerouting.jar (FREEROUTING=/pfad/freerouting.jar), xvfb-run, OpenSCAD, rsvg-convert.
 set -e
@@ -13,7 +13,7 @@ libs() {
 platinen() {
   python3 fplib.py
   python3 design.py
-  python3 pcb.py beide      # ACHTUNG: überschreibt beide .kicad_pcb (nur feste Vorverlegungen bleiben)
+  python3 pcb.py base       # ACHTUNG: überschreibt die Grundplatine; "front" bzw. "beide" auch die Frontplatine
 }
 routen() {
   libs

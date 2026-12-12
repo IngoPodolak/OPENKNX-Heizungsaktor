@@ -1,23 +1,25 @@
 # OpenKNX-Heizungsaktor HZA-12
 
-KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantriebe **24 V AC/DC oder 230 V AC**, mit **1-Wire-Eingang** für Vor- und Rücklauftemperaturen. Teil einer OpenKNX-Gerätefamilie (Heizungsaktor, Schaltaktor, LED-Dimmer) mit gemeinsamer technischer Basis und gleicher Optik.
+KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantriebe **24 V AC oder 230 V AC**, mit **1-Wire-Eingang** für Vor- und Rücklauftemperaturen. Teil einer OpenKNX-Gerätefamilie (Heizungsaktor, Schaltaktor, LED-Dimmer) mit gemeinsamer technischer Basis und gleicher Optik.
 
 > **v1.1 (12.12.2026):** umgestellt auf die gemeinsame Controllerfront der Designrichtlinie (4. Fassung): ein RP2040 auf der Front, USB-C vorne, ein RGB-Lichtpunkt je Kanal; die Basis wird über SPI durch einen ISO7762 angesteuert und hat einen Wächter für den Ausfallzustand. Alle Anschlüsse nach Richtlinie: Einspeisungen, KNX und 1-Wire unten, Abgänge oben.
 
 ![Gehäuse](gehaeuse/HZA12_Gehaeuse_Vorschau.png)
 
-> **Status:** Entwurf v1.2 (Grundplatine nach vollständiger Durchsicht überarbeitet) – noch nicht als Muster gebaut, Firmware fehlt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
+> **v2.0 (12.12.2026):** Grundplatine mit **Triac-Ausgängen** wie bei gekauften Heizungsaktoren – deutlich weniger Bauteile, nur noch einseitige SMD-Bestückung. Die MOSFET-Fassung ist als Git-Tag `v1.2-mosfet` erhalten.
+
+> **Status:** Entwurf v2.0 – noch nicht als Muster gebaut, Firmware fehlt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
 > ⚠️ 230-V-Gerät: Aufbau, Prüfung und Einbau nur durch eine Elektrofachkraft. Prototyp ohne Zulassung.
 
 ## Eckdaten
 | | |
 |---|---|
-| Kanäle | 12 × Halbleiterausgang (MOSFET hinter Gleichrichter), geräuschlos, PWM-fähig |
-| Lastspannung | 24 V AC/DC oder 230 V AC (gemeinsam), bis 0,5 A je Kanal, 4 A gesamt |
-| Schutz/Diagnose | Kurzschlussabschaltung je Kanal, Summenstrommessung → Überlast, Antrieb fehlt, Ux fehlt; Wächter → alle Ausgänge stromlos, wenn die Front ausfällt |
+| Kanäle | 12 × Triac-Ausgang (verschleißfrei, geräuschlos, PWM-fähig) |
+| Lastspannung | 24 V AC oder 230 V AC (gemeinsam, nur Wechselspannung), bis 0,5 A je Kanal, Sicherung 4 A flink |
+| Schutz/Diagnose | Summenstrommessung in zwei Bereichen (1,2 mA und 5 mA Auflösung) → Antrieb fehlt, Überlast, Kurzschluss, Ux fehlt; Sicherung auf die Triacs abgestimmt; Wächter → alle Ausgänge stromlos, wenn die Front ausfällt |
 | Fühler | 1-Wire (z. B. DS18B20 Vor-/Rücklauf) |
 | Bedienung | je Kanal Taster + RGB-Lichtpunkt, NETZ- und HAND-Lichtpunkt, HAND-Taste, PROG-Taster + LED |
-| Elektronik | Controllerfront: RP2040 + 16 MB Flash, NanoBCU V2, USB-C vorne · Basis: TLC5925, MCP3202, ISO7762, Netzteil HLK-2M05 |
+| Elektronik | Controllerfront: RP2040 + 16 MB Flash, NanoBCU V2, USB-C vorne · Basis: 12 × BT137S-600D, TLC5925, MCP3202 + MCP6002, ISO7762, Netzteil HLK-2M05 |
 | Anschlüsse | WAGO-Hebelklemmen; **unten:** Ux Ux Nx Nx und L L N N (je durchbrückbar), KNX, 1-Wire · **oben:** Kanäle 1–12 (A/N) |
 | Gehäuse | 6 TE, Hutschiene oder Aufputz, schwarz mit weißer Schrift, Magnet-Frontkappe |
 

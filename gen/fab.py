@@ -7,7 +7,7 @@ from design import PT
 OUT = str(FAB)
 HAND = {'XIAO': 'Modul – von Hand löten (Seeed XIAO RP2040)',
         'NANOBCU': 'Modul NanoBCU V2 (OpenKNX) – von Hand',
-        'MH': None}
+        'MH': None, 'NETTIE': None}
 PASSIVE = {  # gängige JLCPCB-Basic-Teile – vor Bestellung prüfen
     ('R0603', '10k'): 'C25804', ('R0603', '1k'): 'C21190', ('R0603', '6.8k'): 'C23212', ('R0603', '33R'): 'C23140',
     ('R0603', '150R'): 'C22808', ('R0603', '1.8k'): 'C4177', ('R0603', '5.1k'): 'C23186', ('R0603', '20k'): 'C4184',

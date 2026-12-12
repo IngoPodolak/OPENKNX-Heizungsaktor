@@ -1,5 +1,16 @@
 # Änderungen
 
+## v2.0 – 12.12.2026 (Triac-Ausgänge)
+Frontplatine und Gehäuse unverändert. Die MOSFET-Fassung bleibt als Git-Tag `v1.2-mosfet` erhalten.
+- **Ausgänge mit Triacs** (BT137S-600D, DPAK) statt Gleichrichter + MOSFET + Photovoltaik-Treiber + Selbsthaltung – wie bei gekauften Heizungsaktoren. 86 statt 154 Bauteile auf der Grundplatine.
+- **Nur noch Wechselspannung** an Ux (24 V AC oder 230 V AC).
+- **Logik der Basis auf Ux-Potential:** Der TLC5925 zieht den Zündstrom direkt aus den Gates, Optokoppler je Kanal entfallen. Verstärkt getrennt sind die KNX-Insel (8,0 mm, ISO7762) und der Netzteil-Eingang.
+- **Strommessung** mit Messwiderstand 50 mΩ und zwei Verstärkerbereichen (1,2 mA und 4,9 mA Auflösung) statt ACS724 (11 mA) – einzelne 230-V-Antriebe sind damit erkennbar.
+- **Sicherung F1 flink** (TR5 370, 4 A) und auf die Triacs abgestimmt; Kurzschlussschutz über Sicherung und Firmware statt je Kanal.
+- **Einseitige SMD-Bestückung:** Messwandler, Wächter und 1-Wire-Schutz sind nach oben gewandert; unten sitzt nur noch das Netzteil.
+- ISO7762-Footprint mit gekürzten Pads (8,0 mm zwischen den Padreihen statt 7,25 mm).
+- Grundplatine vollständig aus dem Generator erzeugbar (`pcb.py base`, `route_base.sh`).
+
 ## v1.2 – 12.12.2026 (Durchsicht der Grundplatine vor dem ersten Muster)
 Frontplatine und Gehäuse unverändert.
 - **ISO7762 richtig angeschlossen** (Pinbelegung nach TI-Datenblatt; vorher Masse und Kanäle vertauscht). Rückkanal IRQ meldet jetzt den Zustand von /OE (Ausgänge freigegeben / Wächter oder Netzteil aus).

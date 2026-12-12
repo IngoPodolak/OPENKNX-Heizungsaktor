@@ -6,7 +6,7 @@ Python-Skripte, aus denen Schaltplan, Layout, Fertigungsdaten und Gehäuse des H
 |---|---|
 | `paths.py` | Pfade relativ zum Repository |
 | `design.py` | **Zentrale Quelle**: Bauteile, Netze, Platzierung beider Platinen |
-| `fplib.py` | Erzeugt eigene Footprints (WAGO 2601, HV-SOT-223, Sicherung 2410, KNX) |
+| `fplib.py` | Erzeugt eigene Footprints (WAGO 2601, Sicherung 2410, KNX, SOIC-16W mit 8 mm Padabstand) |
 | `pcb.py` | Baut die KiCad-Platinen inkl. Umriss, Schlitze, Sperrflächen, feste Netzspannungsleitungen |
 | `ses_import.py` | Übernimmt ein Freerouting-Ergebnis (.ses) ohne KiCad-Oberfläche |
 | `autoroute.py`, `router.c` | Eigener Router (Ergänzung fehlender Verbindungen) |
@@ -24,10 +24,9 @@ Python-Skripte, aus denen Schaltplan, Layout, Fertigungsdaten und Gehäuse des H
 | `ripnet.py` | Alle nicht gesperrten Bahnen einzelner Netze entfernen (zum Neu-Routen) |
 | `dangling.py` | Lose Leiterbahnenden entfernen (ein Durchgang je Aufruf) |
 | `gndgraph.py` | Diagnose: findet getrennte Teile eines Netzes (Pads, Bahnen, Zonenstücke) |
-| `kanalkopie.py` | Kopiert die Steuerleitungen von Kanal 1 und 2 auf alle Kanäle gleicher Bauform |
-| `abstand.py` | Unabhängige Abstandsmessung (Netz ↔ Kleinspannung, L/N ↔ Ux, KNX ↔ Basis, Kanal ↔ Kanal, Bahnbreiten); `abstand.py <pcb> hv 1.5` listet alle Paare mit voller Spannung unter 1,5 mm |
+| `abstand.py` | Unabhängige Abstandsmessung (KNX-Insel, L/N, Nx/Abgänge, Ux ↔ Nx, Bahnbreiten) |
 | `abgleich.py` | Vergleicht beide Platinen mit `design.py`: Netz an jedem Pad, Footprint, Lage |
 
-**Hinweis:** `pcb.py` erzeugt die Ausgangsplatine mit allen fest verlegten Leitungen (gesperrt): Laststrompfade (`base_supply_tracks`, `base_power_tracks`), Gate-Leitungen der Bauform B (`base_ctrl_tracks`), KNX-Insel (`base_island_tracks`) und Wächter (`base_wd_tracks`). Der Autorouter legt nur die dünnen Steuerleitungen; danach `kanalkopie.py`, `finish.py`, `stitch.py`, `drc.py`, `abstand.py`, `abgleich.py`. Einzelne Nacharbeiten von Hand (N-Leiter zum Netzteil, GND-Bahn vom Messwandler, kupferfreie Tasche neben dem Wächter) stehen nur in der Platine. Die fertigen `.kicad_pcb` sind deshalb die maßgebliche Quelle für das Layout, `design.py` für Bauteile, Netze und Platzierung.
+**Hinweis:** `pcb.py base` erzeugt die Grundplatine mit allen fest verlegten Leitungen (gesperrt): Laststrompfade, Zündleitungen, Messabgriffe und die KNX-Insel (`base_tracks`, `base_island_tracks`). `route_base.sh` verlegt danach nur noch die Logik; anschließend `dangling.py`, `finish.py`, `drc.py`, `abstand.py`, `abgleich.py`. Die Grundplatine v2.0 ist damit vollständig aus dem Generator reproduzierbar (bis auf die Lage einzelner Autorouter-Bahnen).
 
 Freerouting (`freerouting.jar`, v1.9) wird nicht mitgeliefert: in `gen/` ablegen oder `FREEROUTING=/pfad/freerouting.jar` setzen; unter Linux ohne Bildschirm mit `xvfb-run`.

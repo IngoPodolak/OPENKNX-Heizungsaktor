@@ -1,4 +1,4 @@
-# Hardware HZA-12 (v1.2)
+# Hardware HZA-12 (v2.0)
 
 Aufbau nach der [Designrichtlinie der OpenKNX-Familie, 4. Fassung](openknx-designrichtlinie.md): **ein** Controller (RP2040) auf der gemeinsamen [Controllerfront](../common/controllerfront/README.md), die Basis hat keinen eigenen Mikrocontroller.
 
@@ -7,12 +7,12 @@ Aufbau nach der [Designrichtlinie der OpenKNX-Familie, 4. Fassung](openknx-desig
 | | |
 |---|---|
 | Kanäle | 12 Ausgänge für thermoelektrische Stellantriebe (stromlos zu oder stromlos offen) |
-| Lastspannung Ux | 24 V AC/DC **oder** 230 V AC, gemeinsam für alle Kanäle (Klemmen Ux Ux Nx Nx unten, durchbrückbar) |
+| Lastspannung Ux | 24 V AC **oder** 230 V AC (nur Wechselspannung), gemeinsam für alle Kanäle (Klemmen Ux Ux Nx Nx unten, durchbrückbar) |
 | Strom je Kanal | bis 0,5 A Dauerstrom (typ. Stellantrieb 1–3 W, Einschaltstrom bis ca. 300 mA) |
-| Strom gesamt | 4 A (Sicherung TR5 4 A träge) |
-| Schaltelement | Halbleiter (MOSFET hinter Gleichrichterbrücke), geräuschlos, verschleißfrei, für PWM geeignet |
-| Kurzschlussschutz | je Kanal, selbsthaltende Abschaltung bei ca. 1,2 A |
-| Diagnose | Summenstrommessung (ACS724, verstärkt isoliert) → Überlast, Kurzschluss, „Antrieb fehlt“, „Ux fehlt“ |
+| Strom gesamt | Sicherung TR5 4 A **flink** (auf die Triacs abgestimmt) |
+| Schaltelement | Triac je Kanal, geräuschlos, verschleißfrei, für PWM geeignet |
+| Kurzschlussschutz | flinke Sicherung 4 A (auf die Triacs abgestimmt) und Abschaltung durch die Firmware über die Strommessung |
+| Diagnose | Summenstrommessung (Messwiderstand, zwei Bereiche) → Überlast, Kurzschluss, „Antrieb fehlt“, „Ux fehlt“ |
 | Ausfallzustand | Wächter auf der Basis: bleiben die Übernahme-Impulse der Front aus (Absturz, Busausfall, Front gezogen), werden alle Ausgänge stromlos |
 | Fühler | 1-Wire-Eingang (GND/DQ/3,3 V) z. B. für DS18B20 als Vor- und Rücklauffühler, DS2484-Master auf der Front |
 | Versorgung | Front und Trennstufe aus dem KNX-Bus (NanoBCU), Leistungsteil aus 230 V über HLK-2M05 (Klemmen L L N N, durchbrückbar) |
@@ -35,16 +35,18 @@ Aufbau nach der [Designrichtlinie der OpenKNX-Familie, 4. Fassung](openknx-desig
 ## Basisplatine (101 × 86 mm, `leistung/`)
 - **Klemmen oben** (WAGO 2601, 2 × 12-polig): je Kanal A (geschaltet) und N.
 - **Klemmen unten:** Ux Ux Nx Nx (Ventilspannung, durchbrückbar), L L N N (Versorgung Netzteil, durchbrückbar), KNX-Busklemme, 1-Wire (GND/DQ/3,3 V).
-- **Je Kanal:** Brückengleichrichter ABS10 → MOSFET IPN60R600P7S (600 V), angesteuert über einen Photovoltaik-Treiber TLP3910 (5 kV, verstärkt isoliert). Kurzschlussabschaltung mit 0,22-Ω-Shunt und BC847BPN-Selbsthaltung (löst bei ca. 2,7 A Spitze aus), 15-V-Z-Diode am Gate. Die Treiber-LED hängt zwischen +5 V und einem Ausgang des TLC5925 (Konstantstrom, kein Vorwiderstand).
-- **Summenstrom:** ACS724 in der Ux-Zuleitung → Messwandler MCP3202 (SPI). Kanal 0 = Ausgang des ACS724 (Bandbreite über den Filterkondensator am ACS724), Kanal 1 frei (auf GND).
-- **Ux fehlt:** wird über den Summenstrom erkannt (eingeschalteter Kanal ohne Strom an allen Kanälen). Der Ux-Optokoppler der v1.0 entfällt – er war mit 8 mm Abstand nicht unterzubringen.
-- **Netzteil HLK-2M05** auf der Unterseite (Rückseite), Feinsicherung 0,5 A und Varistor davor. Hinter dem Netzteil sitzt eine Ferritperle (L1) statt der früheren Schottky-Diode – so kommen volle 5 V bei ACS724 und TLP3910 an.
-- **SPI-Teilnehmer:** TLC5925 (12 Ausgänge), MCP3202. Alle hinter dem **ISO7762** (4 hin: SCK, MOSI, CS_ADC, LATCH · 2 zurück: MISO, IRQ). Pinbelegung nach TI-Datenblatt (1 VCC1, 2–5 INA–IND, 6 OUTE, 7 OUTF, 8 GND1, 9 GND2, 10 INF, 11 INE, 12–15 OUTD–OUTA, 16 VCC2). **IRQ** meldet beim HZA-12 den Zustand von /OE zurück: low = Ausgänge freigegeben, high = Wächter hat abgeschaltet oder die Basis hat keine 230-V-Versorgung. Bestellt wird der ISO7762 **ohne** Zusatz „F“ (Ruhepegel high).
-- **Wächter:** 74LVC1G123 (Gehäuse SM8/DCT) wird von der **fallenden Flanke** von LATCH nachgetriggert (ca. 0,5 s) – also am Ende jedes Übernahme-Impulses. Fehlen die Impulse, sperrt er über 74LVC1G04 den /OE des TLC5925 → alle Kanäle aus. Beim Einschalten ist /OE über 10 kΩ hochgezogen → alles aus.
+- **Je Kanal:** ein Triac BT137S-600D (DPAK, 8 A, 600 V, Zündstrom 5 mA). T2 mit der Kühlfahne liegt am Abgang, T1 aller Triacs an der gemeinsamen Schiene „Ux hinter Sicherung und Messwiderstand“. Am Gate: 1 kΩ nach T1 (kein Zünden durch Störungen) und 150 Ω zum TLC5925.
+- **Die Logik der Basis liegt auf Ux-Potential:** +5 V der Basis = gemeinsame Triac-Schiene (Netzbrücke NT1), GND liegt 5 V darunter. Der TLC5925 zieht je eingeschaltetem Kanal dauernd 12 mA Zündstrom aus dem Gate – dadurch schalten die Triacs auch die kleinen Ströme der 230-V-Antriebe (ca. 10 mA) sicher. Optokoppler je Kanal entfallen. **Auf der ganzen Grundplatine liegt im Betrieb Ventilspannung – auch an TLC5925, Messwandler und Wächter.**
+- **Summenstrom:** Messwiderstand R3 (50 mΩ, 2512) in der Ux-Zuleitung, Abgriffe direkt an den Innenkanten. Zwei Differenzverstärker (MCP6002) um die halbe Versorgung herum: fein (Verstärkung 19,6 → ±2,5 A, 1,2 mA je Schritt) und grob (Verstärkung 5 → ±10 A, 4,9 mA je Schritt) an den beiden Eingängen des MCP3202. Gemessen wird verhältnisgleich zur Versorgung, der Nullpunkt wird bei ausgeschalteten Kanälen abgeglichen.
+- **Ux fehlt:** wird über den Summenstrom erkannt (eingeschaltete Kanäle ohne Strom).
+- **Netzteil HLK-2M05** auf der Unterseite – das einzige Teil unten. Feinsicherung 0,5 A und Varistor davor, dahinter 100 µF, Ferritperle L1 und 22 µF. Sein Ausgang ist mit Ux verbunden (siehe oben); die Trennung zwischen L/N und Ux übernimmt das Netzteil.
+- **SPI-Teilnehmer:** TLC5925 (12 Ausgänge), MCP3202. Alle hinter dem **ISO7762** (4 hin: SCK, MOSI, CS_ADC, LATCH · 2 zurück: MISO, IRQ). Pinbelegung nach TI-Datenblatt (1 VCC1, 2–5 INA–IND, 6 OUTE, 7 OUTF, 8 GND1, 9 GND2, 10 INF, 11 INE, 12–15 OUTD–OUTA, 16 VCC2). **IRQ** meldet den Zustand von /OE zurück: low = Ausgänge freigegeben, high = Wächter hat abgeschaltet oder die Basis hat keine 230-V-Versorgung. Bestellt wird der ISO7762 **ohne** Zusatz „F“ (Ruhepegel high). Der Footprint hat innen gekürzte Pads, damit auf der Platine volle 8,0 mm zwischen den Padreihen bleiben.
+- **Wächter:** 74LVC1G123 (Gehäuse SM8/DCT) wird von der **fallenden Flanke** von LATCH nachgetriggert (ca. 0,5 s). Fehlen die Impulse, sperrt er über 74LVC1G04 den /OE des TLC5925 → kein Zündstrom → alle Triacs gehen beim nächsten Nulldurchgang aus. Beim Einschalten ist /OE über 10 kΩ hochgezogen → alles aus.
 - **KNX-Insel** (unten rechts): KNX-Klemme, X1 zur Front, 1-Wire-Klemme mit ESD-Schutz, BASE_ID-Widerstand 10 kΩ.
-- **Trennung:** 8 mm Luft-/Kriechstrecke zwischen Netz/Ux und Kleinspannung (eigene DRC-Regeln in `HZA12_Base.kicad_dru`), 6 mm zwischen L/N und Ux (24-V-Antriebe sind Schutzkleinspannung; gemessen 7,25 mm), 2 mm zwischen Basis-Kleinspannung und KNX-Seite, 2,5 mm zwischen Ux-Zuleitung und Nx vor der Sicherung (an der Engstelle neben dem Stromsensor 1,5 mm), mindestens 0,8 mm Sperrstreifen zwischen benachbarten Kanälen; Frässchlitze unter TLP3910, ACS724, Netzteil und ISO7762.
-- **Bestückung beidseitig:** HLK-2M05 sowie MCP3202, Wächter (74LVC1G123 mit R7/C7), C9 und der 1-Wire-Schutz (U4, R6, unter der 1-Wire-Klemme) liegen auf der Unterseite.
-- **Laststrompfade fest verlegt:** Ux/Nx-Zuleitung 1,0–1,6 mm, Sammelschienen 2,0 mm, je Kanal 0,6–0,7 mm (Brücke → MOSFET → Shunt → Brücke). Die Steuerleitungen aller Kanäle sind Kopien von Kanal 1 (Bauform A) bzw. Kanal 2 (Bauform B).
+- **KNX-Insel** enthält auch den 1-Wire-Schutz (U4, R6) und die Kennung R8 rechts neben X1; C9 sitzt oberhalb des Isolators.
+- **Trennung:** Verstärkt getrennt sind nur noch zwei Stellen: die **KNX-Insel** (8,0 mm zu allem anderen, Frässchlitz unter dem ISO7762) und der **Netzteil-Eingang L/N** (6 mm als Regel, gemessen 7,25 mm; Frässchlitz unter dem Netzteil). Nx und die Abgänge haben 1,5 mm zur übrigen Basis (volle Ventilspannung, Funktionsisolierung), Ux-Zuleitung und Nx vor der Sicherung 2 mm (im Klemmenraster 1,6 mm). Regeln in `HZA12_Base.kicad_dru`, Nachmessung mit `gen/abstand.py`.
+- **Bestückung einseitig:** alle SMD-Teile oben. Unten sitzt nur das Netzteil (vier Lötstifte).
+- **Laststrompfade fest verlegt:** Ux/Nx-Zuleitung 1,0–1,5 mm, Sammelschienen 1,6–2,0 mm, Abgänge 1,2 mm.
 
 ## Frontplatine (101 × 43 mm, `front/`) – Controllerfront
 - RP2040 + W25Q128 (16 MB), LDO 3,3 V aus VCC2 (5 V) der **NanoBCU V2** (Unterseite).
@@ -61,21 +63,20 @@ Aufbau nach der [Designrichtlinie der OpenKNX-Familie, 4. Fassung](openknx-desig
 
 ## Kanalschaltung (je Kanal identisch)
 ```
-Kanal-Klemme A ──┐                          ┌── Ux (über Sicherung F1 und ACS724, gemeinsam)
-                 ~  Gleichrichter ABS10  ~──┘
-                 + ──────── IPN60R600P7S Drain
-                 − ── 0,22 Ω ── Source        Gate ◄── TLP3910 (Photovoltaik-Treiber, 5 kV)
-                         └─ BC847BPN-Selbsthaltung: > ca. 2,7 A → Gate kurzgeschlossen
-Kanal-Klemme N ── Nx (gemeinsam)
+Ux ── F1 (4 A flink) ──┬── R3 50 mΩ ──┬──────────────── T1 ┐
+                       │              │                    Triac BT137S-600D
+            Varistor RV1          = +5 V der Logik         T2 ── Kanal-Klemme A ── Antrieb ── Kanal-Klemme N ── Nx
+                       │              │        1 kΩ
+Nx ────────────────────┘              └────────┴── Gate ── 150 Ω ── TLC5925 (zieht 12 mA nach GND = Ux − 5 V)
 ```
-- Der Ausgang ist bidirektional (AC und DC), weil der MOSFET hinter der Brücke sitzt.
-- Der Treiber liefert die Gate-Spannung potentialfrei – kein Hilfsnetzteil auf der Netzseite nötig.
-- Abschaltung bei Kurzschluss hält, bis die Treiber-LED aus- und wieder eingeschaltet wird (Firmware: automatischer Wiederholversuch mit Pause).
+- Nur Wechselspannung: ein Triac sperrt erst im Nulldurchgang des Stroms.
+- Der Zündstrom fließt dauernd, solange der Kanal ein ist (kein Impulsbetrieb) – nötig, weil 230-V-Antriebe weniger Strom ziehen als der Haltestrom des Triacs.
+- Ein Kurzschluss wird nicht im Kanal abgeschaltet. Die flinke Sicherung F1 (Schmelzintegral 6,7 A²s) löst aus, bevor der Triac (21 A²s) Schaden nimmt; die Firmware nimmt bei Überstrom den Zündstrom weg (wirkt nach spätestens 10 ms).
 
 ## Diagnose
 | Fehler | Erkennung |
 |---|---|
-| Überlast/Kurzschluss | Summenstrom steigt beim Einschalten eines Kanals über den Grenzwert bzw. fällt durch die Selbsthaltung auf 0 |
+| Überlast/Kurzschluss | Summenstrom über dem Grenzwert → Kanal sofort aus, Störung melden; bei hartem Kurzschluss löst F1 aus (danach „Ux fehlt“) |
 | Antrieb fehlt | Kanal eingeschaltet, Summenstrom ändert sich nicht |
 | Ux fehlt | kein Kanal zieht Strom, obwohl Kanäle eingeschaltet sind (Sammelmeldung) |
 | 230-V-Netzteil fehlt | Basis antwortet nicht am SPI (MISO bleibt fest), NETZ-Lichtpunkt rot |
@@ -86,9 +87,10 @@ Die Firmware schaltet Kanäle für die Messung zeitversetzt (Raster 100 ms), dam
 ## Belastbarkeit (Richtwerte für das Muster)
 | Größe | Wert | Grund |
 |---|---|---|
-| Strom je Kanal, dauernd | 0,35 A (kurz 0,5 A) | Verlust im Brückengleichrichter (ca. 1,8 V) und MOSFET, kleine Kühlflächen |
-| Summe aller Kanäle, dauernd | 2 A | Erwärmung im geschlossenen 6-TE-Gehäuse |
-| Sicherung F1 | 4 A träge (TR5) | Einschaltstrom vieler 24-V-Antriebe; Ausschaltvermögen nur ca. 50–100 A → davor Leitungsschutzschalter B6/B10 |
-| Antriebe je Kanal | 230 V: bis 4 Stück · 24 V: 1–2 Stück | 24-V-Antriebe ziehen bis 2 min lang bis 0,3 A |
+| Strom je Kanal, dauernd | 0,5 A | ca. 0,6 W im Triac, Kühlung nur über die Lötfläche |
+| Summe aller Kanäle | 3 A dauernd, 4 A kurz | Sicherung F1 4 A flink, Erwärmung im 6-TE-Gehäuse |
+| Mindeststrom je Kanal | keiner | Zündstrom liegt dauernd an |
+| Antriebe je Kanal | 230 V: bis 4 Stück · 24 V: 1–2 Stück | 24-V-Antriebe ziehen kalt bis 2 min lang bis 0,3 A |
+| Vorsicherung | Leitungsschutzschalter B6 oder B10 | F1 hat nur 40 A Ausschaltvermögen |
 
-Die Firmware schaltet Kanäle zeitversetzt ein, damit sich die Einschaltströme nicht addieren.
+Typische Antriebe (1–2 W) erzeugen im Triac nur 10–100 mW. Die Firmware schaltet Kanäle zeitversetzt ein, damit sich die Einschaltströme der 24-V-Antriebe nicht addieren.

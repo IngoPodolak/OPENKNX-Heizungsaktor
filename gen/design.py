@@ -33,7 +33,7 @@ pt('LED_R', 'LED', [('1', 'K', 'B'), ('2', 'A', 'T')], 'LED_SMD:LED_0603_1608Met
 pt('B5819W', 'D', [('1', 'K', 'B'), ('2', 'A', 'T')], 'Diode_SMD:D_SOD-123', 'B5819W', 'B5819W 40V 1A Schottky', 'C8598')
 pt('FB1206', 'R', two(), 'Inductor_SMD:L_1206_3216Metric', 'Ferrit', 'Ferritperle 1206, ca. 120 Ohm @ 100 MHz, >= 1,5 A (z. B. BLM31PG121SN1L); ersatzweise 0 Ohm', '')
 pt('ZD15', 'DZ', [('1', 'K', 'T'), ('2', 'A', 'B')], 'Diode_SMD:D_SOD-323', '15V', 'MM3Z15VB / BZT52C15S (SOD-323)', '')
-pt('TR5_4A', 'F', two(), 'Fuse:Fuseholder_TR5_Littelfuse_No560_No460', 'TR5 4A T', 'Littelfuse TR5 Sockel 560 + Sicherung 372 4A träge', '')
+pt('TR5_4A', 'F', two(), 'Fuse:Fuseholder_TR5_Littelfuse_No560_No460', 'TR5 4A F', 'Littelfuse TR5 Sockel 560 + Sicherung 370 4 A flink (Schmelzintegral 6,7 A²s, schützt die Triacs)', '')
 pt('F2410_500mA', 'F', two(), 'HZA:Fuse_2410_6125Metric', '0,5A T 250V', 'SMD-Sicherung 2410 0,5A träge 250V (Littelfuse 0443.500 o. ä.)', '')
 pt('MOV431', 'RV', two(), 'Varistor:RV_Disc_D12mm_W4.2mm_P7.5mm', '10D431K', 'Varistor 10D431K (275 VAC)', '')
 pt('MOV561', 'RV', two(), 'Varistor:RV_Disc_D7mm_W3.4mm_P5mm', '07D561K', 'Varistor 07D561K (350 VAC)', '')
@@ -134,7 +134,7 @@ pt('ISO7762', 'U', [('1', 'VCC1', 'L'), ('2', 'INA', 'L'), ('3', 'INB', 'L'), ('
                     ('6', 'OUTE', 'L'), ('7', 'OUTF', 'L'), ('8', 'GND1', 'L'),
                     ('16', 'VCC2', 'R'), ('15', 'OUTA', 'R'), ('14', 'OUTB', 'R'), ('13', 'OUTC', 'R'), ('12', 'OUTD', 'R'),
                     ('11', 'INE', 'R'), ('10', 'INF', 'R'), ('9', 'GND2', 'R')],
-   'Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm', 'ISO7762DW', 'TI ISO7762DWR 6-Kanal-Digitalisolator 4/2, verstärkt', '')
+   'HZA:SOIC-16W_7.5x10.3mm_P1.27mm_8mm', 'ISO7762DW', 'TI ISO7762DWR 6-Kanal-Digitalisolator 4/2, verstärkt (ohne F)', '')
 pt('MCP3202', 'U', [('1', '~CS', 'L'), ('2', 'CH0', 'L'), ('3', 'CH1', 'L'), ('4', 'VSS', 'L'),
                     ('8', 'VDD', 'R'), ('7', 'CLK', 'R'), ('6', 'DOUT', 'R'), ('5', 'DIN', 'R')],
    'Package_SO:MSOP-8_3x3mm_P0.65mm', 'MCP3202-CI/MS', 'Microchip MCP3202 12-bit ADC 2 Kanäle SPI', '')
@@ -148,6 +148,13 @@ pt('HDR2x7', 'J', [(str(i), str(i), 'L' if i % 2 else 'R') for i in range(1, 15)
 pt('W25Q128', 'U', [('1', '~CS', 'L'), ('6', 'CLK', 'L'), ('5', 'DI(IO0)', 'L'), ('2', 'DO(IO1)', 'L'),
                     ('3', '~WP(IO2)', 'R'), ('7', '~HOLD(IO3)', 'R'), ('8', 'VCC', 'R'), ('4', 'GND', 'R')],
    'Package_SO:SOIC-8_5.23x5.23mm_P1.27mm', 'W25Q128JVSIQ', 'Winbond W25Q128JVSIQ 128Mbit QSPI', 'C97521')
+pt('TRIAC_DPAK', 'Q', [('1', 'T1', 'L'), ('2', 'T2', 'R'), ('3', 'G', 'L')], 'Package_TO_SOT_SMD:TO-252-2',
+   'BT137S-600D', 'WeEn BT137S-600D Triac 600 V 8 A, Zündstrom 5 mA, DPAK', 'C256458')
+pt('R2512', 'R', two(), 'Resistor_SMD:R_2512_6332Metric')
+pt('NETTIE', 'NT', two(), 'NetTie:NetTie-2_SMD_Pad0.5mm', 'Netzbrücke', 'Kupferbrücke auf der Platine (kein Bauteil)', '')
+pt('MCP6002', 'U', [('1', 'OUTA', 'R'), ('2', 'INA-', 'L'), ('3', 'INA+', 'L'), ('4', 'VSS', 'B'),
+                    ('5', 'INB+', 'L'), ('6', 'INB-', 'L'), ('7', 'OUTB', 'R'), ('8', 'VDD', 'T')],
+   'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'MCP6002-I/SN', 'Microchip MCP6002 2-fach-Operationsverstärker, Rail-to-Rail', '')
 pt('TP', 'TP', [('1', '', 'T')], 'TestPoint:TestPoint_Pad_D1.0mm', 'TP', 'Testpunkt')
 pt('MH', 'MH', [], 'MountingHole:MountingHole_2.7mm_M2.5', 'M2.5', 'Befestigungsloch')
 
@@ -189,14 +196,21 @@ class Board:
 
 
 # ============================================================== BASE BOARD
+OUT_X = [13.75 + 7.0 * k for k in range(6)] + [57.25 + 7.0 * k for k in range(6)]   # Klemmenpol A je Kanal
+TRIAC_Y = (21.7, 33.9)     # Ursprung des DPAK: obere Reihe (ungerade Kanäle) / untere Reihe (gerade Kanäle)
+
+
 def base_board():
-    """Grundplatine HZA-12 v1.2 (Designrichtlinie 4. Fassung): kein Mikrocontroller, SPI der Front über ISO7762.
-    Unten (Eingänge): Ux Ux Nx Nx · L L N N · Netzteil · [Basis-SELV] · [KNX-Insel: X1, KNX, 1-Wire].  Oben: Kanäle 1-12."""
+    """Grundplatine HZA-12 v2.0: Triac-Ausgänge wie bei gekauften Heizungsaktoren.
+    Die Logik der Basis (TLC5925, Messwandler, Wächter) liegt auf dem Potential der Ventilspannung Ux:
+    +5 V der Basis = Ux hinter Sicherung und Messwiderstand = gemeinsamer Anschluss T1 aller Triacs.
+    Der TLC5925 zieht den Zündstrom direkt aus den Gates. Einzige Trennung zu KNX/Front: ISO7762 (verstärkt, 8 mm).
+    Unten (Eingänge): Ux Ux Nx Nx · L L N N · Netzteil · [KNX-Insel: X1, KNX, 1-Wire].  Oben: Kanäle 1-12."""
     B = Board('HZA12_Base', 101.0, 86.0)
     W, H = B.w, B.h
     hv = B.netclass
 
-    # ---------------- top row: 12 channels A/N (Abgänge)
+    # ---------------- oben: 12 Kanäle A/N (Abgänge)
     j2, j3 = {}, {}
     for k in range(6):
         j2[str(2 * k + 1)] = f'OUT{k+1}'
@@ -205,77 +219,74 @@ def base_board():
         j3[str(2 * k + 2)] = 'NX'
     B.add('J2', 'WAGO12', j2, 'K1-K6 (A/N)', (13.75, 0.0, 0, 'F'), 'Klemmen')
     B.add('J3', 'WAGO12', j3, 'K7-K12 (A/N)', (57.25, 0.0, 0, 'F'), 'Klemmen')
-    # ---------------- bottom row (Eingänge, rot 180, origin = pole 1)
-    # Ux Ux Nx Nx  (links -> rechts x 5.25 / 8.75 / 12.25 / 15.75)
+    # ---------------- unten (Eingänge, 180° gedreht, Ursprung = Pol 1)
     B.add('J1', 'WAGO4', {'1': 'NX', '2': 'NX', '3': 'UX_IN', '4': 'UX_IN'}, 'Ux Ux Nx Nx', (15.75, H, 180, 'F'), 'Klemmen')
-    # L L N N  (x 24.9 / 28.4 / 31.9 / 35.4)
     B.add('J4', 'WAGO4', {'1': 'N_IN', '2': 'N_IN', '3': 'L_IN', '4': 'L_IN'}, 'L L N N', (35.4, H, 180, 'F'), 'Klemmen')
 
-    # ---------------- Ux path (fuse top left, current sensor at the barrier)
-    B.add('F1', 'TR5_4A', {'1': 'UX_IN', '2': 'UX_FU'}, 'TR5 4A T', (4.9, 19.7, 270, 'F'), 'Ux-Eingang')
-    B.add('RV1', 'MOV431', {'1': 'NX', '2': 'UX_F'}, '10D431K', (14.8, 19.5, 270, 'F'), 'Ux-Eingang')
-    # Stromrichtung im ACS724 ist frei (bidirektional, Betrag zählt): IP+ liegt rechts Richtung Kanäle (UX_F),
-    # IP- links Richtung Sicherung (UX_FU) -> beide Zuleitungen ohne Durchkontaktierung auf der Oberseite.
-    B.add('U1', 'ACS724', {'1': 'UX_F', '2': 'UX_F', '3': 'UX_F', '4': 'UX_F',
-                           '5': 'UX_FU', '6': 'UX_FU', '7': 'UX_FU', '8': 'UX_FU',
-                           '10': '+5V', '12': 'I_RAW', '13': 'I_FILT', '15': 'GND', '14': 'GND'},
-          'ACS724KMATR-12AB-T', (12.0, 54.6, 270, 'F'), 'Strommessung Ux')
-    # (Ux-Überwachung über Optokoppler entfällt in v1.1: Ux wird über den Summenstrom beim Einschalten geprüft)
-    # current sense filter (SELV)
-    B.add('C52', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (16.45, 61.6, 180, 'F'), 'Strommessung Ux')
-    B.add('C53', 'C0603', {'1': 'I_FILT', '2': 'GND'}, '47nF', (13.4, 61.6, 0, 'F'), 'Strommessung Ux')
+    # ---------------- Ux-Eingang: Sicherung (flink, schützt die Triacs), Varistor, Messwiderstand
+    B.add('F1', 'TR5_4A', {'1': 'UX_IN', '2': 'UX_FU'}, 'TR5 4A F', (7.0, 64.54, 90, 'F'), 'Ux-Eingang')
+    B.add('RV1', 'MOV431', {'1': 'NX', '2': 'UX_FU'}, '10D431K', (3.0, 52.0, 0, 'F'), 'Ux-Eingang')
+    B.add('R3', 'R2512', {'1': 'UX_FU', '2': 'UX_F'}, '50mR 1%', (10.5, 45.5, 90, 'F'), 'Strommessung')
+    B.add('NT1', 'NETTIE', {'1': 'UX_F', '2': '+5V'}, '', (13.6, 43.4, 0, 'F'), 'Strommessung')
 
-    # ---------------- 12 switching channels (unchanged power stage)
+    # ---------------- Strommessung: Differenzverstärker um +5 V herum, zwei Bereiche (Verstärkung 19,6 und 5)
+    #   U_aus = U(+5V)/2 + G * (U(UX_FU) - U(UX_F));  Messwandler misst gegen +5 V (verhältnisgleich)
+    g = 'Strommessung'
+    B.add('U9', 'MCP6002', {'1': 'I_FINE_A', '2': 'AM_A', '3': 'AP_A', '4': 'GND', '5': 'AP_B', '6': 'AM_B',
+                            '7': 'I_GROB_A', '8': '+5V'}, 'MCP6002', (19.5, 50.5, 0, 'F'), g)
+    B.add('C30', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (19.5, 45.4, 0, 'F'), g)
+    B.add('R31', 'R0603', {'1': 'UX_FU', '2': 'AP_A'}, '5.1k', (14.0, 47.6, 0, 'F'), g)
+    B.add('R32', 'R0603', {'1': 'UX_F', '2': 'AM_A'}, '5.1k', (14.0, 45.95, 0, 'F'), g)
+    B.add('R33', 'R0603', {'1': 'AM_A', '2': 'I_FINE_A'}, '100k', (19.5, 46.95, 0, 'F'), g)
+    B.add('R34', 'R0603', {'1': '+5V', '2': 'AP_A'}, '200k', (14.0, 52.0, 90, 'F'), g)
+    B.add('R35', 'R0603', {'1': 'AP_A', '2': 'GND'}, '200k', (14.0, 55.0, 90, 'F'), g)
+    B.add('R36', 'R0603', {'1': 'UX_FU', '2': 'AP_B'}, '20k', (14.0, 49.15, 0, 'F'), g)
+    B.add('R37', 'R0603', {'1': 'UX_F', '2': 'AM_B'}, '20k', (14.0, 44.4, 0, 'F'), g)
+    B.add('R38', 'R0603', {'1': 'AM_B', '2': 'I_GROB_A'}, '100k', (25.0, 50.5, 90, 'F'), g)
+    B.add('R39', 'R0603', {'1': '+5V', '2': 'AP_B'}, '200k', (24.0, 54.4, 0, 'F'), g)
+    B.add('R40', 'R0603', {'1': 'AP_B', '2': 'GND'}, '200k', (24.0, 56.2, 0, 'F'), g)
+    B.add('R41', 'R0603', {'1': 'I_FINE_A', '2': 'I_FINE'}, '1k', (56.6, 58.2, 0, 'F'), g)
+    B.add('C31', 'C0603', {'1': 'I_FINE', '2': 'GND'}, '10nF', (56.6, 60.0, 0, 'F'), g)
+    B.add('R42', 'R0603', {'1': 'I_GROB_A', '2': 'I_GROB'}, '1k', (56.6, 62.0, 0, 'F'), g)
+    B.add('C32', 'C0603', {'1': 'I_GROB', '2': 'GND'}, '10nF', (56.6, 63.8, 0, 'F'), g)
+    B.add('U6', 'MCP3202', {'1': 'B_CS_ADC', '2': 'I_FINE', '3': 'I_GROB', '4': 'GND', '8': '+5V', '7': 'B_SCK',
+                            '6': 'B_MISO', '5': 'B_MOSI'}, 'MCP3202', (61.5, 60.5, 0, 'F'), g)
+    B.add('C5', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (61.5, 57.4, 0, 'F'), g)
+
+    # ---------------- 12 Triac-Kanäle: T1 = UX_F (= +5 V), T2/Kühlfahne = Abgang, Gate über 150 Ω an den TLC5925
     for i in range(12):
         k = i + 1
-        c = 21.0 + 6.6 * i
-        typeA = (i % 2 == 0)
+        x = OUT_X[i]
+        y = TRIAC_Y[i % 2]
         g = f'Kanal {k}'
-        OUT, DCP, DCN, SRC, G, Y, X = (f'OUT{k}', f'DCP{k}', f'DCN{k}', f'SRC{k}', f'G{k}', f'Y{k}', f'X{k}')
-        b = 100 * k
-        B.add(f'D{b+1}', 'ABS10', {'4': OUT, '3': 'UX_F', '1': DCP, '2': DCN}, '', (c, 20.75, 90, 'F'), g)
-        if typeA:
-            B.add(f'Q{b+1}', 'IPN60R600P7S', {'1': G, '2': DCP, '3': SRC}, '', (c, 29.6, 90, 'F'), g)
-        else:
-            B.add(f'Q{b+1}', 'IPN60R600P7S', {'1': G, '2': DCP, '3': SRC}, '', (c, 42.0, 270, 'F'), g)
-        yc = 34.4 if typeA else 26.4
-        L, R = c - 1.3, c + 1.3
-        B.add(f'R{b+1}', 'R1206', {'1': SRC, '2': DCN}, '0.22R', (L, yc + 2.3, 90, 'F'), g)
-        B.add(f'R{b+2}', 'R0402', {'1': SRC, '2': Y}, '1k', (L, yc + 5.6, 90, 'F'), g)
-        B.add(f'C{b+1}', 'C0402', {'1': Y, '2': DCN}, '1nF', (L, yc + 7.7, 90, 'F'), g)
-        B.add(f'U{b+2}', 'BC847BPN', {'2': Y, '1': DCN, '6': X, '4': G, '5': X, '3': Y}, '', (R, yc + 1.6, 90, 'F'), g)
-        B.add(f'D{b+2}', 'ZD15', {'1': G, '2': DCN}, '', (R, yc + 4.9, 90, 'F'), g)
-        B.add(f'R{b+3}', 'R0402', {'1': Y, '2': DCN}, '100k', (R, yc + 7.6, 90, 'F'), g)
-        B.add(f'R{b+4}', 'R0402', {'1': X, '2': G}, '470k', (R, yc + 9.7, 90, 'F'), g)
-        # TLP3910: LED side down (SELV), driven directly by the TLC5925 constant-current sink
-        B.add(f'U{b+1}', 'TLP3910', {'1': '+5V', '3': f'LEDK{k}', '6': G, '4': DCN}, '', (c, 54.6, 90, 'F'), g)
+        B.add(f'Q{k}', 'TRIAC_DPAK', {'1': 'UX_F', '2': f'OUT{k}', '3': f'G{k}'}, '', (x, y, 90, 'F'), g)
+        B.add(f'R{100+k}', 'R0603', {'1': 'UX_F', '2': f'G{k}'}, '1k', (x, y + 5.9, 0, 'F'), g)
+        B.add(f'R{200+k}', 'R0603', {'1': f'G{k}', '2': f'GD{k}'}, '150R', (x + 2.28, 45.0, 270, 'F'), g)
 
-    # ---------------- 230 V supply (L/N) -> HLK-2M05 on the bottom side
+    # ---------------- 230-V-Versorgung (L/N) -> HLK-2M05 auf der Unterseite (einziges Teil unten)
     B.add('RV2', 'MOV561', {'1': 'L_F', '2': 'N_IN'}, '07D561K', (41.0, 78.0, 270, 'F'), 'Netzteil')
     B.add('F2', 'F2410_500mA', {'1': 'L_IN', '2': 'L_F'}, '0,5A T', (44.4, 79.0, 90, 'F'), 'Netzteil')
     B.add('PS1', 'HLK2M05', {'1': 'L_F', '2': 'N_IN', '3': 'GND', '4': 'V5_RAW'}, 'HLK-2M05 (Unterseite)',
           (40.5, 72.5, 0, 'B'), 'Netzteil')
-    # Ferrit statt Diode: kein Spannungsabfall (ACS724 braucht >= 4,5 V), filtert mit C2 das Schaltnetzteil
-    B.add('L1', 'FB1206', {'2': 'V5_RAW', '1': '+5V'}, 'Ferrit 120R/2A', (57.0, 81.0, 90, 'F'), 'Netzteil')
-    B.add('C2', 'C1206', {'1': '+5V', '2': 'GND'}, '22uF', (59.6, 81.0, 90, 'F'), 'Netzteil')
+    B.add('L1', 'FB1206', {'2': 'V5_RAW', '1': '+5V'}, 'Ferrit 120R/2A', (56.6, 76.6, 90, 'F'), 'Netzteil')
+    B.add('C2', 'C1206', {'1': '+5V', '2': 'GND'}, '22uF', (56.6, 82.0, 90, 'F'), 'Netzteil')
+    B.add('C3', 'CPOL', {'1': 'V5_RAW', '2': 'GND'}, '100uF/10V', (58.6, 68.2, 0, 'F'), 'Netzteil')
 
-    # ---------------- Basis-SELV: TLC5925 (12 TLP LEDs), ADC, Wächter, Isolator Seite 2  (alles 5 V)
+    # ---------------- Ausgabe: TLC5925 zieht den Zündstrom (12 mA je Kanal) aus den Gates
     B.add('U2', 'TLC5925', dict({'2': 'B_MOSI', '3': 'B_SCK', '4': 'B_LATCH', '21': 'OE_N', '23': 'REXT_B',
-                                 '24': '+5V', '1': 'GND'}, **{str(5 + i): f'LEDK{i+1}' for i in range(12)}),
-          'TLC5925', (60.6, 66.6, 270, 'F'), 'Ausgabe')
-    B.add('R1', 'R0603', {'1': 'REXT_B', '2': 'GND'}, '1.8k', (55.4, 70.8, 0, 'F'), 'Ausgabe')
-    B.add('R2', 'R0603', {'1': '+5V', '2': 'OE_N'}, '10k', (67.8, 69.2, 0, 'F'), 'Ausgabe')
-    B.add('C1', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (63.6, 62.8, 0, 'F'), 'Ausgabe')
-    B.add('U6', 'MCP3202', {'1': 'B_CS_ADC', '2': 'I_RAW', '3': 'GND', '4': 'GND', '8': '+5V', '7': 'B_SCK',
-                            '6': 'B_MISO', '5': 'B_MOSI'}, 'MCP3202', (58.0, 84.0, 0, 'B'), 'Messung')
-    B.add('C5', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (57.6, 84.55, 180, 'F'), 'Messung')
+                                 '24': '+5V', '1': 'GND'}, **{str(5 + i): f'GD{i+1}' for i in range(12)}),
+          'TLC5925', (48.0, 52.5, 270, 'F'), 'Ausgabe')
+    B.add('R1', 'R0603', {'1': 'REXT_B', '2': 'GND'}, '1.8k', (43.0, 57.6, 0, 'F'), 'Ausgabe')
+    B.add('R2', 'R0603', {'1': '+5V', '2': 'OE_N'}, '10k', (64.6, 76.0, 0, 'F'), 'Ausgabe')
+    B.add('C1', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (53.4, 57.6, 0, 'F'), 'Ausgabe')
+    # ---------------- Wächter: fehlen die LATCH-Impulse, sperrt /OE -> kein Zündstrom -> alle Triacs aus
     B.add('U7', 'LVC1G123', {'1': 'B_LATCH', '2': '+5V', '3': '+5V', '4': 'GND', '8': '+5V', '7': 'WD_RC', '6': 'WD_C',
-                             '5': 'WD_Q'}, 'Wächter', (64.9, 84.1, 180, 'B'), 'Wächter')
-    B.add('R7', 'R0603', {'1': '+5V', '2': 'WD_RC'}, '470k', (63.2, 82.1, 180, 'B'), 'Wächter')
-    B.add('C7', 'C0603', {'1': 'WD_C', '2': 'WD_RC'}, '1uF', (61.6, 84.0, 90, 'B'), 'Wächter', lcsc='C15849')
-    B.add('U8', 'LVC1G04', {'2': 'WD_Q', '4': 'OE_N', '5': '+5V', '3': 'GND'}, '', (67.8, 64.0, 0, 'F'), 'Wächter')
-    B.add('C8', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (67.8, 66.6, 0, 'F'), 'Wächter')
-    # Isolator ISO7762: Seite 1 (rechts) = KNX-Insel, Seite 2 (links) = Basis-SELV
+                             '5': 'WD_Q'}, 'Wächter', (61.6, 81.4, 0, 'F'), 'Wächter')
+    B.add('R7', 'R0603', {'1': '+5V', '2': 'WD_RC'}, '470k', (61.6, 84.6, 0, 'F'), 'Wächter')
+    B.add('C7', 'C0603', {'1': 'WD_C', '2': 'WD_RC'}, '1uF', (64.9, 82.0, 90, 'F'), 'Wächter', lcsc='C15849')
+    B.add('U8', 'LVC1G04', {'2': 'WD_Q', '4': 'OE_N', '5': '+5V', '3': 'GND'}, '', (61.4, 77.2, 0, 'F'), 'Wächter')
+    B.add('C8', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (61.4, 74.9, 0, 'F'), 'Wächter')
+    # Isolator ISO7762: Seite 1 (rechts) = KNX-Insel, Seite 2 (links) = Basis-Logik auf Ux-Potential
     # Pinbelegung nach TI-Datenblatt SLLSER1: 1 VCC1, 2-5 INA-IND, 6 OUTE, 7 OUTF, 8 GND1,
     # 9 GND2, 10 INF, 11 INE, 12-15 OUTD-OUTA, 16 VCC2.  Kanäle: A LATCH, B SCK, C MOSI, D CS_ADC (-> Basis),
     # F MISO, E Rückmeldung /OE (<- Basis; F_IRQ low = Ausgänge freigegeben, high = gesperrt oder Basis ohne 5 V)
@@ -284,8 +295,8 @@ def base_board():
                             '16': '+5V', '15': 'B_LATCH', '14': 'B_SCK', '13': 'B_MOSI', '12': 'B_CS_ADC', '11': 'OE_N',
                             '10': 'B_MISO', '9': 'GND'},
           'ISO7762DW', (72.6, 80.0, 180, 'F'), 'Isolator')
-    B.add('C6', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (66.0, 84.6, 0, 'F'), 'Isolator')
-    B.add('C9', 'C0603', {'1': 'F_3V3', '2': 'GNDK'}, '100nF', (77.2, 84.6, 0, 'B'), 'KNX-Insel')
+    B.add('C6', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (65.0, 84.8, 0, 'F'), 'Isolator')
+    B.add('C9', 'C0603', {'1': 'F_3V3', '2': 'GNDK'}, '100nF', (77.3, 72.3, 90, 'F'), 'KNX-Insel')
 
     # ---------------- KNX-Insel (SELV, KNX-Seite): X1, KNX-Klemme, 1-Wire, Kennung
     B.add('J5', 'HDR2x7', {'1': 'KNX_P', '2': 'KNX_N', '3': 'GNDK', '4': 'GNDK', '5': 'F_5V', '6': 'F_3V3',
@@ -293,19 +304,21 @@ def base_board():
                            '13': 'OW_IO', '14': 'BASE_ID'}, 'X1 zur Controllerfront', (80.0, 68.0, 90, 'F'), 'KNX-Insel')
     B.add('J7', 'KNX', {'1': 'KNX_P', '2': 'KNX_N'}, 'KNX', (85.3, 79.6, 0, 'F'), 'KNX-Insel')
     B.add('J6', 'WAGO3', {'1': 'OW_VDD', '2': 'OW_IO', '3': 'GNDK'}, '1-Wire VDD/DQ/GND', (98.0, H, 180, 'F'), 'KNX-Insel')
-    B.add('U4', 'ESD2', {'1': 'OW_IO', '2': 'OW_VDD', '3': 'GNDK'}, '', (96.25, 77.5, 270, 'B'), 'KNX-Insel')
-    B.add('R6', 'R0603', {'1': 'F_3V3', '2': 'OW_VDD'}, '47R', (97.6, 72.2, 270, 'B'), 'KNX-Insel')
-    B.add('R8', 'R0603', {'1': 'BASE_ID', '2': 'GNDK'}, '10k', (98.8, 66.4, 90, 'F'), 'KNX-Insel')
+    B.add('U4', 'ESD2', {'1': 'OW_IO', '2': 'OW_VDD', '3': 'GNDK'}, '', (99.3, 67.1, 90, 'F'), 'KNX-Insel')
+    B.add('R6', 'R0402', {'1': 'F_3V3', '2': 'OW_VDD'}, '47R', (97.45, 67.9, 270, 'F'), 'KNX-Insel')
+    B.add('R8', 'R0402', {'1': 'GNDK', '2': 'BASE_ID'}, '10k', (97.45, 65.7, 270, 'F'), 'KNX-Insel')
 
     for n in B.nets():
-        if n in ('UX_IN', 'UX_FU', 'UX_F', 'NX', 'SS_LED') or n.startswith('OUT') or n.startswith('DCP'):
-            hv[n] = 'HV'
+        if n == 'NX' or n.startswith('OUT'):
+            hv[n] = 'HV'              # volle Ventilspannung gegen die übrige Basis
+        elif n in ('UX_IN', 'UX_FU', 'UX_F'):
+            hv[n] = 'UX'              # Laststrom, gleiches Potential wie die Logik
         elif n in ('L_IN', 'N_IN', 'L_F'):
             hv[n] = 'NETZ'
-        elif n[:3] in ('DCN', 'SRC', 'SS_') or (n[0] in 'GXY' and n[1:].isdigit()):
-            hv[n] = 'FLOAT'
         elif n in ('KNX_P', 'KNX_N', 'GNDK', 'F_5V', 'F_3V3', 'OW_IO', 'OW_VDD', 'BASE_ID') or n.startswith('F_'):
             hv[n] = 'KNX'
+        elif n in ('+5V', 'GND', 'V5_RAW'):
+            hv[n] = 'PWR'
         else:
             hv[n] = 'Default'
     return B

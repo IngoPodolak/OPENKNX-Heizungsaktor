@@ -1,4 +1,5 @@
-"""Unabhängige Abstandsmessung: kleinster Kupferabstand zwischen Netzgruppen (je Lage), inkl. Zonenfüllung."""
+"""Unabhängige Abstandsmessung: kleinster Kupferabstand zwischen Netzgruppen (je Lage), inkl. Zonenfüllung.
+Aufruf: python3 abstand.py ../leistung/HZA12_Base.kicad_pcb"""
 import sys, json, pcbnew, itertools
 from shapely.geometry import Polygon, Point, LineString
 from shapely.ops import unary_union
@@ -57,48 +58,16 @@ def mind(A, Bq, lab, top=4):
                     q = nearest_points(g1, g2)[0]
                     res.append((round(d, 2), 'F' if l == F else 'B', n1, n2, round(q.x, 1), round(q.y, 1)))
     res.sort(); print(lab); [print('   ', r) for r in res[:top]]
-mode = sys.argv[2] if len(sys.argv) > 2 else 'base'
-if mode == 'base':
-    hv = lambda n: nc(n) in ('HV', 'FLOAT', 'NETZ'); lv = lambda n: nc(n) in ('Default', 'KNX') and not n.startswith('NC_')
-    mind(hv, lv, 'Netz/Ux  <->  Kleinspannung (Soll 8 mm; in Bauteilen deren Gehäuseabstand)', 8)
-    mind(lambda n: nc(n) == 'NETZ', lambda n: nc(n) in ('HV', 'FLOAT'), 'L/N  <->  Ux/Kanäle (Regel 4 mm)', 5)
-    mind(lambda n: nc(n) == 'KNX', lambda n: nc(n) == 'Default' and not n.startswith('NC_'), 'KNX  <->  Basis-Kleinspannung (Regel 2 mm)', 5)
-    def ch(n):
-        import re
-        m = re.match(r'(OUT|DCP|DCN|SRC|G|X|Y)(\d+)$', n); return int(m.group(2)) if m else None
-    res = []
-    for l in (F, B):
-        items = [(n, g) for n, g in U[l].items() if nc(n) in ('HV', 'FLOAT')]
-        for (n1, g1), (n2, g2) in itertools.combinations(items, 2):
-            c1, c2 = ch(n1), ch(n2)
-            if c1 is not None and c1 == c2: continue        # innerhalb eines Kanals getrennt bewertet
-            d = g1.distance(g2)
-            if d < 3: res.append((round(d, 2), 'F' if l == F else 'B', n1, n2))
-    res.sort(); print('Kanal <-> Nachbarkanal / Ux / Nx (Funktionsisolierung)'); [print('   ', r) for r in res[:8]]
-    res = []
-    for l in (F, B):
-        items = [(n, g) for n, g in U[l].items() if nc(n) in ('HV', 'FLOAT') and ch(n) == 1]
-        for (n1, g1), (n2, g2) in itertools.combinations(items, 2):
-            res.append((round(g1.distance(g2), 2), n1, n2))
-    res.sort(); print('innerhalb Kanal 1'); [print('   ', r) for r in res[:8]]
-    for n in ('UX_IN', 'UX_FU', 'UX_F', 'NX', 'OUT1', 'OUT7', 'DCP1', 'DCN1', 'SRC1', 'L_IN', 'N_IN', 'L_F', '+5V', 'V5_RAW', 'KNX_P', 'KNX_N'):
-        print('  Breite', n, sorted(W.get(n, [])))
-if mode == 'hv':
-    import re
-    from shapely.ops import nearest_points
-    def kind(n):
-        m = re.match(r'(DCN|SRC|G|X|Y)(\d+)$', n)
-        if m: return ('FL', int(m.group(2)))
-        if n in ('UX_IN', 'UX_FU', 'UX_F'): return ('UX', 0)
-        return ('HV', n)
-    res = []
-    for l in (F, B):
-        items = [(n, g) for n, g in U[l].items() if nc(n) in ('HV', 'FLOAT')]
-        for (n1, g1), (n2, g2) in itertools.combinations(items, 2):
-            k1, k2 = kind(n1), kind(n2)
-            if k1 == k2: continue
-            d = g1.distance(g2)
-            if d < float(sys.argv[3]):
-                q = nearest_points(g1, g2)[0]
-                res.append((round(d, 2), 'F' if l == F else 'B', n1, n2, round(q.x, 2), round(q.y, 2)))
-    res.sort(); print(len(res)); [print('   ', r) for r in res]
+# Grundplatine v2.0 (Triac): die Logik liegt auf Ux-Potential.
+#   KNX   = KNX-Insel (SELV)                -> 8 mm zu allem anderen (ausser im Isolator U5)
+#   NETZ  = Netzteil-Eingang L/N            -> 6 mm zu allem anderen
+#   HV    = Nx und die Abgänge              -> 1,5 mm zu allem anderen und untereinander (Klemmenraster 1,6 mm)
+#   UX_IN <-> NX (vor der Sicherung)        -> 2 mm
+real = lambda n: not n.startswith('NC_')
+mind(lambda n: nc(n) == 'KNX', lambda n: nc(n) != 'KNX' and real(n), 'KNX-Insel  <->  alles andere (Soll 8 mm; im Isolator U5 dessen Gehäuseabstand)', 6)
+mind(lambda n: nc(n) == 'NETZ', lambda n: nc(n) != 'NETZ' and real(n), 'Netzteil-Eingang L/N  <->  alles andere (Soll 6 mm)', 4)
+mind(lambda n: nc(n) == 'HV', lambda n: nc(n) != 'HV' and real(n), 'Nx/Abgänge  <->  Logik und Ux (Soll 1,5 mm)', 6)
+mind(lambda n: nc(n) == 'HV', lambda n: nc(n) == 'HV', 'Abgang <-> Abgang / Nx (Soll 1,5 mm)', 4)
+mind(lambda n: n == 'UX_IN', lambda n: n == 'NX', 'Ux-Zuleitung vor der Sicherung  <->  Nx (Soll 2 mm; Klemmenraster 1,6 mm)', 3)
+for n in ('UX_IN', 'UX_FU', 'UX_F', 'NX', 'OUT1', 'OUT2', 'L_IN', 'N_IN', 'L_F', '+5V', 'V5_RAW', 'KNX_P', 'KNX_N'):
+    print('  Breite', n, sorted(W.get(n, [])))
