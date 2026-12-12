@@ -25,7 +25,9 @@ Die Grundplatine liegt im Betrieb auf Ux-Potential – erst `sicherheit.md` lese
 5. Überstrom bei 24 V AC: Last über 2,5 A an einem Kanal → Firmware muss abschalten.
 6. Erst danach Ux = 230 V, zuerst mit einem Antrieb. Prüfen, dass ein einzelner 230-V-Antrieb sauber ein- und ausschaltet (kleiner Laststrom).
 
-## Stand der Prüfung (v2.0, 12.12.2026)
+## Stand der Prüfung (Grundplatine v2.1, Front v2.0, 12.12.2026)
+Nach dem Wechsel von U6 auf SOIC-8 wurde die Grundplatine neu verlegt; alle unten genannten Prüfungen wurden wiederholt (gleiche Ergebnisse, kleinster Abstand Nx zur Logik jetzt 1,52 mm bei Soll 1,5 mm).
+
 - KiCad-Regelprüfung ohne Fehler, alle Netze verbunden, jedes Pad stimmt mit `design.py` überein (`gen/abgleich.py`).
 - Abstände nachgemessen (`gen/abstand.py`): KNX-Insel 8,0 mm, L/N 7,25 mm, Nx/Abgänge 1,6 mm.
 - Pinbelegungen gegen Datenblätter geprüft: ISO7762, BT137S (1 = T1, 2/Fahne = T2, 3 = Gate), TLC5925, MCP3202, MCP6002, 74LVC1G123, HLK-2M05.

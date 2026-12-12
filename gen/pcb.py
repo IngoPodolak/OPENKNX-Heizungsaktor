@@ -372,7 +372,7 @@ def base_extra(board, nets):
         t.SetTextThickness(MM(size * 0.15))
         t.SetLayer(layer)
         board.Add(t)
-    txt('HZA-12 Basis v2.0', 32.0, 59.6, 1.2)
+    txt('HZA-12 Basis v2.1', 32.0, 59.6, 1.2)
     txt('ACHTUNG: ganze Platine auf Ux-Potential', 36.0, 61.4, 0.9)
     txt('KNX/SELV', 90.0, 70.2, 0.8)
     for k, x in enumerate(design.OUT_X):

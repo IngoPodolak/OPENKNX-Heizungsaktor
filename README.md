@@ -8,7 +8,9 @@ KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantrie
 
 > **v2.0 (12.12.2026):** Grundplatine mit **Triac-Ausgängen** wie bei gekauften Heizungsaktoren – deutlich weniger Bauteile, nur noch einseitige SMD-Bestückung. Die MOSFET-Fassung ist im Branch `v1.2-mosfet` erhalten.
 
-> **Status:** Entwurf v2.0 – noch nicht als Muster gebaut. KNX-Firmware 0.1 liegt vor, ist aber auf dem Gerät noch nicht erprobt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
+> **v2.1 (12.12.2026):** Messwandler U6 im SOIC-8 statt MSOP-8 (Lieferbarkeit); Grundplatine neu verlegt, sonst unverändert.
+>
+> **Status:** Entwurf v2.1 – noch nicht als Muster gebaut. KNX-Firmware 0.1 liegt vor, ist aber auf dem Gerät noch nicht erprobt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
 > ⚠️ 230-V-Gerät: Aufbau, Prüfung und Einbau nur durch eine Elektrofachkraft. Prototyp ohne Zulassung.
 
 ## Eckdaten

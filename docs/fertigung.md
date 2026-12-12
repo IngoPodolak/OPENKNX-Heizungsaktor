@@ -5,7 +5,7 @@
 - Handbestückung: WAGO-Klemmen, Sicherungshalter TR5 mit Sicherung 4 A **flink**, Varistoren, HLK-2M05, Stiftleisten 2 × 7, KNX-Klemme, NanoBCU; dazu ein 14-poliges Flachbandkabel mit IDC-Buchsen (ca. 45 mm).
 - Bei Teilen ohne LCSC-Nummer in der BOM (z. B. ISO7762, MCP3202, MCP6002, 74LVC1G123, Messwiderstand 50 mΩ, 200 kΩ, 10 nF, Ferritperle L1, Elko, SMD-Sicherung, Taster) bitte im JLC-Katalog ein passendes Teil wählen. Die eingetragenen Nummern für Widerstände/Kondensatoren sind gängige Basic-Teile – kurz gegenprüfen.
 
-- **Bauformen genau nehmen:** BT137S-600D (DPAK), ISO7762DWR (ohne „F“), SN74LVC1G123DCTR (SM8), MCP3202-CI/MS, MCP6002-I/SN, Messwiderstand 50 mΩ 1 % 2512 (mindestens 1 W), Ferritperle 1206 ≥ 1,5 A (z. B. BLM31PG121SN1L, ersatzweise 0-Ω-Brücke).
+- **Bauformen genau nehmen:** BT137S-600D (DPAK), ISO7762DWR (ohne „F“), SN74LVC1G123DCTR (SM8), MCP3202-CI/SN (SOIC-8), MCP6002-I/SN, Messwiderstand 50 mΩ 1 % 2512 (mindestens 1 W), Ferritperle 1206 ≥ 1,5 A (z. B. BLM31PG121SN1L, ersatzweise 0-Ω-Brücke).
 - **Optik der Familie:** Lötstopplack **schwarz**, Bestückungsdruck **weiß** auswählen.
 - Dateien je Platine in `fertigung/<Platine>/`:
   - `*_gerber_JLCPCB.zip` – direkt hochladen

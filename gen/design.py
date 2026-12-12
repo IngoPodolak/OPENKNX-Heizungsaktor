@@ -137,7 +137,7 @@ pt('ISO7762', 'U', [('1', 'VCC1', 'L'), ('2', 'INA', 'L'), ('3', 'INB', 'L'), ('
    'HZA:SOIC-16W_7.5x10.3mm_P1.27mm_8mm', 'ISO7762DW', 'TI ISO7762DWR 6-Kanal-Digitalisolator 4/2, verstärkt (ohne F)', 'C5216456')
 pt('MCP3202', 'U', [('1', '~CS', 'L'), ('2', 'CH0', 'L'), ('3', 'CH1', 'L'), ('4', 'VSS', 'L'),
                     ('8', 'VDD', 'R'), ('7', 'CLK', 'R'), ('6', 'DOUT', 'R'), ('5', 'DIN', 'R')],
-   'Package_SO:MSOP-8_3x3mm_P0.65mm', 'MCP3202-CI/MS', 'Microchip MCP3202-CI/MS 12-bit ADC 2 Kanäle SPI', 'C184632')
+   'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'MCP3202-CI/SN', 'Microchip MCP3202-CI/SN 12-bit ADC 2 Kanäle SPI (SOIC-8)', 'C56997')
 pt('LVC1G123', 'U', [('1', '~A', 'L'), ('2', 'B', 'L'), ('3', '~CLR', 'L'), ('4', 'GND', 'L'),
                      ('8', 'VCC', 'R'), ('7', 'RCext', 'R'), ('6', 'Cext', 'R'), ('5', 'Q', 'R')],
    'Package_SO:SSOP-8_2.95x2.8mm_P0.65mm', 'SN74LVC1G123DCT', 'TI SN74LVC1G123DCT (LCSC: 74LVC1G123DCTTE4) retriggerbares Monoflop (Wächter), Gehäuse SM8/DCT', 'C2652523')
@@ -250,8 +250,8 @@ def base_board():
     B.add('R42', 'R0603', {'1': 'I_GROB_A', '2': 'I_GROB'}, '1k', (56.6, 62.0, 0, 'F'), g)
     B.add('C32', 'C0603', {'1': 'I_GROB', '2': 'GND'}, '10nF', (56.6, 63.8, 0, 'F'), g)
     B.add('U6', 'MCP3202', {'1': 'B_CS_ADC', '2': 'I_FINE', '3': 'I_GROB', '4': 'GND', '8': '+5V', '7': 'B_SCK',
-                            '6': 'B_MISO', '5': 'B_MOSI'}, 'MCP3202', (61.5, 60.5, 0, 'F'), g)
-    B.add('C5', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (61.5, 57.4, 0, 'F'), g)
+                            '6': 'B_MISO', '5': 'B_MOSI'}, 'MCP3202', (62.3, 60.9, 0, 'F'), g)
+    B.add('C5', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (62.3, 56.9, 0, 'F'), g)
 
     # ---------------- 12 Triac-Kanäle: T1 = UX_F (= +5 V), T2/Kühlfahne = Abgang, Gate über 150 Ω an den TLC5925
     for i in range(12):

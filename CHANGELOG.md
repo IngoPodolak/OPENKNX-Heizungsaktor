@@ -1,5 +1,8 @@
 # Änderungen
 
+## v2.1 – 12.12.2026 (Grundplatine)
+- **Messwandler U6 im SOIC-8** (MCP3202-CI/SN, C56997) statt MSOP-8: Die MSOP-Ausführung war bei JLCPCB nicht lieferbar. Schaltung und Firmware unverändert; Grundplatine neu verlegt und geprüft. Frontplatine unverändert.
+
 ## Firmware 0.1 – 12.12.2026
 - **KNX-Firmware auf Basis von OpenKNX** (`firmware/openknx/`) mit ETS-Applikation: je Kanal Stellwert (PWM) oder Schalten, Ventilart, Sperre, Notwert, Rückmeldungen, Antriebserkennung über den Summenstrom; dazu Ventilschutz, Sommerbetrieb, Wärmeanforderung, Überstromschutz und Handbetrieb an der Front.
 - Release-Paket im OpenKNX-Format (`firmware/HZA-12-Heizungsaktor-0.1.0.zip`).

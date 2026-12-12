@@ -25,7 +25,7 @@ Die Grundplatine enthält Frässchlitze – sie stehen in den Gerber-Daten, nich
 
 - **Die Stücklisten enthalten die JLCPCB-Teilenummern** – nach dem Hochladen ordnet JLCPCB die Teile selbst zu. Bitte die Liste einmal durchlesen: Passt die angezeigte Beschreibung zu Wert und Bauform in der Spalte „Comment“?
 - **Alle Teile haben eine Nummer.** Die Sicherung F2 muss eine 2410-Sicherung (6,1 × 2,5 mm) für **250 V AC**, 0,5 A träge sein (C136377, Ersatz C1972859) – die verbreiteten 2410-Typen für 125 V sind hier falsch, und die Littelfuse-Reihe 443 ist zu lang für den Platz.
-- Ist ein Teil nicht auf Lager („Fehlbetrag“), bietet JLCPCB Vorbestellung an, oder man wählt einen gleichwertigen Typ **in derselben Bauform**. Bekannte Ausweichnummern: MCP3202 (U6) C627069 statt C184632 (gleicher Baustein auf Rolle), Elko C3 C72473 statt C3347. Zuletzt knapp: MCP3202 und ISO7762DWR (C5216456).
+- Ist ein Teil nicht auf Lager („Fehlbetrag“), bietet JLCPCB Vorbestellung an, oder man wählt einen gleichwertigen Typ **in derselben Bauform**. Bekannte Ausweichnummer: Elko C3 C72473 statt C3347. Zuletzt knapp: ISO7762DWR (C5216456). Der Messwandler U6 sitzt seit v2.1 im SOIC-8 (C56997), weil die MSOP-Ausführung nicht lieferbar war.
 - **Drehwinkel:** Die CPL-Dateien sind mit der üblichen Korrekturtabelle (JLCKicadTools) auf die JLCPCB-Zählweise umgerechnet. Trotzdem in der Vorschau bei jedem IC, den Triacs, LEDs und dem Elko Pin 1 bzw. die Polung ansehen und beim Bestellen **„Confirm Parts Placement“** auswählen – dann prüft JLCPCB die Lage und fragt bei Unklarheiten nach.
 - **Bauformen genau nehmen** – siehe `docs/offene-punkte.md`, Punkt 1.
 
