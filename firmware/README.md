@@ -1,6 +1,8 @@
 # Firmware
 
-Folgt. Nach der Designrichtlinie (4. Fassung) gibt es **eine** Firmware, sie läuft auf dem RP2040 der Controllerfront:
+**Zum Testen des ersten Musters:** [`testfirmware/`](testfirmware/) – fertige Datei `hza12_test.uf2`, ohne KNX (Taster, Lichtpunkte, Kanäle, Strommessung, Wächter, 1-Wire).
+
+Die KNX-Firmware folgt. Nach der Designrichtlinie (4. Fassung) gibt es **eine** Firmware, sie läuft auf dem RP2040 der Controllerfront:
 - OpenKNX-Stack (OGM-Common) mit NanoBCU, ETS-Applikation Heizungsaktor (siehe `docs/konzept.md`). Ein fertiges OpenKNX-Modul für Heizungsaktoren ist nicht bekannt – die Kanallogik (PWM, Ventilschutz, Diagnose) wird ein eigenes Modul; Logik- und 1-Wire-Modul können übernommen werden.
 - PWM der Stellantriebe in Software (Zykluszeit Minuten, Raster 100 ms), Kanäle zeitversetzt für die Diagnose.
 - Anzeige über die RGB-Kette (14 Lichtpunkte), Taster über 2 × 74HC165, 1-Wire über DS2484 (kompatibel zum OpenKNX-OneWire-Modul).
