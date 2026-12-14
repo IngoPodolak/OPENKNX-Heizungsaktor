@@ -1,39 +1,69 @@
-# Gehäuse (3D-Druck)
+# Gehäuse HZA-12
 
-Aufbau nach der gemeinsamen Gehäusevorgabe der Designrichtlinie (Abschnitt „Gehäuse“): gleiche Höhen wie LED-Dimmer und Schaltaktor, Klemmenblende, runde Tastenkappen. Nach dem ersten Prototyp sind noch Anpassungen am Gehäuse möglich.
+Hutschienengehäuse 6 TE (105 mm breit, 90 mm hoch, 60,8 mm tief), schwarz mit weißer Schrift und roten Akzenten. Es folgt der gemeinsamen Vorgabe der Gerätefamilie ([Designrichtlinie, Abschnitt 3.1](../common/designrichtlinie.md)) und wird mit demselben Generator erzeugt wie die Gehäuse der anderen Geräte.
 
-![Gehäuse](../docs/bilder/gehaeuse/01_Gesamt_vorn.png)
+<p align="center">
+<img src="bilder/HZA-12_vorn.png" alt="Frontansicht" width="560"><br>
+<img src="bilder/HZA-12_schraeg.png" alt="Ansicht schräg" width="400"> <img src="bilder/HZA-12_explosion.png" alt="Explosionsdarstellung" width="400">
+</p>
 
-## Höhen (über der Hutschienen-Auflage)
-| | mm |
-|---|---|
-| Unterkante Basisplatine | 22,0 |
-| Oberkante WAGO-Klemmen = Oberfläche Klemmenblende | 39,95 |
-| Schulter (Unterkante Frontteil) | 44,0 |
-| Unterkante Frontplatine (24 mm über der Basis, seit 14.12.2026) | 47,6 |
-| Frontfläche (Oberkante Magnetkappe) | 60,8 |
+Oben die Abgänge, unten die Eingänge (Netz, KNX und weitere Klemmen). Die Platine ist überall abgedeckt; frei sind nur die Hebel der Klemmen, der KNX-Stecker und die Bedienelemente.
 
 ## Aufbau
-- Material **schwarzes** PETG oder ASA; Beschriftung in **Weiß** als zweite Farbe, 0,2 mm Schicht, 4 Wände.
-- **Unterteil:** fester Haken oben + federnde Zunge unten für die Hutschiene; 2 Senkbohrungen für Aufputz (zuerst Unterteil an die Wand, dann Elektronik einsetzen). Basisplatine liegt auf Randleisten.
-- **Oberteil:** 4 × M2,5-Blechschrauben seitlich ins Unterteil; Niederhalter halten die Basis. Frontplatine (Universal-Front, 101 × 36 mm) wird an 2 Domen von hinten verschraubt und steckt mit X1 direkt auf der Basis (seit v1.2, kein Flachbandkabel). Oben und unten ist das Oberteil über den Klemmen offen; die Außenwand hat je Klemmenleiste eine Leitereinführung.
-- **Klemmenblenden (oben/unten):** eigene Druckteile, 1,6 mm, flach gedruckt (Schrift oben). Sie liegen auf Leisten im Oberteil, decken die Basisplatine ab; nur die WAGO-Klemmen und der KNX-Stecker schauen heraus. Die Hebel lassen sich ganz aufschwenken. Beschriftung direkt an den Klemmen (A/N je Abgang, unten von links 0V/DQ/3V3, KNX, L L N N, Nx Nx Ux Ux). Rechts neben dem KNX-Stecker eine Griffmulde zum Abziehen. Einsetzen vor dem Aufsetzen der Kappe; sie werden vom Frontteil gehalten.
-- **Tasten:** 13 runde Tastenkappen (Ø 4,4 mm, gedruckt kopfüber), im Frontdeckel geführt, Kragen unter dem Deckel; der Stößel drückt direkt auf den SMD-Taster. Keine Federzungen. Vor dem Einsetzen der Frontplatine von innen einlegen.
-- **Lichtpunkte:** 14 Fenster Ø 2,2 mm (bei Bedarf mit klarem Filament füllen).
-- **Servicefeld links:** PROG-LED, PROG-Taster (Stift), USB-C nach vorne, BOOT und RESET (Stift).
-- **Magnetkappe:** 4 Magnete Ø 6 × 2 mm in die Kappe, 4 Stahlscheiben Ø 8 × 1 mm in die Vertiefungen des Oberteils kleben. Die Kappe hat Öffnungen für Tasten, Lichtpunkte und USB-C.
 
-## Dateien (`gehaeuse/`)
+| Teil | Aufgabe |
+|---|---|
+| Unterteil | Wanne mit Hutschienennut (TH35), fester Haken oben, Auflageleisten für die Basisplatine |
+| Riegel | unten in der Führung des Unterteils; zwei Federarme drücken ihn auf die Schiene. Zum Abnehmen am Griff mit dem Finger nach unten ziehen, ohne Werkzeug |
+| Klemmenblende oben/unten | rastet seitlich ein, hält die Basis und deckt sie ab. Offen nur über den Hebeln der Klemmen (hinterer Teil der Klemme bleibt bedeckt) und über dem KNX-Stecker |
+| Frontkappe | Wanne über der Controllerfront, rastet seitlich ein; Lichtfenster, Tasten, USB-C, BOOT und RESET |
+| Tasten | runde Stößel mit Kragen, in der Kappe geführt, drücken direkt auf die Taster der Front; PROG rot |
+
+- **KNX-Stecker:** Pole nebeneinander (rot +, schwarz −), Leitung von unten. Der Stecker wird von vorne aufgesteckt; die Öffnung ist nur 0,3 mm größer. Zum Lösen mit einem kleinen Schraubendreher über den Schlitz anheben.
+- Ventilausgänge als Polpaare: über dem linken Pol die Kanalnummer, über dem rechten „N“, darüber ein Steg über beide Pole.
+- 1-Wire-Klemme links neben dem KNX-Stecker.
+- Montage: Basis ins Unterteil legen, Klemmenblenden einrasten, Front auf X1 stecken, Tasten in die Kappe legen, Kappe aufrasten. Riegel vorher von unten einschieben.
+
+## Druck
+
+Ohne Stützmaterial; nur kurze Brücken (Hutschienennut, Riegelführung).
+
+- **Material:** PETG oder ASA, bei 230-V-Geräten besser PC-FR (UL 94 V-0). Kein PLA.
+- **Lage:** Kappe und Blenden mit der Sichtseite auf dem Bett (die STL liegen schon richtig), Unterteil mit dem Rücken, Riegel flach, Tasten stehend.
+- **Schrift:** 0,6 mm tief eingelegt (3 Schichten à 0,2 mm). Für den Mehrfarbdruck Grundteil und Schriftteile als **ein** Objekt mit mehreren Teilen laden (Positionen passen zueinander), Teilen die Farben zuweisen. Ohne Mehrfarbdrucker die Schriftteile weglassen und die Vertiefungen mit weißem Lackstift füllen.
+- Schicht 0,2 mm, 3 Wände, 20 % Füllung; Riegel und Rastarme mit 100 % Füllung.
+
+| Datei | Teil | Größe in mm |
+|---|---|---|
+| `stl/HZA-12_blende_oben.stl` | Klemmenblende oben schwarz (Sichtseite aufs Bett) | 105 × 28 × 20,2 |
+| `stl/HZA-12_blende_oben_weiss.stl` | Schrift weiß oben | 84 × 11 × 0,6 |
+| `stl/HZA-12_blende_unten.stl` | Klemmenblende unten schwarz (Sichtseite aufs Bett) | 105 × 21 × 20,2 |
+| `stl/HZA-12_blende_unten_rot.stl` | „KNX“ rot | 6 × 2 × 0,6 |
+| `stl/HZA-12_blende_unten_weiss.stl` | Schrift weiß unten | 94 × 8 × 0,6 |
+| `stl/HZA-12_kappe.stl` | Frontkappe schwarz (Front aufs Bett) | 105 × 41 × 27,8 |
+| `stl/HZA-12_kappe_rot.stl` | Akzente rot der Frontkappe (Kürzel, RESET) | 54 × 24 × 0,6 |
+| `stl/HZA-12_kappe_weiss.stl` | Schrift weiß der Frontkappe | 96 × 33 × 0,6 |
+| `stl/HZA-12_riegel.stl` | Riegel für die Hutschiene | 20 × 37 × 6,7 |
+| `stl/HZA-12_taste_prog_rot.stl` | PROG-Taste rot (stehend) | 6 × 6 × 9,9 |
+| `stl/HZA-12_tasten.stl` | 12 Kanaltasten und HAND, einzeln (stehend) | 84 × 18 × 9,9 |
+| `stl/HZA-12_unterteil.stl` | Unterteil (Rücken aufs Bett) | 105 × 90 × 42,0 |
+
+**Vor dem ersten Druck prüfen:** Die Länge der Tasten geht davon aus, dass die Oberkante der Taster 2,0 mm über der Frontplatine liegt; bei anderen Tastern ändert sich der Druckpunkt. Rastarme und Riegel sind noch nicht erprobt – nach dem ersten Muster ggf. Maße in `common/werkzeuge/gehaeuse.py` anpassen.
+
+## Dateien und Erzeugung
+
 | Datei | Inhalt |
 |---|---|
-| `HZA12_Gehaeuse.scad` | Parametrische Quelle (erzeugt von `gen/housing.py`); Vorschauteile `vorschau_offen`, `schnitt2d_klemme`, `schnitt2d_taste` |
-| `stl/HZA12_oberteil.stl` | Oberteil |
-| `stl/HZA12_unterteil.stl` | Unterteil mit Hutschienenclip und Aufputzbohrungen |
-| `stl/HZA12_blende_unten.stl`, `stl/HZA12_blende_oben.stl` + `stl/HZA12_blende_schrift.stl` | Klemmenblenden schwarz + Beschriftung weiß |
-| `stl/HZA12_kappe.stl` + `stl/HZA12_kappe_schrift.stl` | Magnetkappe schwarz + Beschriftung weiß |
-| `stl/HZA12_tasten.stl` | 13 Tastenkappen (in Einbaulage; zum Drucken umdrehen) |
-| `klemmen.json` | Klemmen- und Bauteilpositionen aus den Platinen |
+| `gehaeuse.json` | Gerätedaten: Breite, Klemmengruppen und Beschriftung, Titelzeile |
+| `HZA-12_Gehaeuse.scad` | zusammengebaute Ansicht |
+| `HZA-12_Gehaeuse_Explosion.scad` | Explosionsdarstellung |
+| `HZA-12_Gehaeuse_Druck.scad` | alle Druckteile, Auswahl mit `-D 'teil="kappe"'` |
+| `stl/` | fertige Druckdateien |
+| `bilder/` | Ansichten |
 
-Ohne Mehrfarbdrucker: Schrift-STL weglassen, Vertiefungen mit weißem Lackstift ausfüllen.
+```
+python3 common/werkzeuge/gehaeuse.py gehaeuse/gehaeuse.json --rot --bilder
+openscad -D 'teil="kappe"' -o gehaeuse/stl/HZA-12_kappe.stl gehaeuse/HZA-12_Gehaeuse_Druck.scad
+```
 
-Weitere Ansichten: `docs/bilder/gehaeuse/`.
+Benötigt KiCad 7 (pcbnew für Python) und OpenSCAD 2021 oder neuer, für die Bilder zusätzlich `xvfb-run` und Pillow. Lagen von Klemmen, Sicherungen, Leuchten und Tastern kommen direkt aus den Platinen; nach einer Änderung der Platine das Gehäuse neu erzeugen.

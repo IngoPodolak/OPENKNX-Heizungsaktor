@@ -32,9 +32,10 @@ rest() {
     ./render.sh $P F.SilkS,F.Fab,Edge.Cuts,F.Paste ../docs/bilder/${B}_Bestueckung.png 2400
   done
   python3 fab.py
-  python3 housing.py
-  for p in oberteil oberteil_schrift unterteil kappe kappe_schrift; do
-    openscad -o ../gehaeuse/stl/HZA12_$p.stl -D "part=\"$p\"" ../gehaeuse/HZA12_Gehaeuse.scad
+  # Gehäuse: gemeinsamer Generator der Gerätefamilie (liest die Platinen)
+  python3 ../common/werkzeuge/gehaeuse.py ../gehaeuse/gehaeuse.json --rot --bilder
+  for p in unterteil riegel kappe kappe_weiss kappe_rot blende_oben blende_oben_weiss blende_unten blende_unten_weiss blende_unten_rot tasten taste_prog_rot; do
+    openscad -o ../gehaeuse/stl/HZA-12_$p.stl -D "teil=\"$p\"" ../gehaeuse/HZA-12_Gehaeuse_Druck.scad
   done
 }
 case $STEP in

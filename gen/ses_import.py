@@ -32,7 +32,7 @@ for net in find(tree, 'net'):
     ni = b.FindNet(name)
     if ni is None: continue
     for w in [x for x in net if isinstance(x, list) and x[0] == 'wire']:
-        if any(isinstance(y, list) and y[0] == 'type' and y[1] == 'protect' for y in w): continue
+        if any(isinstance(y, list) and y[0] == 'type' and y[1] in ('protect', 'fix') for y in w): continue
         path = [y for y in w if isinstance(y, list) and y[0] == 'path'][0]
         lay, wid = path[1], float(path[2]) / res
         pts = [(float(path[k]) / res, -float(path[k + 1]) / res) for k in range(3, len(path) - 1, 2)]
@@ -40,7 +40,7 @@ for net in find(tree, 'net'):
             t = pcbnew.PCB_TRACK(b); t.SetStart(pcbnew.VECTOR2I(MM(a[0]), MM(a[1]))); t.SetEnd(pcbnew.VECTOR2I(MM(c[0]), MM(c[1])))
             t.SetWidth(MM(wid)); t.SetLayer(L[lay]); t.SetNet(ni); b.Add(t); nw += 1
     for v in [x for x in net if isinstance(x, list) and x[0] == 'via']:
-        if any(isinstance(y, list) and y[0] == 'type' and y[1] == 'protect' for y in v): continue
+        if any(isinstance(y, list) and y[0] == 'type' and y[1] in ('protect', 'fix') for y in v): continue
         m = re.search(r'_(\d+):(\d+)_um', v[1])
         d, dr = (int(m.group(1)) / 1000, int(m.group(2)) / 1000) if m else (0.6, 0.3)
         o = pcbnew.PCB_VIA(b); o.SetPosition(pcbnew.VECTOR2I(MM(float(v[2]) / res), MM(-float(v[3]) / res)))

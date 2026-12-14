@@ -19,8 +19,8 @@ LIB.rt_mark_core.argtypes = [C.c_int, IP, IP, C.c_double, IP, C.c_int, IP, C.c_d
 LIB.rt_mark.argtypes = [C.c_int, C.c_int, C.c_double, IP, C.c_int, IP, C.c_double]
 
 MM = pcbnew.ToMM
-CLASSES = ['Default', 'FLOAT', 'HV', 'PWR', 'NOCONN', 'NETZ', 'KNX']
-CLR = {'Default': 0.17, 'FLOAT': 0.22, 'HV': 0.86, 'PWR': 0.17, 'NOCONN': 0.17, 'NETZ': 0.86, 'KNX': 0.3}
+CLASSES = ['Default', 'FLOAT', 'HV', 'PWR', 'NOCONN', 'NETZ', 'KNX', 'UX']
+CLR = {'Default': 0.17, 'FLOAT': 0.22, 'HV': 0.86, 'PWR': 0.17, 'NOCONN': 0.17, 'NETZ': 0.86, 'KNX': 0.3, 'UX': 0.29}
 WID = {'Default': 0.18, 'FLOAT': 0.3, 'HV': 0.5, 'PWR': 0.3, 'NOCONN': 0.2, 'NETZ': 0.5, 'KNX': 0.25}
 VIA = {'Default': (0.6, 0.3), 'FLOAT': (0.8, 0.4), 'HV': (1.0, 0.5), 'PWR': (0.7, 0.35), 'NOCONN': (0.6, 0.3), 'NETZ': (1.0, 0.5), 'KNX': (0.6, 0.3)}
 VIACOST = 30.0

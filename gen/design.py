@@ -303,8 +303,8 @@ def base_board():
     B.add('J5', 'HDR2x7', {'1': 'KNX_P', '2': 'KNX_N', '3': 'GNDK', '4': 'GNDK', '5': 'F_5V', '6': 'F_3V3',
                            '7': 'F_SCK', '8': 'F_MOSI', '9': 'F_MISO', '10': 'F_CS_ADC', '11': 'F_LATCH', '12': 'F_IRQ',
                            '13': 'OW_IO', '14': 'BASE_ID'}, 'X1 zur Controllerfront', (2.83, 47.1, 0, 'F'), 'KNX-Insel')
-    B.add('J7', 'KNX', {'1': 'KNX_P', '2': 'KNX_N'}, 'KNX', (22.2, 79.6, 0, 'F'), 'KNX-Insel')
-    B.add('J6', 'WAGO3', {'1': 'OW_VDD', '2': 'OW_IO', '3': 'GNDK'}, '1-Wire VDD/DQ/GND', (12.25, H, 180, 'F'), 'KNX-Insel')
+    B.add('J7', 'KNX', {'1': 'KNX_P', '2': 'KNX_N'}, 'KNX', (19.45, 79.25, 90, 'F'), 'KNX-Insel')  # Pole nebeneinander, Leitung von unten
+    B.add('J6', 'WAGO3', {'1': 'OW_VDD', '2': 'OW_IO', '3': 'GNDK'}, '1-Wire VDD/DQ/GND', (11.05, H, 180, 'F'), 'KNX-Insel')
     B.add('U4', 'ESD2', {'1': 'OW_IO', '2': 'OW_VDD', '3': 'GNDK'}, '', (4.0, 67.3, 90, 'F'), 'KNX-Insel')
     B.add('R6', 'R0402', {'1': 'F_3V3', '2': 'OW_VDD'}, '47R', (5.6, 65.0, 0, 'F'), 'KNX-Insel')
     B.add('R8', 'R0402', {'1': 'GNDK', '2': 'BASE_ID'}, '10k', (2.6, 65.0, 0, 'F'), 'KNX-Insel')

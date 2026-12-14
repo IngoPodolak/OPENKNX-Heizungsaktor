@@ -17,7 +17,7 @@ Python-Skripte, aus denen Schaltplan, Layout, Fertigungsdaten und Gehäuse des H
 | `drc.py` | DRC-Bericht + Zusammenfassung |
 | `sch.py` | Schaltpläne aus `design.py` erzeugen und mit der Platine verknüpfen |
 | `fab.py` | Gerber, Bohrdaten, BOM/CPL für JLCPCB |
-| `housing.py` | OpenSCAD-Gehäuse (schwarz, Schrift als eigener Körper) |
+| `../common/werkzeuge/gehaeuse.py` | gemeinsames OpenSCAD-Gehäuse der Familie (siehe `gehaeuse/README.md`) |
 | `render.sh` | Platinenbilder |
 | `route_base.sh`, `route_front.sh` | Komplettlauf je Platine: Freerouting → Restverbindungen → Zonen → Vernähung → DRC |
 | `fr_continue.sh` | Freerouting auf einer fast fertigen Platine fortsetzen (bestehende Bahnen bleiben) |

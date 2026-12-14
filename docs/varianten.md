@@ -11,7 +11,7 @@ Alles in diesem Repository wird aus **einer Quelle** erzeugt: `gen/design.py`. S
 | Platinenumriss, Schlitze, Sperrflächen, feste 230-V-Leitungen | `pcb.py` → `base_extra()` / `front_extra()` (Kanalraster dort ebenfalls `21.0 + 6.6·i`) |
 | Netzklassen und Abstände | `design.py` (Netzklassen HV/FLOAT/Default) + `leistung|front */*.kicad_dru` (6,4-mm-Regel) |
 | Eigene Footprints | `fplib.py` → `leistung|front lib/HZA.pretty` |
-| Gehäuse | `housing.py` (Breite `W`, Buckel, Klemmenschlitze aus `gehaeuse/klemmen.json`) |
+| Gehäuse | `common/werkzeuge/gehaeuse.py` mit `gehaeuse/gehaeuse.json` (Breite in TE, Klemmengruppen, Beschriftung) |
 
 ## Typische Varianten
 | Variante | Änderungen |

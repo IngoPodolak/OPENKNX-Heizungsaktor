@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/bilder/gehaeuse/01_Gesamt_vorn.png" alt="Heizungsaktor HZA-12" width="560">
+  <img src="gehaeuse/bilder/HZA-12_schraeg.png" alt="Heizungsaktor HZA-12" width="520">
 </p>
 
 <h1 align="center">OpenKNX Heizungsaktor HZA-12</h1>
@@ -51,17 +51,17 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | Trennung Netz ↔ KNX | ISO7762F (verstärkt) mit Frässchlitz |
 | Versorgung | Basis aus dem Netz · Front aus dem KNX-Bus |
 | Firmware-Update | USB-C an der Front |
-| Gehäuse | 3D-Druck (OpenSCAD), schwarz mit weißer Schrift, Magnet-Frontkappe – STL vorhanden |
+| Gehäuse | 3D-Druck, gemeinsames Hutschienengehäuse der Familie (OpenSCAD): schwarz, Schrift weiß, Akzente rot, ohne Stützen druckbar – STL vorhanden |
 
 ## Bilder
 
 | Gerät | Basis (Oberseite) |
 |:---:|:---:|
-| <img src="docs/bilder/gehaeuse/01_Gesamt_vorn.png" alt="Gerät" width="420"><br><img src="docs/bilder/gehaeuse/04_Klemmen_unten.png" alt="Klemmen unten" width="420"> | <img src="docs/bilder/platine_basis_oben.png" alt="Basis oben" width="420"> |
+| <img src="gehaeuse/bilder/HZA-12_vorn.png" alt="Gerät" width="420"><br><img src="gehaeuse/bilder/HZA-12_explosion.png" alt="Explosionsdarstellung" width="420"> | <img src="docs/bilder/platine_basis_oben.png" alt="Basis oben" width="420"> |
 | **Basis (Unterseite)** | **Controllerfront (Ober- und Unterseite)** |
 | <img src="docs/bilder/platine_basis_unten.png" alt="Basis unten" width="420"> | <img src="common/controllerfront/bilder/platine_front_oben.png" alt="Front oben" width="420"><br><img src="common/controllerfront/bilder/platine_front_unten.png" alt="Front unten" width="420"> |
 
-<sub>Platinenansichten aus den KiCad-Daten erzeugt (`common/werkzeuge/platinenbild.py`): Lötstopp schwarz, Druck weiß, ENIG – wie für die Fertigung vorgesehen.</sub>
+<sub>Gehäuse aus `common/werkzeuge/gehaeuse.py`, Platinenansichten aus `common/werkzeuge/platinenbild.py`, beide direkt aus den KiCad-Daten: Lötstopp schwarz, Druck weiß, ENIG – wie für die Fertigung vorgesehen.</sub>
 
 ## Dokumentation
 
@@ -105,7 +105,7 @@ Details, Aufbau der Quellen und eigenes Übersetzen: [firmware/README.md](firmwa
 | Basis (Leistungsteil) | v3.0 an die Universal-Front angepasst, verlegt, Fertigungsdaten in `fertigung/` |
 | Controllerfront | gemeinsame Universal-Front, Fertigungsdaten in `common/controllerfront/kicad/front/` |
 | Firmware / ETS | KNX-Firmware und Applikation 0.6 gebaut und im Ablauf simuliert; Test-Firmware für die Inbetriebnahme; an Hardware nicht erprobt |
-| Gehäuse | OpenSCAD-Quelle und STL vorhanden |
+| Gehäuse | STL vorhanden, Anpassung nach dem ersten Muster |
 | Offen | Muster, Logikmodul, Firmware-Update über den Bus, siehe [offene Punkte](docs/offene-punkte.md) |
 
 ## Aufbau des Repositorys

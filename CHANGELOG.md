@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-14 (Gehäuse, KNX-Klemme gedreht)
+- **Gehäuse neu (gemeinsam für alle Geräte):** `common/werkzeuge/gehaeuse.py` erzeugt aus den KiCad-Platinen und `gehaeuse/gehaeuse.json` das Hutschienengehäuse – Unterteil, Klemmenblenden oben/unten, Frontkappe als Wanne, Tasten, Riegel. Schwarz mit weißer Schrift (0,6 mm eingelegt), Kürzel, PROG, RESET und KNX rot. Platine überall abgedeckt, offen nur über den Hebeln der Klemmen und dem KNX-Stecker; Riegel ohne Werkzeug lösbar. Druck ohne Stützen, STL in `gehaeuse/stl/`, Ansichten in `gehaeuse/bilder/`, Beschreibung in `gehaeuse/README.md`.
+- **KNX-Klemme um 90° gedreht:** Pole jetzt nebeneinander wie beim Original-Stecker (rot + rechts, schwarz − links, Leitung von unten). Fertigungsdaten und Platinenbilder neu, DRC ohne neue elektrische Fehler; die Bestückungsumrisse der KNX-Klemme berühren die von U5 und der 1-Wire-Klemme (siehe `docs/offene-punkte.md`).
+- Designrichtlinie, Abschnitt 3.1 (Gehäuse), auf den neuen Stand gebracht.
+- Für die gedrehte KNX-Klemme ist die 1-Wire-Klemme 1,2 mm nach links gerückt und die KNX-Insel neu verdrahtet (Freerouting, Rest mit `fixup.py`). `gen/autoroute.py` kennt die Netzklasse UX, `gen/ses_import.py` übernimmt gesperrte Bahnen nicht doppelt.
+- Bisheriges Gehäuse (`gen/housing.py`, `gehaeuse/HZA12_*`, `docs/bilder/gehaeuse/`) entfernt; `gen/build.sh` ruft den gemeinsamen Generator.
+
 ## 2026-12-14 (Firmware/ETS-Applikation 0.6: Raumregelung mit OpenKNX ClimateControl)
 - **Raumtemperaturregelung** kommt jetzt aus dem OpenKNX-Modul **OFM-ClimateControl** (12 Räume, je 2 Heiz-/Kühlsysteme, PI/Zweipunkt, Betriebsmodi, Fenster offen, Sommer/Winter) statt aus einem eigenen Regler. Je Kanal unter „Ansteuerung“ Raum und System wählen; der Kanal folgt intern dem Ausgang „Pulsweitenmodulation“.
 - Eigener Raumregler entfernt (`HeizungsaktorRaum.*`, `scripts/raumxml.py`, Simulation `test_raum`). Damit entfallen Taupunktschutz, Lüftungsstufen, Boost, Luftfeuchte-Sperre und vier Geräte je Raum.
