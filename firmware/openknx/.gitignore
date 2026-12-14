@@ -3,6 +3,11 @@ release/
 lib/OGM-Common
 lib/knx
 lib/OFM-ConfigTransfer
+lib/OFM-ClimateControl
+lib/ANSI
+lib/FastCRC
+lib/Regexp
+lib/TimerInterrupt_Generic
 src/*.debug.xml
 src/*.baggages/
 platformio.local.ini

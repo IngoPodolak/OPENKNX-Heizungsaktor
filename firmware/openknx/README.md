@@ -1,8 +1,8 @@
 # KNX-Firmware des HZA-12 (OpenKNX)
 
-Fassung 0.5 (Raumtemperaturregler, 1-Wire-Fühler, Taupunktschutz, hydraulischer Abgleich). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
+Fassung 0.6 (Raumtemperaturregelung über das OpenKNX-Modul ClimateControl, 1-Wire-Fühler, hydraulischer Abgleich). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
 
-Fertiges Paket: [`../release/HZA-12-Heizungsaktor-0.5.2.zip`](../release/HZA-12-Heizungsaktor-0.5.2.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
+Fertiges Paket: [`../release/HZA-12-Heizungsaktor-0.6.0.zip`](../release/HZA-12-Heizungsaktor-0.6.0.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
 
 ## Einspielen in Kürze
 1. **OpenKNX-Tools** auf einem Windows-Rechner mit ETS 5 oder 6 installieren (mindestens Version 4.3.11, <https://github.com/OpenKNX/OpenKNXproducer/releases>).
@@ -28,24 +28,17 @@ Die Applikation nutzt die Kennung `0xAF12` aus dem Bereich, den OpenKNX für pri
 - Handbetrieb an der Front mit selbsttätigem Rückfall
 - Konfigurationsübertragung von OpenKNX (Kanäle kopieren, exportieren, importieren)
 
-**Raumtemperaturregler (bis zu 12 Räume):**
-- Je Raum bis zu vier Heiz-/Kühlgeräte: Fußboden, Decke, Heizkörper, Konvektor/Gebläsekonvektor (PI-Regler mit passenden Voreinstellungen) oder Zweipunkt; jedes für Heizen, Kühlen oder beides
-- Jedes Gerät wirkt auf einen Kanal dieses Aktors oder über sein Objekt „Stellwert“ auf ein anderes Gerät. Wirken mehrere Räume auf denselben Kanal (Kühlung je Stockwerk), gilt der höchste Stellwert
-- Mischbetrieb: z. B. Fußbodenheizung auf Kanal 1 und Deckenkühlung auf Kanal 5 im selben Raum; ein Gerät kann als zweite Stufe mit Sollwert-Abstand arbeiten (Heizkörper hilft der Fußbodenheizung erst bei größerer Abweichung)
-- Heizen/Kühlen fest, über ein Umschaltobjekt oder selbsttätig nach Temperatur
-- Betriebsmodus Komfort/Standby/Nacht/Schutz (1 Byte, DPT 20.102) und Präsenzobjekt, Basis-Sollwert über Objekt
-- Sollwertverschiebung als 2 Byte in K (MDT), 1 Byte Zählwert (Gira) oder 1 Bit, jeweils mit Status
-- Zwei Fensterkontakte je Raum: nach einstellbarer Zeit Standby oder Frost-/Hitzeschutz
-- Luftfeuchte Ist/Soll: Meldung „über Soll“, Sperre der Flächenkühlung ab einem Grenzwert
-- Taupunktschutz: Taupunkt aus Ist-Temperatur und Feuchte; die Flächenkühlung wird gesperrt, bevor die gemessene Kühlfläche bzw. der Vorlauf (Objekt oder 1-Wire-Fühler) näher als der Sicherheitsabstand an den Taupunkt kommt – und auch dann, wenn ein Messwert fehlt. Ein Taupunktwächter am Kühlkreis bleibt als Notabschaltung sinnvoll
-- Lüftungsstufen (1–3) für Gebläsekonvektoren, auch von Hand vorgebbar
-- Boost-Ausgang (1 Bit), z. B. für einen elektrischen Handtuchheizkörper am Schaltaktor: über Objekt oder selbsttätig bei großer Abweichung, mit Höchstdauer
-- Überwachung der Ist-Temperatur mit Notwert; Sollwert, Verschiebung und Betriebsmodus überstehen einen Busausfall
+**Raumtemperaturregelung (OpenKNX-Modul OFM-ClimateControl, bis zu 12 Räume):**
+- Seit 0.6 regelt das bewährte OpenKNX-Modul **ClimateControl** (Bereich „Klimasteuerung (HVAC)“) statt eines eigenen Reglers: je Raum zwei Heiz-/Kühlsysteme mit PI-Regler (Voreinstellungen für Fußboden, Heizkörper usw.) oder Zweipunkt, Betriebsmodi (Komfort/Standby/Nacht/Frost), Sollwert und Sollwertverschiebung, Fenster offen, Heizen/Kühlen, Sommer/Winter mit Außentemperatur.
+- **Kopplung an die Ventile:** Je Kanal unter „Ansteuerung“ den Raum (1–12) und das System (1/2) wählen. Der Kanal folgt dann dem Ausgang „Pulsweitenmodulation“ dieses Raums/Systems – intern, ohne Gruppenadresse. Im Raum „Temperaturregelung über“ auf Pulsweitenmodulation stellen und eine Periode passend zu thermischen Stellantrieben wählen (z. B. 15 min). Mehrere Kanäle können demselben Raum folgen (z. B. Fußbodenheizung mit drei Kreisen).
+- Gekühlt wird, wenn der aktive Modus des Raums „Kühlen“ ist (für Rücklaufbegrenzung und Abgleich).
+- Die Ist-Temperatur bekommt der Raum über sein Objekt „Raumtemperatur“, z. B. von einem Tastsensor oder einem 1-Wire-Fühler dieses Aktors (Gruppenadresse).
+- **Gegenüber 0.5 entfallen** die Funktionen des eigenen Reglers, die ClimateControl nicht hat: Taupunktschutz, Lüftungsstufen, Boost-Ausgang, Luftfeuchte-Sperre und vier Geräte je Raum.
 
 **1-Wire-Fühler (bis zu 16 DS18B20 am Anschluss des Aktors):**
 - z. B. ein Vorlauf und zwölf Rückläufe; je Fühler Temperatur, Störung und – wenn ein Vorlauf-Fühler gewählt ist – die Spreizung zum Vorlauf
 - Zuordnung über die Seriennummer (12 Zeichen). Das Objekt „Fühler suchen“ oder der Konsolenbefehl `hza wire` sendet die Nummern aller angeschlossenen Fühler als Text; Plätze ohne Nummer bekommen den nächsten freien Fühler
-- Ein Fühler kann einem Raum direkt als Ist-Temperatur oder als Messwert für den Taupunktschutz dienen
+- Ein Fühler kann über eine Gruppenadresse die Raumtemperatur eines Raums der Klimasteuerung liefern
 - Messung alle 30 s, Suche nach neuen Fühlern alle 10 min
 
 **Rücklauf und hydraulischer Abgleich (je Kanal ein 1-Wire-Fühler am Rücklauf, dazu ein Vorlauf-Fühler):**
@@ -76,27 +69,11 @@ Noch **nicht** enthalten: Logikmodul, Firmware-Update über den Bus, 1-Bit-PWM-A
 | … + 8 | Rücklauf: Ventil vorübergehend geschlossen | 1 Bit |
 | … + 9 bis + 19 | frei (Puffer) | |
 
-Raumregler: 40 Umschaltung Heizen/Kühlen, 41 Kühlanforderung, 42 Heizanforderung der Regler. Je Raum ein Block von 50 Nummern ab 400 + 50·(Raum − 1) (Raum 1 = 400–449, Raum 12 = 950–999; Versatz 29–49 frei):
-
-| Versatz | Objekt | Typ |
-|---|---|---|
-| 0 / 1 | Temperatur Ist / Luftfeuchte Ist | 2 Byte (9.001 / 9.007) |
-| 2 / 3 | Temperatur Soll (Basis setzen) / Temperatur Soll aktuell | 2 Byte (9.001) |
-| 4 / 5 | Luftfeuchte Soll / Luftfeuchte über Soll | 2 Byte / 1 Bit |
-| 6 / 7 / 8 | Sollwertverschiebung in K / als Zählwert / wärmer-kälter | 2 Byte (9.002) / 1 Byte (6.010) / 1 Bit |
-| 9 / 10 | Status Sollwertverschiebung in K / als Zählwert | 2 Byte / 1 Byte |
-| 11 / 12 | Betriebsmodus / Status Betriebsmodus | 1 Byte (20.102) |
-| 13 | Präsenz | 1 Bit |
-| 14 / 15 | Fensterkontakt 1 / 2 (1 = offen) | 1 Bit |
-| 16 / 17 / 18 | Lüftungsstufe / in Prozent / Vorgabe (0 = Automatik) | 1 Byte |
-| 19 / 20 | Boost starten-beenden / Boost-Ausgang | 1 Bit |
-| 21 | Störung Ist-Temperatur | 1 Bit |
-| 22–25 | Stellwert Gerät A–D | 1 Byte % |
-| 26 / 27 / 28 | Temperatur Kühlfläche/Vorlauf / Taupunkt / Taupunktalarm | 2 Byte / 2 Byte / 1 Bit |
+Raumtemperaturregelung (OFM-ClimateControl): zentral 40 Winter, 41 Status Winter, 42 Außentemperatur, 43 Tagesmittel. Je Raum ein Block von 50 Nummern ab 400 + 50·(Raum − 1) (Raum 1 = 400–449, Raum 12 = 950–999): Modus, Ein/Aus, Solltemperatur, Raumtemperatur, aktiver Modus, je System Pulsweitenmodulation und Rückmeldungen, Fenster offen (Belegung wie im Modul ClimateControl, Versatz 0–42).
 
 1-Wire: 50 Fühler suchen, 51 gefundener Fühler (Text). Je Fühler ein Block von 10 Nummern ab 1000 + 10·(Fühler − 1) (Fühler 1 = 1000–1009, Fühler 16 = 1150–1159): Temperatur, Störung, Spreizung zum Vorlauf.
 
-**Übersicht (ab 0.5):** 1–19 Allgemein, 20–30 Aktor zentral, 40–42 Raumregler zentral, 50–51 1-Wire zentral, 100–339 Kanäle (Ventil 1–12, je 20), 400–999 Räume 1–12 (je 50), 1000–1159 Fühler 1–16 (je 10). Die Objekte heißen nach Art, Nummer, Name und Bedeutung, z. B. „Ventil 3: Bad Stellwert“, „Raum 2: Küche Temperatur Ist“, „Fühler 5: Rücklauf Bad Temperatur“.
+**Übersicht (ab 0.5):** 1–19 Allgemein, 20–30 Aktor zentral, 40–43 Klimasteuerung zentral, 50–51 1-Wire zentral, 100–339 Kanäle (Ventil 1–12, je 20), 400–999 Räume 1–12 der Klimasteuerung (je 50), 1000–1159 Fühler 1–16 (je 10). Die Objekte heißen nach Art, Nummer, Name und Bedeutung, z. B. „Ventil 3: Bad Stellwert“, „Raum 2: Küche Raumtemperatur“, „Fühler 5: Rücklauf Bad Temperatur“.
 
 ## Bedienung und Anzeige
 | Lichtpunkt | Bedeutung |
@@ -106,7 +83,7 @@ Raumregler: 40 Umschaltung Heizen/Kühlen, 41 Kühlanforderung, 42 Heizanforderu
 | NETZ rot | Grundplatine gesperrt: Netzteil ohne Spannung oder der Wächter hat abgeschaltet |
 | HAND gelb | Handbetrieb |
 | Kanal grün | Ventil wird geöffnet |
-| Kanal türkis | Ventil wird geöffnet, Kühlbetrieb (vom Raumregler) |
+| Kanal türkis | Ventil wird geöffnet, Kühlbetrieb (Raum der Klimasteuerung) |
 | Kanal schwach grün | Stellwert über 0 %, gerade Pause im Takt |
 | Kanal gelb / schwach gelb | von Hand geöffnet / von Hand geschlossen |
 | Kanal blau | gesperrt und geschlossen |
@@ -129,7 +106,7 @@ Raumregler: 40 Umschaltung Heizen/Kühlen, 41 Kühlanforderung, 42 Heizanforderu
 | `src/main.cpp`, `include/hardware.h` | Start und Anschlussbelegung |
 | `include/knxprod.h` | von OpenKNXproducer erzeugt – passt zur Applikation im Paket |
 | `lib/OFM-Heizungsaktor/` | das Modul: Kanallogik, Treiber für Grundplatine und Front, ETS-Seiten |
-| `test/sim/` | Ablauf-Simulation von Kanallogik und Raumreglern auf dem PC |
+| `test/sim/` | Ablauf-Simulation von Kanallogik und Abgleich auf dem PC |
 | `scripts/` | Bibliotheken holen, Paket bauen |
 
 ## Selbst bauen

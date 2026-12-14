@@ -1,12 +1,11 @@
 #pragma once
 #include "HeizungsaktorKanal.h"
-#include "HeizungsaktorRaum.h"
 #include "HzaHardware.h"
 #include "HzaOneWire.h"
 #include "OpenKNX.h"
 #include "knxprod.h"
 
-#define HZA_FLASH_VERSION 2
+#define HZA_FLASH_VERSION 3
 #define HZA_DETECT_MIN_MA 3.0f       // kleinerer Stromanstieg beim Einschalten = Antrieb fehlt
 #define HZA_INRUSH_LIMIT_MA 2700.0f  // darüber wird kein weiterer Kanal zugeschaltet
 #define HZA_SWITCH_GAP_MS 500        // Abstand zwischen zwei Einschaltvorgängen
@@ -59,11 +58,11 @@ class HeizungsaktorModul : public OpenKNX::Module
     Hza::Front _front;
     HeizungsaktorKanal *_ch[HZA_CHANNELS] = {};
     HzaGlobal _g;
-    HeizungsaktorRaum *_room[HZR_ChannelCount] = {};
-    HzaRoomGlobal _rg;
-    uint8_t _rooms = 0;
+    // Raumtemperaturregelung: OpenKNX-Modul OFM-ClimateControl, je Kanal Raum (1..12, 0 = keiner) und System
+    uint8_t _room[HZA_CHANNELS] = {};
+    uint8_t _roomSys[HZA_CHANNELS] = {};
     uint32_t _roomSec = 0;
-    bool _heatDemand = false, _coolDemand = false;
+    float _wireTemp[16]; // 1-Wire-Fühler 1..16, NAN = kein Wert
 
     // 1-Wire-Fühler: Platz 1..16 aus der ETS, zugeordnet zu einem gefundenen Fühler
     struct Sensor

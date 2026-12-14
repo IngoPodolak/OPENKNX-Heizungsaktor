@@ -4,12 +4,12 @@
 
 <h1 align="center">OpenKNX Heizungsaktor HZA-12</h1>
 
-<p align="center"><b>KNX-Heizungsaktor 12-fach · Triac-Ausgänge 24/230 V AC · Raumregler · 1-Wire · Hutschiene 6 TE</b></p>
+<p align="center"><b>KNX-Heizungsaktor 12-fach · Triac-Ausgänge 24/230 V AC · Raumregelung · 1-Wire · Hutschiene 6 TE</b></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Entwicklung-orange" alt="Status: Entwicklung">
   <img src="https://img.shields.io/badge/OpenKNX-RP2040%20%C2%B7%20NanoBCU-2ea44f" alt="OpenKNX">
-  <img src="https://img.shields.io/badge/ETS-HZA--12--Heizungsaktor%200.5-informational" alt="ETS-Applikation">
+  <img src="https://img.shields.io/badge/ETS-HZA--12--Heizungsaktor%200.6-informational" alt="ETS-Applikation">
   <img src="https://img.shields.io/badge/Hardware-CERN--OHL--S--2.0-blue" alt="Hardware-Lizenz">
   <img src="https://img.shields.io/badge/Software-GPL--3.0-blue" alt="Software-Lizenz">
 </p>
@@ -18,14 +18,14 @@
 
 ## Beschreibung
 
-Der **HZA-12** ist ein KNX-Heizungsaktor für thermoelektrische Stellantriebe mit 12 verschleißfreien Triac-Ausgängen in 6 TE. Er regelt bis zu 12 Räume selbst, misst Vor- und Rücklauftemperaturen über 1-Wire und gleicht die Heizkreise hydraulisch ab. Eine Summenstrommessung erkennt fehlende Antriebe, Überlast und Kurzschluss.
+Der **HZA-12** ist ein KNX-Heizungsaktor für thermoelektrische Stellantriebe mit 12 verschleißfreien Triac-Ausgängen in 6 TE. Er regelt bis zu 12 Räume mit dem OpenKNX-Modul ClimateControl, misst Vor- und Rücklauftemperaturen über 1-Wire und gleicht die Heizkreise hydraulisch ab. Eine Summenstrommessung erkennt fehlende Antriebe, Überlast und Kurzschluss.
 
 - **12 Triac-Ausgänge** für Stellantriebe 24 V AC oder 230 V AC (bis 0,5 A je Kanal), geräuschlos, PWM-fähig, stromlos geschlossen oder offen wählbar
-- **12 Raumregler** (PI) mit Betriebsmodi, Sollwertverschiebung, Fensterkontakten, Heizen/Kühlen, Taupunktschutz und Boost
+- **Raumtemperaturregelung** mit dem OpenKNX-Modul **ClimateControl**: 12 Räume mit je 2 Heiz-/Kühlsystemen (PI oder Zweipunkt), Betriebsmodi, Sollwertverschiebung, Fenster offen, Heizen/Kühlen; jeder Kanal folgt intern seinem Raum
 - **1-Wire-Eingang** für bis zu 16 Fühler (z. B. DS18B20 an Vor- und Rücklauf), Zuordnung über die Seriennummer
 - **Hydraulischer Abgleich:** selbsttätig im Betrieb und als Messlauf mit Empfehlung für voreinstellbare Ventile
 - **Diagnose:** Summenstrommessung in zwei Bereichen → Antrieb fehlt, Überlast, Kurzschluss, Ventilspannung fehlt
-- **Übersichtliche Objekte:** „Ventil 3: Bad Stellwert“, „Raum 2: Küche Temperatur Ist“ mit festen Nummernblöcken
+- **Übersichtliche Objekte:** „Ventil 3: Bad Stellwert“, „Raum 2: Küche Raumtemperatur“ mit festen Nummernblöcken
 - **Sicherer Ausfallzustand:** Wächter auf der Basis schaltet alle Ausgänge stromlos, wenn die Front ausfällt
 
 Das Gerät gehört zu einer **OpenKNX-Gerätefamilie** mit gemeinsamer Technik und Optik: Alle Geräte nutzen dieselbe
@@ -85,10 +85,10 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | | |
 |---|---|
 | Produkt in der ETS | **Heizungsaktor HZA-12** |
-| Applikation | **HZA-12-Heizungsaktor**, Version 0.5 |
-| Download | [`HZA-12-Heizungsaktor-0.5.2.zip`](firmware/release/HZA-12-Heizungsaktor-0.5.2.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`HZA-12-Heizungsaktor-0.5.2.uf2`](firmware/release/HZA-12-Heizungsaktor-0.5.2.uf2) (nur Firmware) |
-| Grundlage | OpenKNX **OGM-Common** 1.9.1 und KNX-Stack mit dem eigenen Modul OFM-Heizungsaktor (Kanäle, Raumregler, 1-Wire, Abgleich) |
-| Objekte | „Art Nummer: Name Objekt“, z. B. „Ventil 3: Bad Stellwert“ · Ventil n ab 100, Raum n ab 400, Fühler n ab 1000, Tabelle in [firmware/openknx/README.md](firmware/openknx/README.md#kommunikationsobjekte) |
+| Applikation | **HZA-12-Heizungsaktor**, Version 0.6 |
+| Download | [`HZA-12-Heizungsaktor-0.6.0.zip`](firmware/release/HZA-12-Heizungsaktor-0.6.0.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`HZA-12-Heizungsaktor-0.6.0.uf2`](firmware/release/HZA-12-Heizungsaktor-0.6.0.uf2) (nur Firmware) |
+| Grundlage | OpenKNX **OGM-Common** 1.9.1 und KNX-Stack mit dem eigenen Modul OFM-Heizungsaktor (Kanäle, 1-Wire, Abgleich) und **OFM-ClimateControl** (Raumtemperaturregelung) |
+| Objekte | „Art Nummer: Name Objekt“, z. B. „Ventil 3: Bad Stellwert“ · Ventil n ab 100, Raum n (Klimasteuerung) ab 400, Fühler n ab 1000, Tabelle in [firmware/openknx/README.md](firmware/openknx/README.md#kommunikationsobjekte) |
 
 So kommt das Gerät in Betrieb:
 
@@ -104,7 +104,7 @@ Details, Aufbau der Quellen und eigenes Übersetzen: [firmware/README.md](firmwa
 |---|---|
 | Basis (Leistungsteil) | v3.0 an die Universal-Front angepasst, verlegt, Fertigungsdaten in `fertigung/` |
 | Controllerfront | gemeinsame Universal-Front, Fertigungsdaten in `common/controllerfront/kicad/front/` |
-| Firmware / ETS | KNX-Firmware und Applikation 0.5 gebaut und im Ablauf simuliert; Test-Firmware für die Inbetriebnahme; an Hardware nicht erprobt |
+| Firmware / ETS | KNX-Firmware und Applikation 0.6 gebaut und im Ablauf simuliert; Test-Firmware für die Inbetriebnahme; an Hardware nicht erprobt |
 | Gehäuse | OpenSCAD-Quelle und STL vorhanden |
 | Offen | Muster, Logikmodul, Firmware-Update über den Bus, siehe [offene Punkte](docs/offene-punkte.md) |
 
@@ -129,7 +129,7 @@ lib/          Symbole und Footprints des Projekts
 |---|---|---|---|
 | Schaltaktor SA-12 | 12 × 16 A, Leistungsmessung je Kanal, Antriebe, Drehstrom | 12 TE | [OPENKNX-Schaltaktor](../../../OPENKNX-Schaltaktor) |
 | LED-Dimmer DIM-12 | 12 × 10 A, 24 V CV, Strommessung, HCL | 6 TE | [OPENKNX-Dimmer](../../../OPENKNX-Dimmer) |
-| **Heizungsaktor HZA-12** | 12 × Triac 24/230 V AC, Raumregler, 1-Wire, Abgleich | 6 TE | dieses Repository |
+| **Heizungsaktor HZA-12** | 12 × Triac 24/230 V AC, Raumregelung, 1-Wire, Abgleich | 6 TE | dieses Repository |
 
 ## Vorbild und Dank
 

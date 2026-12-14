@@ -12,20 +12,20 @@
 #define ETS_ModuleId_BASE 1
 #define ETS_ModuleId_UCT 2
 #define ETS_ModuleId_HZA 3
-#define ETS_ModuleId_HZR 4
+#define ETS_ModuleId_CLI 4
 #define ETS_ModuleId_HZW 5
 #define MAIN_FirmwareName "Heizungsaktor HZA-12"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 18
-#define MAIN_ApplicationVersion 5
+#define MAIN_ApplicationVersion 6
 #define MAIN_ApplicationEncoding iso-8859-15
-#define MAIN_ParameterSize 1274
+#define MAIN_ParameterSize 1490
 #define MAIN_MaxKoNumber 1159
 #define MAIN_OrderNumber "HZA-12"
 #define BASE_ModuleVersion 25
 #define UCT_ModuleVersion 5
 #define HZA_ModuleVersion 4
-#define HZR_ModuleVersion 4
+#define CLI_ModuleVersion 1
 #define HZW_ModuleVersion 4
 // Parameter with single occurrence
 
@@ -96,9 +96,9 @@
 #define BASE_ModuleEnabled_HZA                   110      // 1 Bit, Bit 5
 #define     BASE_ModuleEnabled_HZAMask 0x20
 #define     BASE_ModuleEnabled_HZAShift 5
-#define BASE_ModuleEnabled_HZR                   110      // 1 Bit, Bit 4
-#define     BASE_ModuleEnabled_HZRMask 0x10
-#define     BASE_ModuleEnabled_HZRShift 4
+#define BASE_ModuleEnabled_CLI                   110      // 1 Bit, Bit 4
+#define     BASE_ModuleEnabled_CLIMask 0x10
+#define     BASE_ModuleEnabled_CLIShift 4
 #define BASE_ModuleEnabled_HZW                   110      // 1 Bit, Bit 3
 #define     BASE_ModuleEnabled_HZWMask 0x08
 #define     BASE_ModuleEnabled_HZWShift 3
@@ -162,8 +162,8 @@
 #define ParamBASE_ModuleEnabled_UCT                   ((bool)(knx.paramByte(BASE_ModuleEnabled_UCT) & BASE_ModuleEnabled_UCTMask))
 // HZA
 #define ParamBASE_ModuleEnabled_HZA                   ((bool)(knx.paramByte(BASE_ModuleEnabled_HZA) & BASE_ModuleEnabled_HZAMask))
-// HZR
-#define ParamBASE_ModuleEnabled_HZR                   ((bool)(knx.paramByte(BASE_ModuleEnabled_HZR) & BASE_ModuleEnabled_HZRMask))
+// CLI
+#define ParamBASE_ModuleEnabled_CLI                   ((bool)(knx.paramByte(BASE_ModuleEnabled_CLI) & BASE_ModuleEnabled_CLIMask))
 // HZW
 #define ParamBASE_ModuleEnabled_HZW                   ((bool)(knx.paramByte(BASE_ModuleEnabled_HZW) & BASE_ModuleEnabled_HZWMask))
 
@@ -294,7 +294,7 @@
 
 // Parameter per channel
 #define HZA_ParamBlockOffset 131
-#define HZA_ParamBlockSize 13
+#define HZA_ParamBlockSize 14
 #define HZA_ParamCalcIndex(index) (index + HZA_ParamBlockOffset + _channelIndex * HZA_ParamBlockSize)
 
 #define HZA_ChActive                             0      // 1 Bit, Bit 7
@@ -326,6 +326,12 @@
 #define HZA_ChBalance                           12      // 1 Bit, Bit 7
 #define     HZA_ChBalanceMask 0x80
 #define     HZA_ChBalanceShift 7
+#define HZA_ChRoom                              13      // 4 Bits, Bit 7-4
+#define     HZA_ChRoomMask 0xF0
+#define     HZA_ChRoomShift 4
+#define HZA_ChRoomSystem                        13      // 1 Bit, Bit 3
+#define     HZA_ChRoomSystemMask 0x08
+#define     HZA_ChRoomSystemShift 3
 
 // Kanal verwenden
 #define ParamHZA_ChActive                            ((bool)(knx.paramByte(HZA_ParamCalcIndex(HZA_ChActive)) & HZA_ChActiveMask))
@@ -353,6 +359,10 @@
 #define ParamHZA_ChReturnLimit                       (knx.paramFloat(HZA_ParamCalcIndex(HZA_ChReturnLimit), Float_Enc_IEEE754Single))
 // Selbsttätiger Abgleich über die Spreizung
 #define ParamHZA_ChBalance                           ((bool)(knx.paramByte(HZA_ParamCalcIndex(HZA_ChBalance)) & HZA_ChBalanceMask))
+// Raumtemperaturregelung
+#define ParamHZA_ChRoom                              ((knx.paramByte(HZA_ParamCalcIndex(HZA_ChRoom)) & HZA_ChRoomMask) >> HZA_ChRoomShift)
+// Heiz-/Kühlsystem des Raums
+#define ParamHZA_ChRoomSystem                        ((bool)(knx.paramByte(HZA_ParamCalcIndex(HZA_ChRoomSystem)) & HZA_ChRoomSystemMask))
 
 // deprecated
 #define HZA_KoOffset 100
@@ -397,314 +407,644 @@
 // Rücklauf: Ventil vorübergehend geschlossen
 #define KoHZA_ChReturnBlock                       (knx.getGroupObject(HZA_KoCalcNumber(HZA_KoChReturnBlock)))
 
-#define HZR_VisibleRooms                        287      // uint8_t
-#define HZR_TempMonitor                         288      // uint8_t
-#define HZR_OutputCycle                         289      // uint8_t
+#define CLI_VisibleChannels                     299      // uint8_t
+#define CLI_SummerWinterKo                      300      // 1 Bit, Bit 7
+#define     CLI_SummerWinterKoMask 0x80
+#define     CLI_SummerWinterKoShift 7
+#define CLI_SummerWinterDate                    300      // 1 Bit, Bit 6
+#define     CLI_SummerWinterDateMask 0x40
+#define     CLI_SummerWinterDateShift 6
+#define CLI_SummerWinterDayTemp                 300      // 1 Bit, Bit 5
+#define     CLI_SummerWinterDayTempMask 0x20
+#define     CLI_SummerWinterDayTempShift 5
+#define CLI_AverageTempCalc                     301      // 4 Bits, Bit 7-4
+#define     CLI_AverageTempCalcMask 0xF0
+#define     CLI_AverageTempCalcShift 4
+#define CLI_SendReadRequest                     301      // 1 Bit, Bit 3
+#define     CLI_SendReadRequestMask 0x08
+#define     CLI_SendReadRequestShift 3
+#define CLI_AverageTempSummer                   302      // uint8_t
+#define CLI_AverageDaysSummer                   303      // 4 Bits, Bit 7-4
+#define     CLI_AverageDaysSummerMask 0xF0
+#define     CLI_AverageDaysSummerShift 4
+#define CLI_AverageTempWinter                   304      // uint8_t
+#define CLI_AverageDaysWinter                   305      // 4 Bits, Bit 7-4
+#define     CLI_AverageDaysWinterMask 0xF0
+#define     CLI_AverageDaysWinterShift 4
+#define CLI_SummerTimeStartDay                  306      // 24 Bits, Bit 31-8
+#define     CLI_SummerTimeStartDayMask 0xFFFFFF00
+#define     CLI_SummerTimeStartDayShift 8
+#define CLI_WinterTimeStartDay                  309      // 24 Bits, Bit 31-8
+#define     CLI_WinterTimeStartDayMask 0xFFFFFF00
+#define     CLI_WinterTimeStartDayShift 8
+#define CLI_SummerModeChange                    312      // 8 Bits, Bit 7-0
+#define CLI_WinterModeChange                    313      // 8 Bits, Bit 7-0
 
-// Anzahl der Räume mit Regler
-#define ParamHZR_VisibleRooms                        (knx.paramByte(HZR_VisibleRooms))
-// Überwachung der Ist-Temperatur (0 = aus)
-#define ParamHZR_TempMonitor                         (knx.paramByte(HZR_TempMonitor))
-// Stellwerte und Sollwerte zyklisch senden (0 = nur bei Änderung)
-#define ParamHZR_OutputCycle                         (knx.paramByte(HZR_OutputCycle))
+// Anzahl der Räume
+#define ParamCLI_VisibleChannels                     (knx.paramByte(CLI_VisibleChannels))
+// Objekt
+#define ParamCLI_SummerWinterKo                      ((bool)(knx.paramByte(CLI_SummerWinterKo) & CLI_SummerWinterKoMask))
+// Datum
+#define ParamCLI_SummerWinterDate                    ((bool)(knx.paramByte(CLI_SummerWinterDate) & CLI_SummerWinterDateMask))
+// 24h Temperaturdurchschnitt
+#define ParamCLI_SummerWinterDayTemp                 ((bool)(knx.paramByte(CLI_SummerWinterDayTemp) & CLI_SummerWinterDayTempMask))
+// Berechnung
+#define ParamCLI_AverageTempCalc                     (PT_CLIAverageTemperatureCalculation)((knx.paramByte(CLI_AverageTempCalc) & CLI_AverageTempCalcMask) >> CLI_AverageTempCalcShift)
+// Leseanfrage zum Berechnungszeitpunkt senden
+#define ParamCLI_SendReadRequest                     ((bool)(knx.paramByte(CLI_SendReadRequest) & CLI_SendReadRequestMask))
+// Sommer bei ≥
+#define ParamCLI_AverageTempSummer                   (knx.paramByte(CLI_AverageTempSummer))
+// für
+#define ParamCLI_AverageDaysSummer                   ((knx.paramByte(CLI_AverageDaysSummer) & CLI_AverageDaysSummerMask) >> CLI_AverageDaysSummerShift)
+// Winter bei ≤
+#define ParamCLI_AverageTempWinter                   (knx.paramByte(CLI_AverageTempWinter))
+// für
+#define ParamCLI_AverageDaysWinter                   ((knx.paramByte(CLI_AverageDaysWinter) & CLI_AverageDaysWinterMask) >> CLI_AverageDaysWinterShift)
+// Sommerbetrieb ab
+#define ParamCLI_SummerTimeStartDay                  ((knx.paramInt(CLI_SummerTimeStartDay) & CLI_SummerTimeStartDayMask) >> CLI_SummerTimeStartDayShift)
+// Winterbetrieb ab
+#define ParamCLI_WinterTimeStartDay                  ((knx.paramInt(CLI_WinterTimeStartDay) & CLI_WinterTimeStartDayMask) >> CLI_WinterTimeStartDayShift)
+// Bei Sommerbetriebsstart Wechsel auf
+#define ParamCLI_SummerModeChange                    (PT_CLIModeChange)(knx.paramByte(CLI_SummerModeChange))
+// Bei Winterbetriebsstart Wechsel auf
+#define ParamCLI_WinterModeChange                    (PT_CLIModeChange)(knx.paramByte(CLI_WinterModeChange))
 
-#define HZR_KoHeatCool 40
-#define HZR_KoCoolDemand 41
-#define HZR_KoHeatDemand 42
+#define CLI_KoWinter 40
+#define CLI_KoWinterStatus 41
+#define CLI_KoOutsideTemp 42
+#define CLI_KoDayAverage 43
 
-// Umschaltung Heizen/Kühlen (1 = Heizen, 0 = Kühlen)
-#define KoHZR_HeatCool                            (knx.getGroupObject(HZR_KoHeatCool))
-// Kühlanforderung (mindestens ein Raum kühlt)
-#define KoHZR_CoolDemand                          (knx.getGroupObject(HZR_KoCoolDemand))
-// Heizanforderung der Regler (mindestens ein Raum heizt)
-#define KoHZR_HeatDemand                          (knx.getGroupObject(HZR_KoHeatDemand))
+// Sommer- / Winterbetrieb
+#define KoCLI_Winter                              (knx.getGroupObject(CLI_KoWinter))
+// Sommer- / Winterbetrieb Status
+#define KoCLI_WinterStatus                        (knx.getGroupObject(CLI_KoWinterStatus))
+// Außentemperatur
+#define KoCLI_OutsideTemp                         (knx.getGroupObject(CLI_KoOutsideTemp))
+// 
+#define KoCLI_DayAverage                          (knx.getGroupObject(CLI_KoDayAverage))
 
-#define HZR_ChannelCount 12
+#define CLI_ChannelCount 12
 
 // Parameter per channel
-#define HZR_ParamBlockOffset 290
-#define HZR_ParamBlockSize 59
-#define HZR_ParamCalcIndex(index) (index + HZR_ParamBlockOffset + _channelIndex * HZR_ParamBlockSize)
+#define CLI_ParamBlockOffset 314
+#define CLI_ParamBlockSize 75
+#define CLI_ParamCalcIndex(index) (index + CLI_ParamBlockOffset + _channelIndex * CLI_ParamBlockSize)
 
-#define HZR_ChActive                             0      // 1 Bit, Bit 7
-#define     HZR_ChActiveMask 0x80
-#define     HZR_ChActiveShift 7
-#define HZR_ChMode                               0      // 2 Bits, Bit 6-5
-#define     HZR_ChModeMask 0x60
-#define     HZR_ChModeShift 5
-#define HZR_ChShiftType                          0      // 2 Bits, Bit 4-3
-#define     HZR_ChShiftTypeMask 0x18
-#define     HZR_ChShiftTypeShift 3
-#define HZR_ChWindowAction                       0      // 1 Bit, Bit 2
-#define     HZR_ChWindowActionMask 0x04
-#define     HZR_ChWindowActionShift 2
-#define HZR_ChFanUse                             0      // 1 Bit, Bit 1
-#define     HZR_ChFanUseMask 0x02
-#define     HZR_ChFanUseShift 1
-#define HZR_ChHumidityBlock                      0      // 1 Bit, Bit 0
-#define     HZR_ChHumidityBlockMask 0x01
-#define     HZR_ChHumidityBlockShift 0
-#define HZR_ChBoostMode                          1      // 2 Bits, Bit 7-6
-#define     HZR_ChBoostModeMask 0xC0
-#define     HZR_ChBoostModeShift 6
-#define HZR_ChFanStages                          1      // 2 Bits, Bit 5-4
-#define     HZR_ChFanStagesMask 0x30
-#define     HZR_ChFanStagesShift 4
-#define HZR_ChStartMode                          1      // 2 Bits, Bit 3-2
-#define     HZR_ChStartModeMask 0x0C
-#define     HZR_ChStartModeShift 2
-#define HZR_ChBase                               2      // float (4 Byte)
-#define HZR_ChDeadzone                           6      // float (4 Byte)
-#define HZR_ChStandbyDelta                      10      // float (4 Byte)
-#define HZR_ChNightDelta                        14      // float (4 Byte)
-#define HZR_ChFrostTemp                         18      // float (4 Byte)
-#define HZR_ChHeatTemp                          22      // float (4 Byte)
-#define HZR_ChShiftMax                          26      // float (4 Byte)
-#define HZR_ChBoostDelta                        30      // float (4 Byte)
-#define HZR_ChWindowDelay                       34      // uint16_t
-#define HZR_ChBoostMinutes                      36      // uint8_t
-#define HZR_ChHumiditySet                       37      // uint8_t
-#define HZR_ChHumidityLimit                     38      // uint8_t
-#define HZR_ChEmergency                         39      // uint8_t
-#define HZR_ChOutAType                          40      // 3 Bits, Bit 7-5
-#define     HZR_ChOutATypeMask 0xE0
-#define     HZR_ChOutATypeShift 5
-#define HZR_ChOutAFunc                          40      // 2 Bits, Bit 4-3
-#define     HZR_ChOutAFuncMask 0x18
-#define     HZR_ChOutAFuncShift 3
-#define HZR_ChOutAChannel                       41      // 4 Bits, Bit 7-4
-#define     HZR_ChOutAChannelMask 0xF0
-#define     HZR_ChOutAChannelShift 4
-#define HZR_ChOutAOffset                        42      // uint8_t
-#define HZR_ChOutBType                          43      // 3 Bits, Bit 7-5
-#define     HZR_ChOutBTypeMask 0xE0
-#define     HZR_ChOutBTypeShift 5
-#define HZR_ChOutBFunc                          43      // 2 Bits, Bit 4-3
-#define     HZR_ChOutBFuncMask 0x18
-#define     HZR_ChOutBFuncShift 3
-#define HZR_ChOutBChannel                       44      // 4 Bits, Bit 7-4
-#define     HZR_ChOutBChannelMask 0xF0
-#define     HZR_ChOutBChannelShift 4
-#define HZR_ChOutBOffset                        45      // uint8_t
-#define HZR_ChOutCType                          46      // 3 Bits, Bit 7-5
-#define     HZR_ChOutCTypeMask 0xE0
-#define     HZR_ChOutCTypeShift 5
-#define HZR_ChOutCFunc                          46      // 2 Bits, Bit 4-3
-#define     HZR_ChOutCFuncMask 0x18
-#define     HZR_ChOutCFuncShift 3
-#define HZR_ChOutCChannel                       47      // 4 Bits, Bit 7-4
-#define     HZR_ChOutCChannelMask 0xF0
-#define     HZR_ChOutCChannelShift 4
-#define HZR_ChOutCOffset                        48      // uint8_t
-#define HZR_ChOutDType                          49      // 3 Bits, Bit 7-5
-#define     HZR_ChOutDTypeMask 0xE0
-#define     HZR_ChOutDTypeShift 5
-#define HZR_ChOutDFunc                          49      // 2 Bits, Bit 4-3
-#define     HZR_ChOutDFuncMask 0x18
-#define     HZR_ChOutDFuncShift 3
-#define HZR_ChOutDChannel                       50      // 4 Bits, Bit 7-4
-#define     HZR_ChOutDChannelMask 0xF0
-#define     HZR_ChOutDChannelShift 4
-#define HZR_ChOutDOffset                        51      // uint8_t
-#define HZR_ChTempSource                        52      // 8 Bits, Bit 7-0
-#define HZR_ChDewSource                         53      // 8 Bits, Bit 7-0
-#define HZR_ChDewUse                            54      // 1 Bit, Bit 7
-#define     HZR_ChDewUseMask 0x80
-#define     HZR_ChDewUseShift 7
-#define HZR_ChDewMargin                         55      // float (4 Byte)
+#define CLI_CHChannelDisabled                    0      // 1 Bit, Bit 7
+#define     CLI_CHChannelDisabledMask 0x80
+#define     CLI_CHChannelDisabledShift 7
+#define CLI_CHKOForRelativTempChange             0      // 1 Bit, Bit 6
+#define     CLI_CHKOForRelativTempChangeMask 0x40
+#define     CLI_CHKOForRelativTempChangeShift 6
+#define CLI_CHModeSelectionTurnOn                0      // 1 Bit, Bit 5
+#define     CLI_CHModeSelectionTurnOnMask 0x20
+#define     CLI_CHModeSelectionTurnOnShift 5
+#define CLI_CHTargetLimitHandling                0      // 1 Bit, Bit 4
+#define     CLI_CHTargetLimitHandlingMask 0x10
+#define     CLI_CHTargetLimitHandlingShift 4
+#define CLI_CHModeFeedbackReturnOff              0      // 1 Bit, Bit 3
+#define     CLI_CHModeFeedbackReturnOffMask 0x08
+#define     CLI_CHModeFeedbackReturnOffShift 3
+#define CLI_CHRelativTempChangeHeating           1      // 8 Bits, Bit 7-0
+#define CLI_CHTargetMinHeating                   2      // float (2 Byte)
+#define CLI_CHTargetMaxHeating                   4      // float (2 Byte)
+#define CLI_CHTargetDefaultHeating               6      // float (2 Byte)
+#define CLI_CHTargetMinCooling                   8      // float (2 Byte)
+#define CLI_CHTargetMaxCooling                  10      // float (2 Byte)
+#define CLI_CHTargetDefaultCooling              12      // float (2 Byte)
+#define CLI_CHInitTemp                          14      // 4 Bits, Bit 7-4
+#define     CLI_CHInitTempMask 0xF0
+#define     CLI_CHInitTempShift 4
+#define CLI_CHDefaultMode                       15      // 8 Bits, Bit 7-0
+#define CLI_CHInitMode                          16      // 4 Bits, Bit 7-4
+#define     CLI_CHInitModeMask 0xF0
+#define     CLI_CHInitModeShift 4
+#define CLI_CHInitPower                         17      // 4 Bits, Bit 7-4
+#define     CLI_CHInitPowerMask 0xF0
+#define     CLI_CHInitPowerShift 4
+#define CLI_CHDefaultPower                      17      // 1 Bit, Bit 3
+#define     CLI_CHDefaultPowerMask 0x08
+#define     CLI_CHDefaultPowerShift 3
+#define CLI_CH2TargetTemp                       17      // 1 Bit, Bit 2
+#define     CLI_CH2TargetTempMask 0x04
+#define     CLI_CH2TargetTempShift 2
+#define CLI_CHRelativTempChangeCooling          18      // 8 Bits, Bit 7-0
+#define CLI_CHControlMode1                      20      // 4 Bits, Bit 7-4
+#define     CLI_CHControlMode1Mask 0xF0
+#define     CLI_CHControlMode1Shift 4
+#define CLI_CHControlTemperature1               20      // 4 Bits, Bit 3-0
+#define     CLI_CHControlTemperature1Mask 0x0F
+#define     CLI_CHControlTemperature1Shift 0
+#define CLI_CHFullPowerOff1                     21      // 1 Bit, Bit 7
+#define     CLI_CHFullPowerOff1Mask 0x80
+#define     CLI_CHFullPowerOff1Shift 7
+#define CLI_CHWaitTimeAfterPowerUp1             21      // 7 Bits, Bit 6-0
+#define     CLI_CHWaitTimeAfterPowerUp1Mask 0x7F
+#define     CLI_CHWaitTimeAfterPowerUp1Shift 0
+#define CLI_CHPIPreset1                         22      // 4 Bits, Bit 7-4
+#define     CLI_CHPIPreset1Mask 0xF0
+#define     CLI_CHPIPreset1Shift 4
+#define CLI_CHPII1                              23      // uint8_t
+#define CLI_CHPID1                              24      // uint8_t
+#define CLI_CHTargetTempRounding1               25      // 4 Bits, Bit 7-4
+#define     CLI_CHTargetTempRounding1Mask 0xF0
+#define     CLI_CHTargetTempRounding1Shift 4
+#define CLI_CHIsActive1                         25      // 2 Bits, Bit 3-2
+#define     CLI_CHIsActive1Mask 0x0C
+#define     CLI_CHIsActive1Shift 2
+#define CLI_CHPWM1                              26      // uint16_t
+#define CLI_CHControlMode2                      28      // 4 Bits, Bit 7-4
+#define     CLI_CHControlMode2Mask 0xF0
+#define     CLI_CHControlMode2Shift 4
+#define CLI_CHControlTemperature2               28      // 4 Bits, Bit 3-0
+#define     CLI_CHControlTemperature2Mask 0x0F
+#define     CLI_CHControlTemperature2Shift 0
+#define CLI_CHFullPowerOff2                     29      // 1 Bit, Bit 7
+#define     CLI_CHFullPowerOff2Mask 0x80
+#define     CLI_CHFullPowerOff2Shift 7
+#define CLI_CHWaitTimeAfterPowerUp2             29      // 7 Bits, Bit 6-0
+#define     CLI_CHWaitTimeAfterPowerUp2Mask 0x7F
+#define     CLI_CHWaitTimeAfterPowerUp2Shift 0
+#define CLI_CHPIPreset2                         30      // 4 Bits, Bit 7-4
+#define     CLI_CHPIPreset2Mask 0xF0
+#define     CLI_CHPIPreset2Shift 4
+#define CLI_CHPII2                              31      // uint8_t
+#define CLI_CHPID2                              32      // uint8_t
+#define CLI_CHTargetTempRounding2               33      // 4 Bits, Bit 7-4
+#define     CLI_CHTargetTempRounding2Mask 0xF0
+#define     CLI_CHTargetTempRounding2Shift 4
+#define CLI_CHIsActive2                         33      // 2 Bits, Bit 3-2
+#define     CLI_CHIsActive2Mask 0x0C
+#define     CLI_CHIsActive2Shift 2
+#define CLI_CHPWM2                              34      // uint16_t
+#define CLI_CHCoolDeviceSelection               36      // 4 Bits, Bit 7-4
+#define     CLI_CHCoolDeviceSelectionMask 0xF0
+#define     CLI_CHCoolDeviceSelectionShift 4
+#define CLI_CHCoolDeactiveInWinter              37      // 1 Bit, Bit 7
+#define     CLI_CHCoolDeactiveInWinterMask 0x80
+#define     CLI_CHCoolDeactiveInWinterShift 7
+#define CLI_CHHeatDeviceSelection               38      // 4 Bits, Bit 7-4
+#define     CLI_CHHeatDeviceSelectionMask 0xF0
+#define     CLI_CHHeatDeviceSelectionShift 4
+#define CLI_CHHeatDeactiveInSummer              39      // 1 Bit, Bit 7
+#define     CLI_CHHeatDeactiveInSummerMask 0x80
+#define     CLI_CHHeatDeactiveInSummerShift 7
+#define CLI_CHDehumDeviceSelection              40      // 4 Bits, Bit 7-4
+#define     CLI_CHDehumDeviceSelectionMask 0xF0
+#define     CLI_CHDehumDeviceSelectionShift 4
+#define CLI_CHFanDeviceSelection                42      // 4 Bits, Bit 7-4
+#define     CLI_CHFanDeviceSelectionMask 0xF0
+#define     CLI_CHFanDeviceSelectionShift 4
+#define CLI_CHAutoDeviceSelection               44      // 4 Bits, Bit 7-4
+#define     CLI_CHAutoDeviceSelectionMask 0xF0
+#define     CLI_CHAutoDeviceSelectionShift 4
+#define CLI_CHAutoCoolDeviceSelection           45      // 4 Bits, Bit 7-4
+#define     CLI_CHAutoCoolDeviceSelectionMask 0xF0
+#define     CLI_CHAutoCoolDeviceSelectionShift 4
+#define CLI_CHAutoHeatDeviceSelection           45      // 4 Bits, Bit 3-0
+#define     CLI_CHAutoHeatDeviceSelectionMask 0x0F
+#define     CLI_CHAutoHeatDeviceSelectionShift 0
+#define CLI_CHAutoDehumDeviceSelection          46      // 4 Bits, Bit 7-4
+#define     CLI_CHAutoDehumDeviceSelectionMask 0xF0
+#define     CLI_CHAutoDehumDeviceSelectionShift 4
+#define CLI_CHAutoFanDeviceSelection            46      // 4 Bits, Bit 3-0
+#define     CLI_CHAutoFanDeviceSelectionMask 0x0F
+#define     CLI_CHAutoFanDeviceSelectionShift 0
+#define CLI_CHBehaviorOnDeviceChange            47      // 4 Bits, Bit 7-4
+#define     CLI_CHBehaviorOnDeviceChangeMask 0xF0
+#define     CLI_CHBehaviorOnDeviceChangeShift 4
+#define CLI_CHCoolingWinterAllowed              47      // 1 Bit, Bit 3
+#define     CLI_CHCoolingWinterAllowedMask 0x08
+#define     CLI_CHCoolingWinterAllowedShift 3
+#define CLI_CHHeatingSummerAllowed              47      // 1 Bit, Bit 2
+#define     CLI_CHHeatingSummerAllowedMask 0x04
+#define     CLI_CHHeatingSummerAllowedShift 2
+#define CLI_CHFallbackAutoWaitTimeDelayBase     48      // 2 Bits, Bit 7-6
+#define     CLI_CHFallbackAutoWaitTimeDelayBaseMask 0xC0
+#define     CLI_CHFallbackAutoWaitTimeDelayBaseShift 6
+#define CLI_CHFallbackAutoWaitTimeDelayTime     48      // 14 Bits, Bit 13-0
+#define     CLI_CHFallbackAutoWaitTimeDelayTimeMask 0x3FFF
+#define     CLI_CHFallbackAutoWaitTimeDelayTimeShift 0
+#define CLI_CHHysteresisCooling                 50      // 4 Bits, Bit 7-4
+#define     CLI_CHHysteresisCoolingMask 0xF0
+#define     CLI_CHHysteresisCoolingShift 4
+#define CLI_CHHysteresisHeating                 50      // 4 Bits, Bit 3-0
+#define     CLI_CHHysteresisHeatingMask 0x0F
+#define     CLI_CHHysteresisHeatingShift 0
+#define CLI_CHWindowOpenEnabled                 51      // 1 Bit, Bit 7
+#define     CLI_CHWindowOpenEnabledMask 0x80
+#define     CLI_CHWindowOpenEnabledShift 7
+#define CLI_CHWindowOpenCondition1              52      // 4 Bits, Bit 7-4
+#define     CLI_CHWindowOpenCondition1Mask 0xF0
+#define     CLI_CHWindowOpenCondition1Shift 4
+#define CLI_CHWindowOpenAction1                 52      // 4 Bits, Bit 3-0
+#define     CLI_CHWindowOpenAction1Mask 0x0F
+#define     CLI_CHWindowOpenAction1Shift 0
+#define CLI_CHWindowOpenDelayBase1              53      // 2 Bits, Bit 7-6
+#define     CLI_CHWindowOpenDelayBase1Mask 0xC0
+#define     CLI_CHWindowOpenDelayBase1Shift 6
+#define CLI_CHWindowOpenDelayTime1              53      // 14 Bits, Bit 13-0
+#define     CLI_CHWindowOpenDelayTime1Mask 0x3FFF
+#define     CLI_CHWindowOpenDelayTime1Shift 0
+#define CLI_CHWindowOpenTempCorrection1         55      // 8 Bits, Bit 7-0
+#define CLI_CHWindowOpenCondition2              56      // 4 Bits, Bit 7-4
+#define     CLI_CHWindowOpenCondition2Mask 0xF0
+#define     CLI_CHWindowOpenCondition2Shift 4
+#define CLI_CHWindowOpenAction2                 56      // 4 Bits, Bit 3-0
+#define     CLI_CHWindowOpenAction2Mask 0x0F
+#define     CLI_CHWindowOpenAction2Shift 0
+#define CLI_CHWindowOpenDelayBase2              57      // 2 Bits, Bit 7-6
+#define     CLI_CHWindowOpenDelayBase2Mask 0xC0
+#define     CLI_CHWindowOpenDelayBase2Shift 6
+#define CLI_CHWindowOpenDelayTime2              57      // 14 Bits, Bit 13-0
+#define     CLI_CHWindowOpenDelayTime2Mask 0x3FFF
+#define     CLI_CHWindowOpenDelayTime2Shift 0
+#define CLI_CHWindowOpenTempCorrection2         59      // 8 Bits, Bit 7-0
+#define CLI_CHWindowOpenCondition3              60      // 4 Bits, Bit 7-4
+#define     CLI_CHWindowOpenCondition3Mask 0xF0
+#define     CLI_CHWindowOpenCondition3Shift 4
+#define CLI_CHWindowOpenAction3                 60      // 4 Bits, Bit 3-0
+#define     CLI_CHWindowOpenAction3Mask 0x0F
+#define     CLI_CHWindowOpenAction3Shift 0
+#define CLI_CHWindowOpenDelayBase3              61      // 2 Bits, Bit 7-6
+#define     CLI_CHWindowOpenDelayBase3Mask 0xC0
+#define     CLI_CHWindowOpenDelayBase3Shift 6
+#define CLI_CHWindowOpenDelayTime3              61      // 14 Bits, Bit 13-0
+#define     CLI_CHWindowOpenDelayTime3Mask 0x3FFF
+#define     CLI_CHWindowOpenDelayTime3Shift 0
+#define CLI_CHWindowOpenTempCorrection3         63      // 8 Bits, Bit 7-0
+#define CLI_CHWindowOpenCondition4              64      // 4 Bits, Bit 7-4
+#define     CLI_CHWindowOpenCondition4Mask 0xF0
+#define     CLI_CHWindowOpenCondition4Shift 4
+#define CLI_CHWindowOpenAction4                 64      // 4 Bits, Bit 3-0
+#define     CLI_CHWindowOpenAction4Mask 0x0F
+#define     CLI_CHWindowOpenAction4Shift 0
+#define CLI_CHWindowOpenDelayBase4              65      // 2 Bits, Bit 7-6
+#define     CLI_CHWindowOpenDelayBase4Mask 0xC0
+#define     CLI_CHWindowOpenDelayBase4Shift 6
+#define CLI_CHWindowOpenDelayTime4              65      // 14 Bits, Bit 13-0
+#define     CLI_CHWindowOpenDelayTime4Mask 0x3FFF
+#define     CLI_CHWindowOpenDelayTime4Shift 0
+#define CLI_CHWindowOpenTempCorrection4         67      // 8 Bits, Bit 7-0
+#define CLI_CHWindowOpenCondition5              68      // 4 Bits, Bit 7-4
+#define     CLI_CHWindowOpenCondition5Mask 0xF0
+#define     CLI_CHWindowOpenCondition5Shift 4
+#define CLI_CHWindowOpenAction5                 68      // 4 Bits, Bit 3-0
+#define     CLI_CHWindowOpenAction5Mask 0x0F
+#define     CLI_CHWindowOpenAction5Shift 0
+#define CLI_CHWindowOpenDelayBase5              69      // 2 Bits, Bit 7-6
+#define     CLI_CHWindowOpenDelayBase5Mask 0xC0
+#define     CLI_CHWindowOpenDelayBase5Shift 6
+#define CLI_CHWindowOpenDelayTime5              69      // 14 Bits, Bit 13-0
+#define     CLI_CHWindowOpenDelayTime5Mask 0x3FFF
+#define     CLI_CHWindowOpenDelayTime5Shift 0
+#define CLI_CHWindowOpenTempCorrection5         71      // 8 Bits, Bit 7-0
+#define CLI_CHWindowClose                       72      // 1 Bit, Bit 7
+#define     CLI_CHWindowCloseMask 0x80
+#define     CLI_CHWindowCloseShift 7
+#define CLI_CHWindowCloseWaitTimeDelayBase      73      // 2 Bits, Bit 7-6
+#define     CLI_CHWindowCloseWaitTimeDelayBaseMask 0xC0
+#define     CLI_CHWindowCloseWaitTimeDelayBaseShift 6
+#define CLI_CHWindowCloseWaitTimeDelayTime      73      // 14 Bits, Bit 13-0
+#define     CLI_CHWindowCloseWaitTimeDelayTimeMask 0x3FFF
+#define     CLI_CHWindowCloseWaitTimeDelayTimeShift 0
 
-// Raum verwenden
-#define ParamHZR_ChActive                            ((bool)(knx.paramByte(HZR_ParamCalcIndex(HZR_ChActive)) & HZR_ChActiveMask))
-// Betriebsart
-#define ParamHZR_ChMode                              ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChMode)) & HZR_ChModeMask) >> HZR_ChModeShift)
-// Sollwertverschiebung über
-#define ParamHZR_ChShiftType                         ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChShiftType)) & HZR_ChShiftTypeMask) >> HZR_ChShiftTypeShift)
-// Bei offenem Fenster
-#define ParamHZR_ChWindowAction                      ((bool)(knx.paramByte(HZR_ParamCalcIndex(HZR_ChWindowAction)) & HZR_ChWindowActionMask))
-// Lüftungsstufen ausgeben (Gebläsekonvektor)
-#define ParamHZR_ChFanUse                            ((bool)(knx.paramByte(HZR_ParamCalcIndex(HZR_ChFanUse)) & HZR_ChFanUseMask))
-// Flächenkühlung bei hoher Luftfeuchte sperren
-#define ParamHZR_ChHumidityBlock                     ((bool)(knx.paramByte(HZR_ParamCalcIndex(HZR_ChHumidityBlock)) & HZR_ChHumidityBlockMask))
-// Boost-Ausgang
-#define ParamHZR_ChBoostMode                         ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChBoostMode)) & HZR_ChBoostModeMask) >> HZR_ChBoostModeShift)
-// Anzahl der Lüftungsstufen
-#define ParamHZR_ChFanStages                         ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChFanStages)) & HZR_ChFanStagesMask) >> HZR_ChFanStagesShift)
-// Betriebsmodus nach dem ersten Start
-#define ParamHZR_ChStartMode                         ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChStartMode)) & HZR_ChStartModeMask) >> HZR_ChStartModeShift)
-// Basis-Sollwert (Komfort Heizen)
-#define ParamHZR_ChBase                              (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChBase), Float_Enc_IEEE754Single))
-// Abstand Komfort Kühlen zum Basis-Sollwert
-#define ParamHZR_ChDeadzone                          (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChDeadzone), Float_Enc_IEEE754Single))
-// Absenkung/Anhebung im Standby
-#define ParamHZR_ChStandbyDelta                      (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChStandbyDelta), Float_Enc_IEEE754Single))
-// Absenkung/Anhebung in der Nacht
-#define ParamHZR_ChNightDelta                        (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChNightDelta), Float_Enc_IEEE754Single))
-// Sollwert Frostschutz
-#define ParamHZR_ChFrostTemp                         (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChFrostTemp), Float_Enc_IEEE754Single))
-// Sollwert Hitzeschutz
-#define ParamHZR_ChHeatTemp                          (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChHeatTemp), Float_Enc_IEEE754Single))
-// Sollwertverschiebung höchstens ±
-#define ParamHZR_ChShiftMax                          (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChShiftMax), Float_Enc_IEEE754Single))
-// Boost selbsttätig starten ab einer Abweichung von
-#define ParamHZR_ChBoostDelta                        (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChBoostDelta), Float_Enc_IEEE754Single))
-// Fenster offen: Umschalten nach
-#define ParamHZR_ChWindowDelay                       (knx.paramWord(HZR_ParamCalcIndex(HZR_ChWindowDelay)))
-// Boost-Dauer höchstens
-#define ParamHZR_ChBoostMinutes                      (knx.paramByte(HZR_ParamCalcIndex(HZR_ChBoostMinutes)))
-// Luftfeuchte Soll
-#define ParamHZR_ChHumiditySet                       (knx.paramByte(HZR_ParamCalcIndex(HZR_ChHumiditySet)))
-// Flächenkühlung sperren ab
-#define ParamHZR_ChHumidityLimit                     (knx.paramByte(HZR_ParamCalcIndex(HZR_ChHumidityLimit)))
-// Stellwert Heizen, wenn die Ist-Temperatur ausbleibt
-#define ParamHZR_ChEmergency                         (knx.paramByte(HZR_ParamCalcIndex(HZR_ChEmergency)))
-// Gerät A
-#define ParamHZR_ChOutAType                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutAType)) & HZR_ChOutATypeMask) >> HZR_ChOutATypeShift)
-// Verwendung
-#define ParamHZR_ChOutAFunc                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutAFunc)) & HZR_ChOutAFuncMask) >> HZR_ChOutAFuncShift)
-// Wirkt auf
-#define ParamHZR_ChOutAChannel                       ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutAChannel)) & HZR_ChOutAChannelMask) >> HZR_ChOutAChannelShift)
-// Als zweite Stufe: Sollwert-Abstand (0 = gleichzeitig)
-#define ParamHZR_ChOutAOffset                        (knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutAOffset)))
-// Gerät B
-#define ParamHZR_ChOutBType                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutBType)) & HZR_ChOutBTypeMask) >> HZR_ChOutBTypeShift)
-// Verwendung
-#define ParamHZR_ChOutBFunc                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutBFunc)) & HZR_ChOutBFuncMask) >> HZR_ChOutBFuncShift)
-// Wirkt auf
-#define ParamHZR_ChOutBChannel                       ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutBChannel)) & HZR_ChOutBChannelMask) >> HZR_ChOutBChannelShift)
-// Als zweite Stufe: Sollwert-Abstand (0 = gleichzeitig)
-#define ParamHZR_ChOutBOffset                        (knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutBOffset)))
-// Gerät C
-#define ParamHZR_ChOutCType                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutCType)) & HZR_ChOutCTypeMask) >> HZR_ChOutCTypeShift)
-// Verwendung
-#define ParamHZR_ChOutCFunc                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutCFunc)) & HZR_ChOutCFuncMask) >> HZR_ChOutCFuncShift)
-// Wirkt auf
-#define ParamHZR_ChOutCChannel                       ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutCChannel)) & HZR_ChOutCChannelMask) >> HZR_ChOutCChannelShift)
-// Als zweite Stufe: Sollwert-Abstand (0 = gleichzeitig)
-#define ParamHZR_ChOutCOffset                        (knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutCOffset)))
-// Gerät D
-#define ParamHZR_ChOutDType                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutDType)) & HZR_ChOutDTypeMask) >> HZR_ChOutDTypeShift)
-// Verwendung
-#define ParamHZR_ChOutDFunc                          ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutDFunc)) & HZR_ChOutDFuncMask) >> HZR_ChOutDFuncShift)
-// Wirkt auf
-#define ParamHZR_ChOutDChannel                       ((knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutDChannel)) & HZR_ChOutDChannelMask) >> HZR_ChOutDChannelShift)
-// Als zweite Stufe: Sollwert-Abstand (0 = gleichzeitig)
-#define ParamHZR_ChOutDOffset                        (knx.paramByte(HZR_ParamCalcIndex(HZR_ChOutDOffset)))
-// Ist-Temperatur kommt von
-#define ParamHZR_ChTempSource                        (knx.paramByte(HZR_ParamCalcIndex(HZR_ChTempSource)))
-// Temperatur der Kühlfläche oder des Vorlaufs kommt von
-#define ParamHZR_ChDewSource                         (knx.paramByte(HZR_ParamCalcIndex(HZR_ChDewSource)))
-// Taupunktschutz: Flächenkühlung sperren, bevor Kondensat entsteht
-#define ParamHZR_ChDewUse                            ((bool)(knx.paramByte(HZR_ParamCalcIndex(HZR_ChDewUse)) & HZR_ChDewUseMask))
-// Sicherheitsabstand zum Taupunkt
-#define ParamHZR_ChDewMargin                         (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChDewMargin), Float_Enc_IEEE754Single))
+// Kanal deaktivieren (zu Testzwecken)
+#define ParamCLI_CHChannelDisabled                   ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHChannelDisabled)) & CLI_CHChannelDisabledMask))
+// Objekt für relative Solltemperaturänderung
+#define ParamCLI_CHKOForRelativTempChange            ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHKOForRelativTempChange)) & CLI_CHKOForRelativTempChangeMask))
+// Modus Auswahl schaltet EIN
+#define ParamCLI_CHModeSelectionTurnOn               ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHModeSelectionTurnOn)) & CLI_CHModeSelectionTurnOnMask))
+// Bei ungültiger Solltemperaturvorgabe
+#define ParamCLI_CHTargetLimitHandling               (PT_CLITargetLimitHandling)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHTargetLimitHandling)) & CLI_CHTargetLimitHandlingMask) >> CLI_CHTargetLimitHandlingShift)
+// 'Modus Aktueller Status' bei AUS
+#define ParamCLI_CHModeFeedbackReturnOff             (PT_CLIModeFeedback)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHModeFeedbackReturnOff)) & CLI_CHModeFeedbackReturnOffMask) >> CLI_CHModeFeedbackReturnOffShift)
+// Erhöhen / Verringern um
+#define ParamCLI_CHRelativTempChangeHeating          (knx.paramByte(CLI_ParamCalcIndex(CLI_CHRelativTempChangeHeating)))
+// Minimal
+#define ParamCLI_CHTargetMinHeating                  (knx.paramFloat(CLI_ParamCalcIndex(CLI_CHTargetMinHeating), Float_Enc_DPT9))
+// Maximal
+#define ParamCLI_CHTargetMaxHeating                  (knx.paramFloat(CLI_ParamCalcIndex(CLI_CHTargetMaxHeating), Float_Enc_DPT9))
+// Initialwert
+#define ParamCLI_CHTargetDefaultHeating              (knx.paramFloat(CLI_ParamCalcIndex(CLI_CHTargetDefaultHeating), Float_Enc_DPT9))
+// Minimal
+#define ParamCLI_CHTargetMinCooling                  (knx.paramFloat(CLI_ParamCalcIndex(CLI_CHTargetMinCooling), Float_Enc_DPT9))
+// Maximal
+#define ParamCLI_CHTargetMaxCooling                  (knx.paramFloat(CLI_ParamCalcIndex(CLI_CHTargetMaxCooling), Float_Enc_DPT9))
+// Initialwert
+#define ParamCLI_CHTargetDefaultCooling              (knx.paramFloat(CLI_ParamCalcIndex(CLI_CHTargetDefaultCooling), Float_Enc_DPT9))
+// Nach Gerätestart
+#define ParamCLI_CHInitTemp                          (PT_CLIInit)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHInitTemp)) & CLI_CHInitTempMask) >> CLI_CHInitTempShift)
+// Initialwert
+#define ParamCLI_CHDefaultMode                       (PT_CLIDefaultHVAC)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHDefaultMode)))
+// Nach Gerätestart
+#define ParamCLI_CHInitMode                          (PT_CLIInit)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHInitMode)) & CLI_CHInitModeMask) >> CLI_CHInitModeShift)
+// Nach Gerätestart
+#define ParamCLI_CHInitPower                         (PT_CLIInit)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHInitPower)) & CLI_CHInitPowerMask) >> CLI_CHInitPowerShift)
+// Initialwert
+#define ParamCLI_CHDefaultPower                      ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHDefaultPower)) & CLI_CHDefaultPowerMask))
+// Getrennte Solltemperatur für Heiz- und Kühlbetrieb
+#define ParamCLI_CH2TargetTemp                       ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CH2TargetTemp)) & CLI_CH2TargetTempMask))
+// Erhöhen / Verringern um
+#define ParamCLI_CHRelativTempChangeCooling          (knx.paramByte(CLI_ParamCalcIndex(CLI_CHRelativTempChangeCooling)))
+// Modusauswahl über
+#define ParamCLI_CHControlMode1                      (PT_CLIControlMode)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHControlMode1)) & CLI_CHControlMode1Mask) >> CLI_CHControlMode1Shift)
+// Temperaturregelung über
+#define ParamCLI_CHControlTemperature1               (PT_CLIControlTemperature)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHControlTemperature1)) & CLI_CHControlTemperature1Mask)
+// Objekt zum vollständigen Ein-/Ausschalten
+#define ParamCLI_CHFullPowerOff1                     ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHFullPowerOff1)) & CLI_CHFullPowerOff1Mask))
+// Wartezeit nach Einschalten
+#define ParamCLI_CHWaitTimeAfterPowerUp1             (PT_CLIWaitTimeAfterPowerUp)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHWaitTimeAfterPowerUp1)) & CLI_CHWaitTimeAfterPowerUp1Mask)
+// Heizungstyp
+#define ParamCLI_CHPIPreset1                         (PT_CLIPIPreset)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHPIPreset1)) & CLI_CHPIPreset1Mask) >> CLI_CHPIPreset1Shift)
+// Proportional
+#define ParamCLI_CHPII1                              (knx.paramByte(CLI_ParamCalcIndex(CLI_CHPII1)))
+// Nachstellzeit
+#define ParamCLI_CHPID1                              (knx.paramByte(CLI_ParamCalcIndex(CLI_CHPID1)))
+// Maximale Genauigkeit der Solltemperatur
+#define ParamCLI_CHTargetTempRounding1               ((knx.paramByte(CLI_ParamCalcIndex(CLI_CHTargetTempRounding1)) & CLI_CHTargetTempRounding1Mask) >> CLI_CHTargetTempRounding1Shift)
+// Ist Aktiv Rückmeldung
+#define ParamCLI_CHIsActive1                         (PT_CLIIsActive)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHIsActive1)) & CLI_CHIsActive1Mask) >> CLI_CHIsActive1Shift)
+// Pulsweitenmodulation Periode
+#define ParamCLI_CHPWM1                              (knx.paramWord(CLI_ParamCalcIndex(CLI_CHPWM1)))
+// Modusauswahl über
+#define ParamCLI_CHControlMode2                      (PT_CLIControlMode)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHControlMode2)) & CLI_CHControlMode2Mask) >> CLI_CHControlMode2Shift)
+// Temperaturregelung über
+#define ParamCLI_CHControlTemperature2               (PT_CLIControlTemperature)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHControlTemperature2)) & CLI_CHControlTemperature2Mask)
+// Objekt zum vollständigen Ein-/Ausschalten
+#define ParamCLI_CHFullPowerOff2                     ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHFullPowerOff2)) & CLI_CHFullPowerOff2Mask))
+// Wartezeit nach Einschalten
+#define ParamCLI_CHWaitTimeAfterPowerUp2             (PT_CLIWaitTimeAfterPowerUp)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHWaitTimeAfterPowerUp2)) & CLI_CHWaitTimeAfterPowerUp2Mask)
+// Heizungstyp
+#define ParamCLI_CHPIPreset2                         (PT_CLIPIPreset)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHPIPreset2)) & CLI_CHPIPreset2Mask) >> CLI_CHPIPreset2Shift)
+// Proportional
+#define ParamCLI_CHPII2                              (knx.paramByte(CLI_ParamCalcIndex(CLI_CHPII2)))
+// Nachstellzeit
+#define ParamCLI_CHPID2                              (knx.paramByte(CLI_ParamCalcIndex(CLI_CHPID2)))
+// Maximale Genauigkeit der Solltemperatur
+#define ParamCLI_CHTargetTempRounding2               ((knx.paramByte(CLI_ParamCalcIndex(CLI_CHTargetTempRounding2)) & CLI_CHTargetTempRounding2Mask) >> CLI_CHTargetTempRounding2Shift)
+// Ist Aktiv Rückmeldung
+#define ParamCLI_CHIsActive2                         (PT_CLIIsActive)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHIsActive2)) & CLI_CHIsActive2Mask) >> CLI_CHIsActive2Shift)
+// Pulsweitenmodulation Periode
+#define ParamCLI_CHPWM2                              (knx.paramWord(CLI_ParamCalcIndex(CLI_CHPWM2)))
+// Durch
+#define ParamCLI_CHCoolDeviceSelection               (PT_CLIDeviceSelection)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHCoolDeviceSelection)) & CLI_CHCoolDeviceSelectionMask) >> CLI_CHCoolDeviceSelectionShift)
+// Kühlen im Winterbetrieb gesperrt
+#define ParamCLI_CHCoolDeactiveInWinter              ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHCoolDeactiveInWinter)) & CLI_CHCoolDeactiveInWinterMask))
+// Durch
+#define ParamCLI_CHHeatDeviceSelection               (PT_CLIDeviceSelection)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHHeatDeviceSelection)) & CLI_CHHeatDeviceSelectionMask) >> CLI_CHHeatDeviceSelectionShift)
+// Heizen im Sommerbetrieb gesperrt
+#define ParamCLI_CHHeatDeactiveInSummer              ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHHeatDeactiveInSummer)) & CLI_CHHeatDeactiveInSummerMask))
+// Durch
+#define ParamCLI_CHDehumDeviceSelection              (PT_CLIDeviceSelection)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHDehumDeviceSelection)) & CLI_CHDehumDeviceSelectionMask) >> CLI_CHDehumDeviceSelectionShift)
+// Durch
+#define ParamCLI_CHFanDeviceSelection                (PT_CLIDeviceSelection)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHFanDeviceSelection)) & CLI_CHFanDeviceSelectionMask) >> CLI_CHFanDeviceSelectionShift)
+// Durch
+#define ParamCLI_CHAutoDeviceSelection               (PT_CLIDeviceSelection)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHAutoDeviceSelection)) & CLI_CHAutoDeviceSelectionMask) >> CLI_CHAutoDeviceSelectionShift)
+// Kühlen Auswahl durch
+#define ParamCLI_CHAutoCoolDeviceSelection           (PT_CLIAutomaticDevice)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHAutoCoolDeviceSelection)) & CLI_CHAutoCoolDeviceSelectionMask) >> CLI_CHAutoCoolDeviceSelectionShift)
+// Heizen Auswahl durch
+#define ParamCLI_CHAutoHeatDeviceSelection           (PT_CLIAutomaticDevice)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHAutoHeatDeviceSelection)) & CLI_CHAutoHeatDeviceSelectionMask)
+// Entfeuchten Auswahl durch
+#define ParamCLI_CHAutoDehumDeviceSelection          (PT_CLIAutomaticDevice)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHAutoDehumDeviceSelection)) & CLI_CHAutoDehumDeviceSelectionMask) >> CLI_CHAutoDehumDeviceSelectionShift)
+// Ventilator Auswahl durch
+#define ParamCLI_CHAutoFanDeviceSelection            (PT_CLIAutomaticDevice)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHAutoFanDeviceSelection)) & CLI_CHAutoFanDeviceSelectionMask)
+// Manuelle Änderung am Kühl-/Heizsystem
+#define ParamCLI_CHBehaviorOnDeviceChange            (PT_CLIBehaviorDeviceChange)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHBehaviorOnDeviceChange)) & CLI_CHBehaviorOnDeviceChangeMask) >> CLI_CHBehaviorOnDeviceChangeShift)
+// Kühlen im Winterbetrieb erlaubt
+#define ParamCLI_CHCoolingWinterAllowed              ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHCoolingWinterAllowed)) & CLI_CHCoolingWinterAllowedMask))
+// Heizen im Sommerbetrieb erlaubt
+#define ParamCLI_CHHeatingSummerAllowed              ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHHeatingSummerAllowed)) & CLI_CHHeatingSummerAllowedMask))
+// 
+#define ParamCLI_CHFallbackAutoWaitTimeDelayBase     ((knx.paramByte(CLI_ParamCalcIndex(CLI_CHFallbackAutoWaitTimeDelayBase)) & CLI_CHFallbackAutoWaitTimeDelayBaseMask) >> CLI_CHFallbackAutoWaitTimeDelayBaseShift)
+// 
+#define ParamCLI_CHFallbackAutoWaitTimeDelayTime     (knx.paramWord(CLI_ParamCalcIndex(CLI_CHFallbackAutoWaitTimeDelayTime)) & CLI_CHFallbackAutoWaitTimeDelayTimeMask)
+//  (in Millisekunden)
+#define ParamCLI_CHFallbackAutoWaitTimeDelayTimeMS   (paramDelay(knx.paramWord(CLI_ParamCalcIndex(CLI_CHFallbackAutoWaitTimeDelayTime))))
+// Hysterese Kühlen
+#define ParamCLI_CHHysteresisCooling                 (PT_CLIHysteresis)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHHysteresisCooling)) & CLI_CHHysteresisCoolingMask) >> CLI_CHHysteresisCoolingShift)
+// Hysterese Heizen
+#define ParamCLI_CHHysteresisHeating                 (PT_CLIHysteresis)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHHysteresisHeating)) & CLI_CHHysteresisHeatingMask)
+// Fenster offen Behandlung
+#define ParamCLI_CHWindowOpenEnabled                 ((bool)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenEnabled)) & CLI_CHWindowOpenEnabledMask))
+// Ausführen
+#define ParamCLI_CHWindowOpenCondition1              (PT_CLIWindowOpenCondition)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenCondition1)) & CLI_CHWindowOpenCondition1Mask) >> CLI_CHWindowOpenCondition1Shift)
+// Aktion
+#define ParamCLI_CHWindowOpenAction1                 (PT_CLIWindowOpenAction)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenAction1)) & CLI_CHWindowOpenAction1Mask)
+// Nach Einheit
+#define ParamCLI_CHWindowOpenDelayBase1              ((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayBase1)) & CLI_CHWindowOpenDelayBase1Mask) >> CLI_CHWindowOpenDelayBase1Shift)
+// Nach
+#define ParamCLI_CHWindowOpenDelayTime1              (knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayTime1)) & CLI_CHWindowOpenDelayTime1Mask)
+// Nach (in Millisekunden)
+#define ParamCLI_CHWindowOpenDelayTime1MS            (paramDelay(knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayTime1))))
+// Kühlbetrieb plus / Heizbetrieb minus
+#define ParamCLI_CHWindowOpenTempCorrection1         (knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenTempCorrection1)))
+// Ausführen
+#define ParamCLI_CHWindowOpenCondition2              (PT_CLIWindowOpenCondition)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenCondition2)) & CLI_CHWindowOpenCondition2Mask) >> CLI_CHWindowOpenCondition2Shift)
+// Aktion
+#define ParamCLI_CHWindowOpenAction2                 (PT_CLIWindowOpenAction)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenAction2)) & CLI_CHWindowOpenAction2Mask)
+// Nach Einheit
+#define ParamCLI_CHWindowOpenDelayBase2              ((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayBase2)) & CLI_CHWindowOpenDelayBase2Mask) >> CLI_CHWindowOpenDelayBase2Shift)
+// Nach
+#define ParamCLI_CHWindowOpenDelayTime2              (knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayTime2)) & CLI_CHWindowOpenDelayTime2Mask)
+// Nach (in Millisekunden)
+#define ParamCLI_CHWindowOpenDelayTime2MS            (paramDelay(knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayTime2))))
+// Kühlbetrieb plus / Heizbetrieb minus
+#define ParamCLI_CHWindowOpenTempCorrection2         (knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenTempCorrection2)))
+// Ausführen
+#define ParamCLI_CHWindowOpenCondition3              (PT_CLIWindowOpenCondition)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenCondition3)) & CLI_CHWindowOpenCondition3Mask) >> CLI_CHWindowOpenCondition3Shift)
+// Aktion
+#define ParamCLI_CHWindowOpenAction3                 (PT_CLIWindowOpenAction)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenAction3)) & CLI_CHWindowOpenAction3Mask)
+// Nach Einheit
+#define ParamCLI_CHWindowOpenDelayBase3              ((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayBase3)) & CLI_CHWindowOpenDelayBase3Mask) >> CLI_CHWindowOpenDelayBase3Shift)
+// Nach
+#define ParamCLI_CHWindowOpenDelayTime3              (knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayTime3)) & CLI_CHWindowOpenDelayTime3Mask)
+// Nach (in Millisekunden)
+#define ParamCLI_CHWindowOpenDelayTime3MS            (paramDelay(knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayTime3))))
+// Kühlbetrieb plus / Heizbetrieb minus
+#define ParamCLI_CHWindowOpenTempCorrection3         (knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenTempCorrection3)))
+// Ausführen
+#define ParamCLI_CHWindowOpenCondition4              (PT_CLIWindowOpenCondition)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenCondition4)) & CLI_CHWindowOpenCondition4Mask) >> CLI_CHWindowOpenCondition4Shift)
+// Aktion
+#define ParamCLI_CHWindowOpenAction4                 (PT_CLIWindowOpenAction)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenAction4)) & CLI_CHWindowOpenAction4Mask)
+// Nach Einheit
+#define ParamCLI_CHWindowOpenDelayBase4              ((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayBase4)) & CLI_CHWindowOpenDelayBase4Mask) >> CLI_CHWindowOpenDelayBase4Shift)
+// Nach
+#define ParamCLI_CHWindowOpenDelayTime4              (knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayTime4)) & CLI_CHWindowOpenDelayTime4Mask)
+// Nach (in Millisekunden)
+#define ParamCLI_CHWindowOpenDelayTime4MS            (paramDelay(knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayTime4))))
+// Kühlbetrieb plus / Heizbetrieb minus
+#define ParamCLI_CHWindowOpenTempCorrection4         (knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenTempCorrection4)))
+// Ausführen
+#define ParamCLI_CHWindowOpenCondition5              (PT_CLIWindowOpenCondition)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenCondition5)) & CLI_CHWindowOpenCondition5Mask) >> CLI_CHWindowOpenCondition5Shift)
+// Aktion
+#define ParamCLI_CHWindowOpenAction5                 (PT_CLIWindowOpenAction)(knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenAction5)) & CLI_CHWindowOpenAction5Mask)
+// Nach Einheit
+#define ParamCLI_CHWindowOpenDelayBase5              ((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayBase5)) & CLI_CHWindowOpenDelayBase5Mask) >> CLI_CHWindowOpenDelayBase5Shift)
+// Nach
+#define ParamCLI_CHWindowOpenDelayTime5              (knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayTime5)) & CLI_CHWindowOpenDelayTime5Mask)
+// Nach (in Millisekunden)
+#define ParamCLI_CHWindowOpenDelayTime5MS            (paramDelay(knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowOpenDelayTime5))))
+// Kühlbetrieb plus / Heizbetrieb minus
+#define ParamCLI_CHWindowOpenTempCorrection5         (knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowOpenTempCorrection5)))
+// Aktionen rückgängig
+#define ParamCLI_CHWindowClose                       (PT_CLIWindowClose)((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowClose)) & CLI_CHWindowCloseMask) >> CLI_CHWindowCloseShift)
+// 
+#define ParamCLI_CHWindowCloseWaitTimeDelayBase      ((knx.paramByte(CLI_ParamCalcIndex(CLI_CHWindowCloseWaitTimeDelayBase)) & CLI_CHWindowCloseWaitTimeDelayBaseMask) >> CLI_CHWindowCloseWaitTimeDelayBaseShift)
+// 
+#define ParamCLI_CHWindowCloseWaitTimeDelayTime      (knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowCloseWaitTimeDelayTime)) & CLI_CHWindowCloseWaitTimeDelayTimeMask)
+//  (in Millisekunden)
+#define ParamCLI_CHWindowCloseWaitTimeDelayTimeMS    (paramDelay(knx.paramWord(CLI_ParamCalcIndex(CLI_CHWindowCloseWaitTimeDelayTime))))
 
 // deprecated
-#define HZR_KoOffset 400
+#define CLI_KoOffset 400
 
 // Communication objects per channel (multiple occurrence)
-#define HZR_KoBlockOffset 400
-#define HZR_KoBlockSize 50
+#define CLI_KoBlockOffset 400
+#define CLI_KoBlockSize 50
 
-#define HZR_KoCalcNumber(index) (index + HZR_KoBlockOffset + _channelIndex * HZR_KoBlockSize)
-#define HZR_KoCalcIndex(number) ((number >= HZR_KoCalcNumber(0) && number < HZR_KoCalcNumber(HZR_KoBlockSize)) ? (number - HZR_KoBlockOffset) % HZR_KoBlockSize : -1)
-#define HZR_KoCalcChannel(number) ((number >= HZR_KoBlockOffset && number < HZR_KoBlockOffset + HZR_ChannelCount * HZR_KoBlockSize) ? (number - HZR_KoBlockOffset) / HZR_KoBlockSize : -1)
+#define CLI_KoCalcNumber(index) (index + CLI_KoBlockOffset + _channelIndex * CLI_KoBlockSize)
+#define CLI_KoCalcIndex(number) ((number >= CLI_KoCalcNumber(0) && number < CLI_KoCalcNumber(CLI_KoBlockSize)) ? (number - CLI_KoBlockOffset) % CLI_KoBlockSize : -1)
+#define CLI_KoCalcChannel(number) ((number >= CLI_KoBlockOffset && number < CLI_KoBlockOffset + CLI_ChannelCount * CLI_KoBlockSize) ? (number - CLI_KoBlockOffset) / CLI_KoBlockSize : -1)
 
-#define HZR_KoChReserve 49
-#define HZR_KoChTempIst 0
-#define HZR_KoChHumIst 1
-#define HZR_KoChSetBase 2
-#define HZR_KoChSetStatus 3
-#define HZR_KoChHumSet 4
-#define HZR_KoChHumHigh 5
-#define HZR_KoChShiftK 6
-#define HZR_KoChShiftCount 7
-#define HZR_KoChShiftStep 8
-#define HZR_KoChShiftStatusK 9
-#define HZR_KoChShiftStatusCount 10
-#define HZR_KoChHvacMode 11
-#define HZR_KoChHvacStatus 12
-#define HZR_KoChPresence 13
-#define HZR_KoChWindow1 14
-#define HZR_KoChWindow2 15
-#define HZR_KoChFanStage 16
-#define HZR_KoChFanPercent 17
-#define HZR_KoChFanManual 18
-#define HZR_KoChBoostIn 19
-#define HZR_KoChBoostOut 20
-#define HZR_KoChFault 21
-#define HZR_KoChOutA 22
-#define HZR_KoChOutB 23
-#define HZR_KoChOutC 24
-#define HZR_KoChOutD 25
-#define HZR_KoChSurfaceTemp 26
-#define HZR_KoChDewPoint 27
-#define HZR_KoChDewAlarm 28
+#define CLI_KoCReserve 49
+#define CLI_KoCModeSelection 0
+#define CLI_KoCModeSelectionFb 1
+#define CLI_KoCPower 2
+#define CLI_KoCPowerFb 3
+#define CLI_KoCTargetTemp 4
+#define CLI_KoCTargetTempFb 5
+#define CLI_KoCTargetTempRelativ 6
+#define CLI_KoCRoomTemp 7
+#define CLI_KoCActiveMode 8
+#define CLI_KoCAutoReqHeat 9
+#define CLI_KoCAutoReqCool 10
+#define CLI_KoCAutoReqDehum 11
+#define CLI_KoCAutoReqFan 12
+#define CLI_KoCKo13 13
+#define CLI_KoCKo14 14
+#define CLI_KoCKo15 15
+#define CLI_KoCKo16 16
+#define CLI_KoCKo17 17
+#define CLI_KoCKo18 18
+#define CLI_KoCKo19 19
+#define CLI_KoCKo20 20
+#define CLI_KoCDev1Power 21
+#define CLI_KoCDev1Set 22
+#define CLI_KoCDev1PWM 23
+#define CLI_KoCDev1SetFb 24
+#define CLI_KoCDev1RoomTemp 25
+#define CLI_KoCDev1IsActive 26
+#define CLI_KoCKo26 27
+#define CLI_KoCKo27 28
+#define CLI_KoCKo28 29
+#define CLI_KoCKo29 30
+#define CLI_KoCKo30 31
+#define CLI_KoCKo31 32
+#define CLI_KoCKo32 33
+#define CLI_KoCKo33 34
+#define CLI_KoCDev2Power 35
+#define CLI_KoCDev2Set 36
+#define CLI_KoCDev2PWM 37
+#define CLI_KoCDev2SetFb 38
+#define CLI_KoCDev2RoomTemp 39
+#define CLI_KoCDev2IsActive 40
+#define CLI_KoCWindowOpen 41
+#define CLI_KoCWindowOpenAlarm 42
 
 // Reserve
-#define KoHZR_ChReserve                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChReserve)))
-// Temperatur Ist
-#define KoHZR_ChTempIst                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChTempIst)))
-// Luftfeuchte Ist
-#define KoHZR_ChHumIst                            (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChHumIst)))
-// Temperatur Soll (Basis-Sollwert setzen)
-#define KoHZR_ChSetBase                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChSetBase)))
-// Temperatur Soll aktuell
-#define KoHZR_ChSetStatus                         (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChSetStatus)))
-// Luftfeuchte Soll
-#define KoHZR_ChHumSet                            (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChHumSet)))
-// Luftfeuchte über Soll
-#define KoHZR_ChHumHigh                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChHumHigh)))
-// Sollwertverschiebung (K)
-#define KoHZR_ChShiftK                            (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChShiftK)))
-// Sollwertverschiebung (Schritte 0,5 K)
-#define KoHZR_ChShiftCount                        (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChShiftCount)))
-// Sollwertverschiebung (1 = wärmer, 0 = kälter)
-#define KoHZR_ChShiftStep                         (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChShiftStep)))
-// Status Sollwertverschiebung (K)
-#define KoHZR_ChShiftStatusK                      (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChShiftStatusK)))
-// Status Sollwertverschiebung (Schritte 0,5 K)
-#define KoHZR_ChShiftStatusCount                  (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChShiftStatusCount)))
-// Betriebsmodus
-#define KoHZR_ChHvacMode                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChHvacMode)))
-// Status Betriebsmodus
-#define KoHZR_ChHvacStatus                        (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChHvacStatus)))
-// Präsenz (1 = Komfort, 0 = Standby)
-#define KoHZR_ChPresence                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChPresence)))
-// Fensterkontakt 1 (1 = offen)
-#define KoHZR_ChWindow1                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChWindow1)))
-// Fensterkontakt 2 (1 = offen)
-#define KoHZR_ChWindow2                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChWindow2)))
-// Lüftungsstufe
-#define KoHZR_ChFanStage                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChFanStage)))
-// Lüftungsstufe in Prozent
-#define KoHZR_ChFanPercent                        (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChFanPercent)))
-// Lüftungsstufe vorgeben (0 = Automatik)
-#define KoHZR_ChFanManual                         (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChFanManual)))
-// Boost starten/beenden
-#define KoHZR_ChBoostIn                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChBoostIn)))
-// Boost-Ausgang
-#define KoHZR_ChBoostOut                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChBoostOut)))
-// Störung Ist-Temperatur
-#define KoHZR_ChFault                             (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChFault)))
-// Stellwert Gerät A
-#define KoHZR_ChOutA                              (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChOutA)))
-// Stellwert Gerät B
-#define KoHZR_ChOutB                              (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChOutB)))
-// Stellwert Gerät C
-#define KoHZR_ChOutC                              (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChOutC)))
-// Stellwert Gerät D
-#define KoHZR_ChOutD                              (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChOutD)))
-// Temperatur Kühlfläche/Vorlauf
-#define KoHZR_ChSurfaceTemp                       (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChSurfaceTemp)))
-// Taupunkt
-#define KoHZR_ChDewPoint                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChDewPoint)))
-// Taupunktalarm (Flächenkühlung gesperrt)
-#define KoHZR_ChDewAlarm                          (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChDewAlarm)))
+#define KoCLI_CReserve                            (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCReserve)))
+// {{0:HVAC %C%}}: Modus Auswahl
+#define KoCLI_CModeSelection                      (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCModeSelection)))
+// {{0:HVAC %C%}}: Modus Aktuelle Auswahl
+#define KoCLI_CModeSelectionFb                    (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCModeSelectionFb)))
+// {{0:HVAC %C%}}: Ein/Aus
+#define KoCLI_CPower                              (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCPower)))
+// {{0:HVAC %C%}}: Aktueller Ein/Aus Zustand
+#define KoCLI_CPowerFb                            (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCPowerFb)))
+// {{0:HVAC %C%}}: Solltemperatur
+#define KoCLI_CTargetTemp                         (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCTargetTemp)))
+// {{0:HVAC %C%}}: Aktuelle Solltemperatur
+#define KoCLI_CTargetTempFb                       (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCTargetTempFb)))
+// {{0:HVAC %C%}}: Solltemperatur verringern/erhöhen
+#define KoCLI_CTargetTempRelativ                  (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCTargetTempRelativ)))
+// {{0:HVAC %C%}}: Raumtemperatur
+#define KoCLI_CRoomTemp                           (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCRoomTemp)))
+// {{0:HVAC %C%}}: Aktiver Modus
+#define KoCLI_CActiveMode                         (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCActiveMode)))
+// {{0:HVAC %C%}}: Anforderung Heizen für Automatik
+#define KoCLI_CAutoReqHeat                        (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCAutoReqHeat)))
+// {{0:HVAC %C%}}: Anforderung Kühlen für Automatik
+#define KoCLI_CAutoReqCool                        (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCAutoReqCool)))
+// {{0:HVAC %C%}}: Anforderung Entfeuchtung für Automatik
+#define KoCLI_CAutoReqDehum                       (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCAutoReqDehum)))
+// {{0:HVAC %C%}}: Anforderung Lüfter für Automatik
+#define KoCLI_CAutoReqFan                         (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCAutoReqFan)))
+// 
+#define KoCLI_CKo13                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo13)))
+// 
+#define KoCLI_CKo14                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo14)))
+// 
+#define KoCLI_CKo15                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo15)))
+// 
+#define KoCLI_CKo16                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo16)))
+// 
+#define KoCLI_CKo17                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo17)))
+// 
+#define KoCLI_CKo18                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo18)))
+// 
+#define KoCLI_CKo19                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo19)))
+// 
+#define KoCLI_CKo20                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo20)))
+// {{0:HVAC %C% Kühl-/Heizsystem 1}}: Strom
+#define KoCLI_CDev1Power                          (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev1Power)))
+// {{0:HVAC %C% Kühl-/Heizsystem 1}}: Solltemperatur
+#define KoCLI_CDev1Set                            (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev1Set)))
+// {{0:HVAC Kühl-/Heizsystem 1 %C%}}: Pulsweitenmodulation
+#define KoCLI_CDev1PWM                            (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev1PWM)))
+// {{0:HVAC %C% Kühl-/Heizsystem 1}}: Solltemperatur Rückmeldung
+#define KoCLI_CDev1SetFb                          (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev1SetFb)))
+// 
+#define KoCLI_CDev1RoomTemp                       (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev1RoomTemp)))
+// 
+#define KoCLI_CDev1IsActive                       (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev1IsActive)))
+// 
+#define KoCLI_CKo26                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo26)))
+// 
+#define KoCLI_CKo27                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo27)))
+// 
+#define KoCLI_CKo28                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo28)))
+// 
+#define KoCLI_CKo29                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo29)))
+// 
+#define KoCLI_CKo30                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo30)))
+// 
+#define KoCLI_CKo31                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo31)))
+// 
+#define KoCLI_CKo32                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo32)))
+// 
+#define KoCLI_CKo33                               (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCKo33)))
+// {{0:HVAC %C%: Kühl-/Heizsystem 2}}: Strom
+#define KoCLI_CDev2Power                          (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev2Power)))
+// {{0:HVAC %C%: Kühl-/Heizsystem 2}}: Solltemperatur
+#define KoCLI_CDev2Set                            (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev2Set)))
+// {{0:HVAC Kühl-/Heizsystem 2 %C%}}: Pulsweitenmodulation
+#define KoCLI_CDev2PWM                            (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev2PWM)))
+// {{0:HVAC %C%: Kühl-/Heizsystem 2}}: Solltemperatur Rückmeldung
+#define KoCLI_CDev2SetFb                          (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev2SetFb)))
+// 
+#define KoCLI_CDev2RoomTemp                       (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev2RoomTemp)))
+// 
+#define KoCLI_CDev2IsActive                       (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCDev2IsActive)))
+// {{0:HVAC %C%}}: Fenster offen
+#define KoCLI_CWindowOpen                         (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCWindowOpen)))
+// {{0:HVAC %C%}}: Fenster offen Alarm
+#define KoCLI_CWindowOpenAlarm                    (knx.getGroupObject(CLI_KoCalcNumber(CLI_KoCWindowOpenAlarm)))
 
-#define HZW_VisibleSensors                      998      // uint8_t
-#define HZW_SendCycle                           999      // uint8_t
-#define HZW_SendChange                          1000      // uint8_t
-#define HZW_Supply                              1001      // 8 Bits, Bit 7-0
+#define HZW_VisibleSensors                      1214      // uint8_t
+#define HZW_SendCycle                           1215      // uint8_t
+#define HZW_SendChange                          1216      // uint8_t
+#define HZW_Supply                              1217      // 8 Bits, Bit 7-0
 
 // Anzahl der 1-Wire-Fühler (DS18B20)
 #define ParamHZW_VisibleSensors                      (knx.paramByte(HZW_VisibleSensors))
@@ -726,7 +1066,7 @@
 #define HZW_ChannelCount 16
 
 // Parameter per channel
-#define HZW_ParamBlockOffset 1002
+#define HZW_ParamBlockOffset 1218
 #define HZW_ParamBlockSize 17
 #define HZW_ParamCalcIndex(index) (index + HZW_ParamBlockOffset + _channelIndex * HZW_ParamBlockSize)
 
@@ -772,6 +1112,167 @@
 
 
 // enumeration types
+enum class PT_CLIInit
+{
+    Saved = 0,
+    ReadFromBus = 1,
+    ReadFromBusOrSaved = 2
+};
+
+enum class PT_CLIHVAC
+{
+    Off = 6,
+    Auto = 0,
+    Heating = 1,
+    Cooling = 3,
+    Fan = 9,
+    Dehumification = 14
+};
+
+enum class PT_CLIDefaultHVAC
+{
+    DependentOnSeason = 254,
+    Off = 6,
+    Auto = 0,
+    Heating = 1,
+    Cooling = 3,
+    Fan = 9,
+    Dehumification = 14
+};
+
+enum class PT_CLIModeChange
+{
+    Deactivated = 255,
+    Off = 6,
+    Auto = 0,
+    Heating = 1,
+    Cooling = 3,
+    Fan = 9,
+    Dehumification = 14
+};
+
+enum class PT_CLIHysteresis
+{
+    Hysteresis0_5 = 0,
+    Hysteresis1_0 = 1,
+    Hysteresis2_0 = 2
+};
+
+enum class PT_CLIControlMode
+{
+    HVAC = 0,
+    HVAC_AND_POWER = 1,
+    ONE_OBJECT_PER_MODE = 2
+};
+
+enum class PT_CLIControlTemperature
+{
+    TargetTemperature = 0,
+    Setpoint = 1,
+    PulseWidthModulation = 2,
+    FakeSetTemperature = 3
+};
+
+enum class PT_CLIWaitTimeAfterPowerUp
+{
+    WaitTime1s = 0,
+    WaitTime5s = 1,
+    WaitTime10s = 2,
+    WaitTime20s = 3,
+    WaitTime30s = 4
+};
+
+enum class PT_CLIAverageTemperatureCalculation
+{
+    EveryHour = 0,
+    MannheimHours = 1,
+    MinMaxAverage = 2,
+    GroupObjectDailyAverage = 3
+};
+
+enum class PT_CLIDeviceSelection
+{
+    Disabled = 0,
+    CoolingHeatingSystem1 = 1,
+    CoolingHeatingSystem2 = 2,
+    CoolingHeatingSystem1And2 = 3
+};
+
+enum class PT_CLIDeviceSelectionFix
+{
+    CLI_DeviceName = 0,
+    ExternalCoolingHeatingSystem = 1
+};
+
+enum class PT_CLIWindowOpenCondition
+{
+    Disabled = 0,
+    IfHeating = 1,
+    IfCooling = 2,
+    IfHeatingOrCooling = 3,
+    Always = 4
+};
+
+enum class PT_CLIWindowOpenAction
+{
+    SetpointAdjustment = 0,
+    RevertSetpointAdjustment = 1,
+    DisableHeatingCooling = 2,
+    DisableHeatingCoolingOnlyInAuto = 3,
+    EnableHeatingCooling = 4,
+    DoNotForwardRoomTemperatureChange = 5,
+    ForwardRoomTemperatureChange = 6,
+    WindowOpenAlarm = 7,
+    WindowOpenAlarmActiveHeatingCooling = 8
+};
+
+enum class PT_CLIWindowClose
+{
+    RoomTempStable = 0,
+    WaitTime = 1
+};
+
+enum class PT_CLIPIPreset
+{
+    FloorHeating = 0,
+    Radiator = 1,
+    AirHeating = 2,
+    Custom = 15
+};
+
+enum class PT_CLITargetLimitHandling
+{
+    MinMax = 0,
+    Ignore = 1
+};
+
+enum class PT_CLIAutomaticDevice
+{
+    Disabled = 0,
+    OpenKNXAutomatic = 1,
+    RequestByGroupObject = 2
+};
+
+enum class PT_CLIIsActive
+{
+    Calculated = 0,
+    FeedbackOnOff = 1,
+    FeedbackPercent = 2
+};
+
+enum class PT_CLIBehaviorDeviceChange
+{
+    LeavesAutomaticModeTemp = 0,
+    LeavesAutomaticMode = 1,
+    OpenKNXOverridesSelection = 2
+};
+
+enum class PT_CLIModeFeedback
+{
+    ReturnLastActiveMode = 0,
+    ReturnOff = 1
+};
+
 
 
 #ifdef MAIN_FirmwareRevision

@@ -42,14 +42,16 @@ void HeizungsaktorModul::setup(bool configured)
     }
     _protectNextSec = _protectIntervalSec;
 
-    // Raumregler
-    _rg.configured = configured;
+    // Raumtemperaturregelung (OFM-ClimateControl): Zuordnung je Kanal
+    for (uint8_t i = 0; i < 16; i++)
+        _wireTemp[i] = NAN;
     if (configured)
-    {
-        _rooms = min((uint8_t)HZR_ChannelCount, (uint8_t)ParamHZR_VisibleRooms);
-        _rg.monitorSec = (uint32_t)ParamHZR_TempMonitor * 60;
-        _rg.cycleSec = (uint32_t)ParamHZR_OutputCycle * 60;
-    }
+        for (uint8_t _channelIndex = 0; _channelIndex < HZA_CHANNELS; _channelIndex++)
+        {
+            uint8_t r = ParamHZA_ChRoom;
+            _room[_channelIndex] = (r <= CLI_ChannelCount) ? r : 0;
+            _roomSys[_channelIndex] = ParamHZA_ChRoomSystem;
+        }
     // 1-Wire-Fühler
     if (configured)
     {
@@ -76,12 +78,6 @@ void HeizungsaktorModul::setup(bool configured)
         if (_sensors) _wire.begin();
     }
 
-    for (uint8_t i = 0; i < HZR_ChannelCount; i++)
-    {
-        _room[i] = new HeizungsaktorRaum(i);
-        _room[i]->setup(configured, i < _rooms);
-    }
-
     for (uint8_t i = 0; i < HZA_CHANNELS; i++)
     {
         _ch[i] = new HeizungsaktorKanal(i);
@@ -99,7 +95,6 @@ void HeizungsaktorModul::setup(bool configured)
 void HeizungsaktorModul::processAfterStartupDelay()
 {
     _g.afterStartup = true;
-    _rg.afterStartup = true;
     _sendAll = true;
 }
 
@@ -172,18 +167,6 @@ void HeizungsaktorModul::processInputKo(GroupObject &ko)
             _wire.rescan();
             _announce = true;
         }
-        return;
-    }
-    if (asap == HZR_KoHeatCool)
-    {
-        _rg.heatingByObject = (bool)ko.value(DPT_Switch);
-        return;
-    }
-    int16_t room = HZR_KoCalcChannel(asap);
-    if (room >= 0 && room < _rooms)
-    {
-        _rg.nowSec = _g.nowSec;
-        _room[room]->processInputKo(ko, _rg);
         return;
     }
     int16_t channel = HZA_KoCalcChannel(asap);
@@ -401,7 +384,7 @@ void HeizungsaktorModul::handleWire(uint32_t now)
         float t = NAN;
         if (_channelIndex < _sensors && s.active && s.index >= 0 && _wire.age(s.index, now) < 120000) t = _wire.temperature(s.index);
         s.temp = isnan(t) ? NAN : t + s.offset;
-        _rg.wireTemp[_channelIndex] = s.temp;
+        _wireTemp[_channelIndex] = s.temp;
         if (_channelIndex >= _sensors || !s.active || !_g.afterStartup) continue;
 
         bool cyclic = _wireCycleSec && (_g.nowSec - s.sentSec) >= _wireCycleSec;
@@ -422,7 +405,7 @@ void HeizungsaktorModul::handleWire(uint32_t now)
 
     // Spreizung: Vorlauf minus eigener Wert, für jeden Fühler außer dem Vorlauf selbst
     if (!_supplySlot || _supplySlot > _sensors || !_g.afterStartup) return;
-    float supply = _rg.wireTemp[_supplySlot - 1];
+    float supply = _wireTemp[_supplySlot - 1];
     if (isnan(supply)) return;
     for (uint8_t _channelIndex = 0; _channelIndex < _sensors; _channelIndex++)
     {
@@ -496,7 +479,7 @@ void HeizungsaktorModul::finishRun()
 
 void HeizungsaktorModul::handleBalance()
 {
-    float supply = _supplySlot ? _rg.wireTemp[_supplySlot - 1] : NAN;
+    float supply = _supplySlot ? _wireTemp[_supplySlot - 1] : NAN;
 
     if (_g.measureRun && (_g.nowSec - _runStartSec) >= _runSec) finishRun();
     bool runTail = _g.measureRun && (_g.nowSec - _runStartSec) + 600 >= _runSec; // gewertet werden die letzten 10 min
@@ -510,7 +493,7 @@ void HeizungsaktorModul::handleBalance()
             ch->rtlBlock = ch->balanceBlock = false;
             continue;
         }
-        float ret = _rg.wireTemp[slot - 1];
+        float ret = _wireTemp[slot - 1];
         bool cooling = ch->cooling();
         float spread = cooling ? (ret - supply) : (supply - ret); // NAN, wenn ein Wert fehlt
         // Abgleich nur, wenn die Anlage wirklich Wärme bzw. Kälte liefert
@@ -565,37 +548,24 @@ void HeizungsaktorModul::handleBalance()
     }
 }
 
-// Raumregler: einmal je Sekunde rechnen und die Stellwerte auf die Kanäle dieses Aktors geben.
-// Wirken mehrere Räume auf denselben Kanal, gilt der höchste Stellwert.
+// Raumtemperaturregelung: Die Regelung (Sollwerte, PI-Regler, Fenster, Heizen/Kühlen) macht das OpenKNX-Modul
+// OFM-ClimateControl. Ein zugeordneter Kanal folgt einmal je Sekunde dem Ausgang "Pulsweitenmodulation" von Raum/System;
+// gekühlt wird, wenn der aktive Modus des Raums "Kühlen" ist (DPT 20.105 = 3).
 void HeizungsaktorModul::handleRooms()
 {
-    if (!_rooms) return;
-    _rg.nowSec = _g.nowSec;
-    bool on[HZA_CHANNELS] = {}, cooling[HZA_CHANNELS] = {};
-    uint8_t value[HZA_CHANNELS] = {};
-    _heatDemand = _coolDemand = false;
-    for (uint8_t r = 0; r < _rooms; r++)
-    {
-        HeizungsaktorRaum *room = _room[r];
-        if (!room->active()) continue;
-        room->loop(_rg);
-        if (room->heatDemand()) _heatDemand = true;
-        if (room->coolDemand()) _coolDemand = true;
-        for (uint8_t i = 0; i < HZA_ROOM_OUTPUTS; i++)
-        {
-            uint8_t c = room->outputChannel(i);
-            if (!c) continue;
-            c--;
-            on[c] = true;
-            if (room->outputValue(i) > value[c])
-            {
-                value[c] = room->outputValue(i);
-                cooling[c] = room->cooling();
-            }
-        }
-    }
     for (uint8_t c = 0; c < HZA_CHANNELS; c++)
-        _ch[c]->regulate(on[c], value[c], cooling[c]);
+    {
+        const uint8_t r = _room[c];
+        if (!r)
+        {
+            _ch[c]->regulate(false, 0, false);
+            continue;
+        }
+        const uint16_t block = CLI_KoBlockOffset + (r - 1) * CLI_KoBlockSize;
+        const bool on = (bool)knx.getGroupObject(block + (_roomSys[c] ? CLI_KoCDev2PWM : CLI_KoCDev1PWM)).value(DPT_Switch);
+        const bool cooling = knx.getGroupObject(block + CLI_KoCActiveMode).valueRef()[0] == 3;
+        _ch[c]->regulate(true, on ? 100 : 0, cooling);
+    }
 }
 
 // Rückmeldung der Basis: fehlt die Netzspannung am Netzteil oder hat der Wächter abgeschaltet, sind alle Ausgänge gesperrt
@@ -869,20 +839,6 @@ void HeizungsaktorModul::sendStatus(uint32_t now)
         _sentRun = _g.measureRun;
     }
 
-    if (_rooms)
-    {
-        if (force)
-        {
-            KoHZR_CoolDemand.value(_coolDemand, DPT_Switch);
-            KoHZR_HeatDemand.value(_heatDemand, DPT_Switch);
-        }
-        else
-        {
-            KoHZR_CoolDemand.valueCompare(_coolDemand, DPT_Switch);
-            KoHZR_HeatDemand.valueCompare(_heatDemand, DPT_Switch);
-        }
-    }
-
     // Summenstrom: bei Änderung (höchstens alle 2 s) und zyklisch
     if (_currentSend)
     {
@@ -917,7 +873,7 @@ bool HeizungsaktorModul::restorePower()
 
 uint16_t HeizungsaktorModul::flashSize()
 {
-    return 2 + HZA_CHANNELS + HZR_ChannelCount * 9;
+    return 2 + HZA_CHANNELS;
 }
 
 void HeizungsaktorModul::writeFlash()
@@ -926,31 +882,17 @@ void HeizungsaktorModul::writeFlash()
     openknx.flash.writeByte(HZA_CHANNELS);
     for (uint8_t i = 0; i < HZA_CHANNELS; i++)
         openknx.flash.writeByte(_ch[i] ? _ch[i]->inputValue() : 0);
-    // je Raum: Basis-Sollwert, Sollwertverschiebung, Betriebsmodus
-    for (uint8_t i = 0; i < HZR_ChannelCount; i++)
-    {
-        openknx.flash.writeFloat(_room[i] ? _room[i]->base() : 21.0f);
-        openknx.flash.writeFloat(_room[i] ? _room[i]->shift() : 0.0f);
-        openknx.flash.writeByte(_room[i] ? _room[i]->mode() : 1);
-    }
 }
 
 void HeizungsaktorModul::readFlash(const uint8_t *data, const uint16_t size)
 {
-    if (size < 2 + HZA_CHANNELS + HZR_ChannelCount * 9) return;
+    if (size < 2 + HZA_CHANNELS) return;
     if (openknx.flash.readByte() != HZA_FLASH_VERSION) return;
     if (openknx.flash.readByte() != HZA_CHANNELS) return;
     for (uint8_t i = 0; i < HZA_CHANNELS; i++)
     {
         uint8_t value = openknx.flash.readByte();
         if (_ch[i]) _ch[i]->restoreInput(value);
-    }
-    for (uint8_t i = 0; i < HZR_ChannelCount; i++)
-    {
-        float base = openknx.flash.readFloat();
-        float shift = openknx.flash.readFloat();
-        uint8_t mode = openknx.flash.readByte();
-        if (_room[i]) _room[i]->restore(base, shift, mode);
     }
 }
 
@@ -979,12 +921,12 @@ void HeizungsaktorModul::printStatus()
                  i + 1, ch->value(), ch->valveOpen() ? "auf" : "zu ", ch->energized, ch->faults(), ch->lastDeltaMa,
                  ch->emergency() ? ", Notbetrieb" : "", ch->locked() ? ", gesperrt" : "");
         if (ch->returnSensor())
-            logInfoP("          Rücklauf %.1f °C%s%s, freigegeben %u %%, Messlauf-Empfehlung %d %%", _rg.wireTemp[ch->returnSensor() - 1],
+            logInfoP("          Rücklauf %.1f °C%s%s, freigegeben %u %%, Messlauf-Empfehlung %d %%", _wireTemp[ch->returnSensor() - 1],
                      ch->rtlBlock ? ", Rücklaufbegrenzung" : "", ch->balanceBlock ? ", Abgleich-Pause" : "",
                      ch->demandSec ? (unsigned)(ch->allowedSec * 100 / ch->demandSec) : 100, ch->hint);
     }
-    for (uint8_t i = 0; i < _rooms; i++)
-        _room[i]->print();
+    for (uint8_t i = 0; i < HZA_CHANNELS; i++)
+        if (_room[i]) logInfoP("Kanal %2u folgt Raum %u, System %u", i + 1, _room[i], _roomSys[i] + 1);
     for (uint8_t i = 0; i < _sensors; i++)
         if (_sensor[i].active) logInfoP("Fühler %u: %.1f °C%s", i + 1, _sensor[i].temp, _sensor[i].index < 0 ? " (nicht gefunden)" : "");
 }

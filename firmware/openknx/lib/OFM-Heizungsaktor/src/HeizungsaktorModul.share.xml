@@ -26,6 +26,29 @@
               <ParameterType Id="%AID%_PT-HZAMilliAmp" Name="HZAMilliAmp">
                 <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="5" maxInclusive="2000" />
               </ParameterType>
+              <ParameterType Id="%AID%_PT-HZARoom" Name="HZARoom">
+                <TypeRestriction Base="Value" SizeInBit="4" UIHint="DropDown">
+                  <Enumeration Text="keine (Stellwert über Objekt)" Value="0" Id="%ENID%" />
+                  <Enumeration Text="Raum 1" Value="1" Id="%ENID%" />
+                  <Enumeration Text="Raum 2" Value="2" Id="%ENID%" />
+                  <Enumeration Text="Raum 3" Value="3" Id="%ENID%" />
+                  <Enumeration Text="Raum 4" Value="4" Id="%ENID%" />
+                  <Enumeration Text="Raum 5" Value="5" Id="%ENID%" />
+                  <Enumeration Text="Raum 6" Value="6" Id="%ENID%" />
+                  <Enumeration Text="Raum 7" Value="7" Id="%ENID%" />
+                  <Enumeration Text="Raum 8" Value="8" Id="%ENID%" />
+                  <Enumeration Text="Raum 9" Value="9" Id="%ENID%" />
+                  <Enumeration Text="Raum 10" Value="10" Id="%ENID%" />
+                  <Enumeration Text="Raum 11" Value="11" Id="%ENID%" />
+                  <Enumeration Text="Raum 12" Value="12" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HZASystem" Name="HZASystem">
+                <TypeRestriction Base="Value" SizeInBit="1">
+                  <Enumeration Text="System 1" Value="0" Id="%ENID%" />
+                  <Enumeration Text="System 2" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
               <ParameterType Id="%AID%_PT-HZAInput" Name="HZAInput">
                 <TypeRestriction Base="Value" SizeInBit="1">
                   <Enumeration Text="Stellwert 0 bis 100 % (1 Byte, PWM)" Value="0" Id="%ENID%" />

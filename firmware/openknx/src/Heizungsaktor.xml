@@ -4,13 +4,14 @@
   <op:config name="%BASE_VerifyVersion%" value="1.9" />
   <op:config name="%UCT_VerifyVersion%" value="0.5" />
   <op:config name="%HZA_VerifyVersion%" value="0.4" />
+  <op:config name="%CLI_VerifyVersion%" value="0.1" />
   <op:config name="%HZA_NumChannelsDefault%" value="12" />
 
   <!-- 0xAF = von OpenKNX für private Entwicklungen reservierter Bereich -->
   <op:ETS OpenKnxId="0xAF"
     ApplicationNumber="0x12"
-    ApplicationVersion="0.5"
-    ReplacesVersions="0.4 0.3 0.2 0.1 0.0"
+    ApplicationVersion="0.6"
+    ReplacesVersions="0.5 0.4 0.3 0.2 0.1 0.0"
     ApplicationRevision="0"
     ProductName="Heizungsaktor HZA-12"
     ApplicationName="HZA-12-Heizungsaktor"
@@ -39,14 +40,16 @@
     <op:verify File="../lib/OFM-Heizungsaktor/library.json" ModuleVersion="%HZA_VerifyVersion%" />
   </op:define>
 
-  <op:define prefix="HZR"
-    share="../lib/OFM-Heizungsaktor/src/HeizungsaktorRaum.share.xml"
-    template="../lib/OFM-Heizungsaktor/src/HeizungsaktorRaum.templ.xml"
+  <!-- Raumtemperaturregelung von OpenKNX (OFM-ClimateControl): 12 Räume, je 2 Heiz-/Kühlsysteme.
+       Ein Kanal folgt dem Ausgang "Pulsweitenmodulation" von Raum/System (Kopplung in HeizungsaktorModul).
+       Objekte: zentral 40..43, Raum n: 400 + 50·(n-1) (Reserve-Objekt %K49% aus scripts/klima_einbinden.py) -->
+  <op:define prefix="CLI" ModuleType="21"
+    share="../lib/OFM-ClimateControl/src/ClimateControl.share.xml"
+    template="../lib/OFM-ClimateControl/src/ClimateControl.templ.xml"
     NumChannels="12"
     KoSingleOffset="40"
-    KoOffset="400"
-    ModuleType="21">
-    <op:verify File="../lib/OFM-Heizungsaktor/library.json" ModuleVersion="%HZA_VerifyVersion%" />
+    KoOffset="400">
+    <op:verify File="../lib/OFM-ClimateControl/library.json" ModuleVersion="%CLI_VerifyVersion%" />
   </op:define>
 
   <op:define prefix="HZW"

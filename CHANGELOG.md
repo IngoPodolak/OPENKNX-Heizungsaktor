@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-14 (Firmware/ETS-Applikation 0.6: Raumregelung mit OpenKNX ClimateControl)
+- **Raumtemperaturregelung** kommt jetzt aus dem OpenKNX-Modul **OFM-ClimateControl** (12 Räume, je 2 Heiz-/Kühlsysteme, PI/Zweipunkt, Betriebsmodi, Fenster offen, Sommer/Winter) statt aus einem eigenen Regler. Je Kanal unter „Ansteuerung“ Raum und System wählen; der Kanal folgt intern dem Ausgang „Pulsweitenmodulation“.
+- Eigener Raumregler entfernt (`HeizungsaktorRaum.*`, `scripts/raumxml.py`, Simulation `test_raum`). Damit entfallen Taupunktschutz, Lüftungsstufen, Boost, Luftfeuchte-Sperre und vier Geräte je Raum.
+- 1-Wire-Seiten erzeugt jetzt `scripts/wirexml.py`; `scripts/klima_einbinden.py` passt ClimateControl an (Objektblock 50 je Raum, Objektnamen „Raum 3: Bad …“). `abhaengigkeiten.sh`/`.ps1` holen OFM-ClimateControl (Stand `0b1b82a`).
+- Objekte: Klimasteuerung zentral 40–43, Raum n ab 400 + 50·(n − 1); übrige Nummern unverändert.
+- Paket `firmware/release/HZA-12-Heizungsaktor-0.6.0.zip` und `.uf2` (ersetzt 0.5.2). Simulation bestanden. Nicht am Gerät erprobt.
+
 ## 2026-12-14 (Repository aufgeräumt)
 - **README neu** im gemeinsamen Aufbau der Familie: Beschreibung, Eckdaten, Bilder, Dokumentation, Firmware und ETS-Applikation, Projektstand, Aufbau, Gerätefamilie.
 - **Einheitliche Ablage:** Release-Paket und Firmware unter `firmware/release/` (`HZA-12-Heizungsaktor-0.5.2.zip` und `.uf2`); `scripts/paket.py` legt sie dort ab. Benennung wie bei den anderen Geräten (Produkt „Heizungsaktor HZA-12“, Applikation „HZA-12-Heizungsaktor“).
