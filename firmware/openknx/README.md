@@ -1,8 +1,8 @@
 # KNX-Firmware des HZA-12 (OpenKNX)
 
-Fassung 0.4 (Raumtemperaturregler, 1-Wire-Fühler, Taupunktschutz, hydraulischer Abgleich). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
+Fassung 0.5 (Raumtemperaturregler, 1-Wire-Fühler, Taupunktschutz, hydraulischer Abgleich). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
 
-Fertiges Paket: [`../HZA-12-Heizungsaktor-0.4.2.zip`](../HZA-12-Heizungsaktor-0.4.2.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
+Fertiges Paket: [`../HZA-12-Heizungsaktor-0.5.2.zip`](../HZA-12-Heizungsaktor-0.5.2.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
 
 ## Einspielen in Kürze
 1. **OpenKNX-Tools** auf einem Windows-Rechner mit ETS 5 oder 6 installieren (mindestens Version 4.3.11, <https://github.com/OpenKNX/OpenKNXproducer/releases>).
@@ -67,15 +67,16 @@ Noch **nicht** enthalten: Logikmodul, Firmware-Update über den Bus, 1-Bit-PWM-A
 | 26 | Störungen zurücksetzen (Eingang) | 1 Bit |
 | 27 / 28 | Handbetrieb aktiv / Notbetrieb aktiv | 1 Bit |
 | 29 / 30 | Abgleich-Messlauf starten / läuft | 1 Bit |
-| 40 + 9·(Kanal − 1) | Stellwert (Eingang) | 1 Byte % |
+| 100 + 20·(Kanal − 1) | Stellwert (Eingang) | 1 Byte % |
 | … + 1 | Schalten (Eingang) | 1 Bit |
 | … + 2 | Sperren (Eingang) | 1 Bit |
 | … + 3 / + 4 | Status Stellwert / Status Ventil | 1 Byte % / 1 Bit |
 | … + 5 | Störung des Kanals | 1 Bit |
 | … + 6 / + 7 | Abgleich: freigegebener Anteil / Messlauf: empfohlener Durchfluss | 1 Byte % |
 | … + 8 | Rücklauf: Ventil vorübergehend geschlossen | 1 Bit |
+| … + 9 bis + 19 | frei (Puffer) | |
 
-Raumregler: 32 Umschaltung Heizen/Kühlen, 33 Kühlanforderung, 34 Heizanforderung der Regler. Je Raum 29 Objekte ab 160 + 29·(Raum − 1):
+Raumregler: 40 Umschaltung Heizen/Kühlen, 41 Kühlanforderung, 42 Heizanforderung der Regler. Je Raum ein Block von 50 Nummern ab 400 + 50·(Raum − 1) (Raum 1 = 400–449, Raum 12 = 950–999; Versatz 29–49 frei):
 
 | Versatz | Objekt | Typ |
 |---|---|---|
@@ -93,7 +94,9 @@ Raumregler: 32 Umschaltung Heizen/Kühlen, 33 Kühlanforderung, 34 Heizanforderu
 | 22–25 | Stellwert Gerät A–D | 1 Byte % |
 | 26 / 27 / 28 | Temperatur Kühlfläche/Vorlauf / Taupunkt / Taupunktalarm | 2 Byte / 2 Byte / 1 Bit |
 
-1-Wire: 36 Fühler suchen, 37 gefundener Fühler (Text). Je Fühler ab 520 + 3·(Fühler − 1): Temperatur, Störung, Spreizung zum Vorlauf.
+1-Wire: 50 Fühler suchen, 51 gefundener Fühler (Text). Je Fühler ein Block von 10 Nummern ab 1000 + 10·(Fühler − 1) (Fühler 1 = 1000–1009, Fühler 16 = 1150–1159): Temperatur, Störung, Spreizung zum Vorlauf.
+
+**Übersicht (ab 0.5):** 1–19 Allgemein, 20–30 Aktor zentral, 40–42 Raumregler zentral, 50–51 1-Wire zentral, 100–339 Kanäle (Ventil 1–12, je 20), 400–999 Räume 1–12 (je 50), 1000–1159 Fühler 1–16 (je 10). Die Objekte heißen nach Art, Nummer, Name und Bedeutung, z. B. „Ventil 3: Bad Stellwert“, „Raum 2: Küche Temperatur Ist“, „Fühler 5: Rücklauf Bad Temperatur“.
 
 ## Bedienung und Anzeige
 | Lichtpunkt | Bedeutung |

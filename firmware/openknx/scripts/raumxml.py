@@ -94,11 +94,13 @@ t.write('              </Union>\n            </Parameters>\n            <Paramet
 t.write(f'              <ParameterRef Id="{NAMER}" RefId="{NAME}" />\n')
 for n,*_ in P: t.write(f'              <ParameterRef Id="{pref(n)}" RefId="{pid(n)}" />\n')
 t.write('            </ParameterRefs>\n            <ComObjectTable>\n')
+# Reserve-Objekt am Blockende: 50 Objekte je Raum (Objektnummern 400 + 50·(Raum − 1))
+t.write('              <ComObject Id="%AID%_O-%TT%%CC%099" Name="Ch%C%Reserve" Number="%K49%" ObjectSize="1 Bit" Text="Reserve" FunctionText="Reserve" ReadFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Disabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />\n')
 for n,name,size,text,dpt,d in O:
     t.write(f'              <ComObject Id="{oid(n)}" Name="Ch%C%{name}" Number="%K{n-1}%" ObjectSize="{size}" Text="{text}" FunctionText="Raum %C%: {"Eingang" if d=="in" else "Ausgang"}" {flags(d)} DatapointType="{dpt}" />\n')
 t.write('            </ComObjectTable>\n            <ComObjectRefs>\n')
 for n,name,size,text,dpt,d in O:
-    t.write(f'              <ComObjectRef Id="{oref(n)}" RefId="{oid(n)}" Text="{{{{0:Raum %C%}}}}: {text}" TextParameterRefId="{NAMER}" />\n')
+    t.write(f'              <ComObjectRef Id="{oref(n)}" RefId="{oid(n)}" Text="Raum %C%: {{{{0:}}}} {text}" FunctionText="Raum %C%" TextParameterRefId="{NAMER}" />\n')
 t.write('            </ComObjectRefs>\n          </Static>\n          <Dynamic>\n            <ChannelIndependentBlock>\n')
 outs=''
 for i,l in enumerate(OUT):
@@ -267,14 +269,15 @@ w=f'''<?xml version="1.0" encoding="utf-8"?>
               <ParameterRef Id="{wref(4)}" RefId="{wid(4)}" />
             </ParameterRefs>
             <ComObjectTable>
+              <ComObject Id="%AID%_O-%TT%%CC%099" Name="Ch%C%Reserve" Number="%K9%" ObjectSize="1 Bit" Text="Reserve" FunctionText="Reserve" ReadFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Disabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
               <ComObject Id="{oid(1)}" Name="Ch%C%Temp" Number="%K0%" ObjectSize="2 Bytes" Text="Temperatur" FunctionText="Fühler %C%: Ausgang" {flags('out')} DatapointType="DPST-9-1" />
               <ComObject Id="{oid(2)}" Name="Ch%C%Fault" Number="%K1%" ObjectSize="1 Bit" Text="Störung Fühler" FunctionText="Fühler %C%: Ausgang" {flags('out')} DatapointType="DPST-1-5" />
               <ComObject Id="{oid(3)}" Name="Ch%C%Spread" Number="%K2%" ObjectSize="2 Bytes" Text="Spreizung zum Vorlauf" FunctionText="Fühler %C%: Ausgang" {flags('out')} DatapointType="DPST-9-2" />
             </ComObjectTable>
             <ComObjectRefs>
-              <ComObjectRef Id="{oref(1)}" RefId="{oid(1)}" Text="{{{{0:Fühler %C%}}}}: Temperatur" TextParameterRefId="{WNR}" />
-              <ComObjectRef Id="{oref(2)}" RefId="{oid(2)}" Text="{{{{0:Fühler %C%}}}}: Störung Fühler" TextParameterRefId="{WNR}" />
-              <ComObjectRef Id="{oref(3)}" RefId="{oid(3)}" Text="{{{{0:Fühler %C%}}}}: Spreizung zum Vorlauf" TextParameterRefId="{WNR}" />
+              <ComObjectRef Id="{oref(1)}" RefId="{oid(1)}" Text="Fühler %C%: {{{{0:}}}} Temperatur" FunctionText="Fühler %C%" TextParameterRefId="{WNR}" />
+              <ComObjectRef Id="{oref(2)}" RefId="{oid(2)}" Text="Fühler %C%: {{{{0:}}}} Störung Fühler" FunctionText="Fühler %C%" TextParameterRefId="{WNR}" />
+              <ComObjectRef Id="{oref(3)}" RefId="{oid(3)}" Text="Fühler %C%: {{{{0:}}}} Spreizung zum Vorlauf" FunctionText="Fühler %C%" TextParameterRefId="{WNR}" />
             </ComObjectRefs>
           </Static>
           <Dynamic>

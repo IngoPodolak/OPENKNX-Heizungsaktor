@@ -17,10 +17,10 @@
 #define MAIN_FirmwareName "Heizungsaktor HZA-12"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 18
-#define MAIN_ApplicationVersion 4
+#define MAIN_ApplicationVersion 5
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 1274
-#define MAIN_MaxKoNumber 567
+#define MAIN_MaxKoNumber 1159
 #define MAIN_OrderNumber "HZA-12"
 #define BASE_ModuleVersion 25
 #define UCT_ModuleVersion 5
@@ -355,16 +355,17 @@
 #define ParamHZA_ChBalance                           ((bool)(knx.paramByte(HZA_ParamCalcIndex(HZA_ChBalance)) & HZA_ChBalanceMask))
 
 // deprecated
-#define HZA_KoOffset 40
+#define HZA_KoOffset 100
 
 // Communication objects per channel (multiple occurrence)
-#define HZA_KoBlockOffset 40
-#define HZA_KoBlockSize 9
+#define HZA_KoBlockOffset 100
+#define HZA_KoBlockSize 20
 
 #define HZA_KoCalcNumber(index) (index + HZA_KoBlockOffset + _channelIndex * HZA_KoBlockSize)
 #define HZA_KoCalcIndex(number) ((number >= HZA_KoCalcNumber(0) && number < HZA_KoCalcNumber(HZA_KoBlockSize)) ? (number - HZA_KoBlockOffset) % HZA_KoBlockSize : -1)
 #define HZA_KoCalcChannel(number) ((number >= HZA_KoBlockOffset && number < HZA_KoBlockOffset + HZA_ChannelCount * HZA_KoBlockSize) ? (number - HZA_KoBlockOffset) / HZA_KoBlockSize : -1)
 
+#define HZA_KoChReserve 19
 #define HZA_KoChValue 0
 #define HZA_KoChSwitch 1
 #define HZA_KoChLock 2
@@ -375,6 +376,8 @@
 #define HZA_KoChBalanceHint 7
 #define HZA_KoChReturnBlock 8
 
+// Reserve
+#define KoHZA_ChReserve                           (knx.getGroupObject(HZA_KoCalcNumber(HZA_KoChReserve)))
 // Stellwert
 #define KoHZA_ChValue                             (knx.getGroupObject(HZA_KoCalcNumber(HZA_KoChValue)))
 // Schalten (1 = Ventil öffnen)
@@ -405,9 +408,9 @@
 // Stellwerte und Sollwerte zyklisch senden (0 = nur bei Änderung)
 #define ParamHZR_OutputCycle                         (knx.paramByte(HZR_OutputCycle))
 
-#define HZR_KoHeatCool 32
-#define HZR_KoCoolDemand 33
-#define HZR_KoHeatDemand 34
+#define HZR_KoHeatCool 40
+#define HZR_KoCoolDemand 41
+#define HZR_KoHeatDemand 42
 
 // Umschaltung Heizen/Kühlen (1 = Heizen, 0 = Kühlen)
 #define KoHZR_HeatCool                            (knx.getGroupObject(HZR_KoHeatCool))
@@ -596,16 +599,17 @@
 #define ParamHZR_ChDewMargin                         (knx.paramFloat(HZR_ParamCalcIndex(HZR_ChDewMargin), Float_Enc_IEEE754Single))
 
 // deprecated
-#define HZR_KoOffset 160
+#define HZR_KoOffset 400
 
 // Communication objects per channel (multiple occurrence)
-#define HZR_KoBlockOffset 160
-#define HZR_KoBlockSize 29
+#define HZR_KoBlockOffset 400
+#define HZR_KoBlockSize 50
 
 #define HZR_KoCalcNumber(index) (index + HZR_KoBlockOffset + _channelIndex * HZR_KoBlockSize)
 #define HZR_KoCalcIndex(number) ((number >= HZR_KoCalcNumber(0) && number < HZR_KoCalcNumber(HZR_KoBlockSize)) ? (number - HZR_KoBlockOffset) % HZR_KoBlockSize : -1)
 #define HZR_KoCalcChannel(number) ((number >= HZR_KoBlockOffset && number < HZR_KoBlockOffset + HZR_ChannelCount * HZR_KoBlockSize) ? (number - HZR_KoBlockOffset) / HZR_KoBlockSize : -1)
 
+#define HZR_KoChReserve 49
 #define HZR_KoChTempIst 0
 #define HZR_KoChHumIst 1
 #define HZR_KoChSetBase 2
@@ -636,6 +640,8 @@
 #define HZR_KoChDewPoint 27
 #define HZR_KoChDewAlarm 28
 
+// Reserve
+#define KoHZR_ChReserve                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChReserve)))
 // Temperatur Ist
 #define KoHZR_ChTempIst                           (knx.getGroupObject(HZR_KoCalcNumber(HZR_KoChTempIst)))
 // Luftfeuchte Ist
@@ -709,8 +715,8 @@
 // Vorlauf-Fühler (Bezug für die Spreizung)
 #define ParamHZW_Supply                              (knx.paramByte(HZW_Supply))
 
-#define HZW_KoScan 36
-#define HZW_KoFound 37
+#define HZW_KoScan 50
+#define HZW_KoFound 51
 
 // Fühler suchen und Seriennummern senden
 #define KoHZW_Scan                                (knx.getGroupObject(HZW_KoScan))
@@ -740,20 +746,23 @@
 #define ParamHZW_ChOffset                            (knx.paramFloat(HZW_ParamCalcIndex(HZW_ChOffset), Float_Enc_IEEE754Single))
 
 // deprecated
-#define HZW_KoOffset 520
+#define HZW_KoOffset 1000
 
 // Communication objects per channel (multiple occurrence)
-#define HZW_KoBlockOffset 520
-#define HZW_KoBlockSize 3
+#define HZW_KoBlockOffset 1000
+#define HZW_KoBlockSize 10
 
 #define HZW_KoCalcNumber(index) (index + HZW_KoBlockOffset + _channelIndex * HZW_KoBlockSize)
 #define HZW_KoCalcIndex(number) ((number >= HZW_KoCalcNumber(0) && number < HZW_KoCalcNumber(HZW_KoBlockSize)) ? (number - HZW_KoBlockOffset) % HZW_KoBlockSize : -1)
 #define HZW_KoCalcChannel(number) ((number >= HZW_KoBlockOffset && number < HZW_KoBlockOffset + HZW_ChannelCount * HZW_KoBlockSize) ? (number - HZW_KoBlockOffset) / HZW_KoBlockSize : -1)
 
+#define HZW_KoChReserve 9
 #define HZW_KoChTemp 0
 #define HZW_KoChFault 1
 #define HZW_KoChSpread 2
 
+// Reserve
+#define KoHZW_ChReserve                           (knx.getGroupObject(HZW_KoCalcNumber(HZW_KoChReserve)))
 // Temperatur
 #define KoHZW_ChTemp                              (knx.getGroupObject(HZW_KoCalcNumber(HZW_KoChTemp)))
 // Störung Fühler

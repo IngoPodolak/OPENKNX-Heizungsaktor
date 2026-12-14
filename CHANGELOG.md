@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2026-12-14 (Firmware/ETS-Applikation 0.5: Objekte geordnet)
+- **Objektnummern neu geordnet** mit festen Blöcken und Puffer: Aktor zentral 20–30, Raumregler zentral 40–42, 1-Wire zentral 50–51, Ventil n ab 100 + 20·(n − 1), Raum n ab 400 + 50·(n − 1), Fühler n ab 1000 + 10·(n − 1). Tabelle in `firmware/openknx/README.md`. Blockgröße über ein unsichtbares Reserve-Objekt am Blockende.
+- **Objektnamen** nach Art, Nummer, Name und Bedeutung: „Ventil 3: Bad Stellwert“, „Raum 2: Küche Temperatur Ist“, „Fühler 5: Rücklauf Bad Temperatur“; Spalte Funktion entsprechend.
+- Paket `firmware/HZA-12-Heizungsaktor-0.5.2.zip` (ersetzt 0.4.2). Simulation unverändert bestanden. Nicht am Gerät erprobt.
+
 ## 2026-12-14 (Stapelabstand 24 mm)
 - **Stapelabstand Basis → Controllerfront von 22 auf 24 mm** (gemeinsame Festlegung für alle drei Geräte, Anlass ist der Schaltaktor: KNX-Modul der Universal-Front über einem Relais). Frontfläche 60,8 statt 58,8 mm; Basis und Schulter unverändert.
 - Gehäuse: `gen/housing.py` mit Parameter `STACK`, OpenSCAD-Quelle neu erzeugt, STL von Oberteil, Unterteil, Kappe, Kappenschrift und Tasten neu gerechnet. Das Vorschaubild ist noch das alte (2 mm niedriger).
