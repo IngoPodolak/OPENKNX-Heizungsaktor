@@ -74,7 +74,11 @@ def main():
                 p = os.path.join(wurzel, d)
                 if p != zipname:
                     z.write(p, os.path.relpath(p, 'release'))
-    print('fertig:', zipname)
+    # 5. Ablage im Repository wie bei allen Geräten der Familie: firmware/release/<KÜRZEL>-<Gerät>-<Version>.zip und .uf2
+    os.makedirs('../release', exist_ok=True)
+    shutil.copy(zipname, '../release/')
+    shutil.copy(f'{ziel}/{FIRMWARE}', f'../release/{PRODUKT}-Heizungsaktor-{version}.uf2')
+    print('fertig:', zipname, '-> ../release/')
 
 
 if __name__ == '__main__':

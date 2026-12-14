@@ -2,7 +2,7 @@
 
 Aufbau nach der gemeinsamen Gehäusevorgabe der Designrichtlinie (Abschnitt „Gehäuse“): gleiche Höhen wie LED-Dimmer und Schaltaktor, Klemmenblende, runde Tastenkappen. Nach dem ersten Prototyp sind noch Anpassungen am Gehäuse möglich.
 
-![Gehäuse](bilder/gehaeuse/01_Gesamt_vorn.png)
+![Gehäuse](../docs/bilder/gehaeuse/01_Gesamt_vorn.png)
 
 ## Höhen (über der Hutschienen-Auflage)
 | | mm |

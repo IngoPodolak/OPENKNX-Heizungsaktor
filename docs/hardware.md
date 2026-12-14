@@ -1,6 +1,6 @@
 # Hardware HZA-12 (v2.0)
 
-Aufbau nach der [Designrichtlinie der OpenKNX-Familie, 4. Fassung](openknx-designrichtlinie.md): **ein** Controller (RP2040) auf der gemeinsamen [Controllerfront](../common/controllerfront/README.md), die Basis hat keinen eigenen Mikrocontroller.
+Aufbau nach der [Designrichtlinie der OpenKNX-Familie, 4. Fassung](../common/designrichtlinie.md): **ein** Controller (RP2040) auf der gemeinsamen [Controllerfront](../common/controllerfront/README.md), die Basis hat keinen eigenen Mikrocontroller.
 
 ## Eckdaten
 

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2026-12-14 (Repository aufgeräumt)
+- **README neu** im gemeinsamen Aufbau der Familie: Beschreibung, Eckdaten, Bilder, Dokumentation, Firmware und ETS-Applikation, Projektstand, Aufbau, Gerätefamilie.
+- **Einheitliche Ablage:** Release-Paket und Firmware unter `firmware/release/` (`HZA-12-Heizungsaktor-0.5.2.zip` und `.uf2`); `scripts/paket.py` legt sie dort ab. Benennung wie bei den anderen Geräten (Produkt „Heizungsaktor HZA-12“, Applikation „HZA-12-Heizungsaktor“).
+- **Bilder:** Platinenansichten Basis oben/unten und Controllerfront aus den KiCad-Daten (`common/werkzeuge/platinenbild.py`).
+- Gehäusebeschreibung nach `gehaeuse/README.md` (wie in den anderen Repositories), Designrichtlinie nur noch in `common/designrichtlinie.md`, Lizenzdatei einheitlich.
+
 ## 2026-12-14 (Firmware/ETS-Applikation 0.5: Objekte geordnet)
 - **Objektnummern neu geordnet** mit festen Blöcken und Puffer: Aktor zentral 20–30, Raumregler zentral 40–42, 1-Wire zentral 50–51, Ventil n ab 100 + 20·(n − 1), Raum n ab 400 + 50·(n − 1), Fühler n ab 1000 + 10·(n − 1). Tabelle in `firmware/openknx/README.md`. Blockgröße über ein unsichtbares Reserve-Objekt am Blockende.
 - **Objektnamen** nach Art, Nummer, Name und Bedeutung: „Ventil 3: Bad Stellwert“, „Raum 2: Küche Temperatur Ist“, „Fühler 5: Rücklauf Bad Temperatur“; Spalte Funktion entsprechend.

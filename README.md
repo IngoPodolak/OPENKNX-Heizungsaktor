@@ -1,55 +1,141 @@
-# OpenKNX-Heizungsaktor HZA-12
+<p align="center">
+  <img src="docs/bilder/gehaeuse/01_Gesamt_vorn.png" alt="Heizungsaktor HZA-12" width="560">
+</p>
 
-KNX-Heizungsaktor mit **12 Kanälen in 6 TE** für thermoelektrische Stellantriebe **24 V AC oder 230 V AC**, mit **1-Wire-Eingang** für Vor- und Rücklauftemperaturen. Teil einer OpenKNX-Gerätefamilie (Heizungsaktor, Schaltaktor, LED-Dimmer) mit gemeinsamer technischer Basis und gleicher Optik.
+<h1 align="center">OpenKNX Heizungsaktor HZA-12</h1>
 
-> **v1.1 (12.12.2026):** umgestellt auf die gemeinsame Controllerfront der Designrichtlinie (4. Fassung): ein RP2040 auf der Front, USB-C vorne, ein RGB-Lichtpunkt je Kanal; die Basis wird über SPI durch einen ISO7762 angesteuert und hat einen Wächter für den Ausfallzustand. Alle Anschlüsse nach Richtlinie: Einspeisungen, KNX und 1-Wire unten, Abgänge oben.
+<p align="center"><b>KNX-Heizungsaktor 12-fach · Triac-Ausgänge 24/230 V AC · Raumregler · 1-Wire · Hutschiene 6 TE</b></p>
 
-![Gehäuse](gehaeuse/HZA12_Gehaeuse_Vorschau.png)
+<p align="center">
+  <img src="https://img.shields.io/badge/Status-Entwicklung-orange" alt="Status: Entwicklung">
+  <img src="https://img.shields.io/badge/OpenKNX-RP2040%20%C2%B7%20NanoBCU-2ea44f" alt="OpenKNX">
+  <img src="https://img.shields.io/badge/ETS-HZA--12--Heizungsaktor%200.5-informational" alt="ETS-Applikation">
+  <img src="https://img.shields.io/badge/Hardware-CERN--OHL--S--2.0-blue" alt="Hardware-Lizenz">
+  <img src="https://img.shields.io/badge/Software-GPL--3.0-blue" alt="Software-Lizenz">
+</p>
 
-> **v2.0 (12.12.2026):** Grundplatine mit **Triac-Ausgängen** wie bei gekauften Heizungsaktoren – deutlich weniger Bauteile, nur noch einseitige SMD-Bestückung. Die MOSFET-Fassung ist im Branch `v1.2-mosfet` erhalten.
+---
 
-> **v2.1 (12.12.2026):** Messwandler U6 im SOIC-8 statt MSOP-8 (Lieferbarkeit); Grundplatine neu verlegt, sonst unverändert.
->
-> **v3.0 (14.12.2026):** Grundplatine an die **Universal-Controllerfront** angepasst: X1 sitzt jetzt am linken Rand genau unter der Front und wird **direkt gesteckt** – das Flachbandkabel entfällt. Dafür ist die KNX-Insel (1-Wire, KNX, Isolator) nach links unten gewandert, Ux/Nx mit Sicherung, Varistor und Messwiderstand nach rechts. Isolator jetzt ISO7762**F**. Eigene HZA-Frontplatine entfällt, es gilt [`common/controllerfront`](common/controllerfront/README.md).
->
-> **Status:** Entwurf v3.0 – noch nicht als Muster gebaut. KNX-Firmware 0.4 (Raumregler, 1-Wire, Abgleich) liegt vor, ist aber auf dem Gerät noch nicht erprobt. Vor einer Bestellung `docs/offene-punkte.md` lesen.
-> ⚠️ 230-V-Gerät: Aufbau, Prüfung und Einbau nur durch eine Elektrofachkraft. Prototyp ohne Zulassung.
+## Beschreibung
+
+Der **HZA-12** ist ein KNX-Heizungsaktor für thermoelektrische Stellantriebe mit 12 verschleißfreien Triac-Ausgängen in 6 TE. Er regelt bis zu 12 Räume selbst, misst Vor- und Rücklauftemperaturen über 1-Wire und gleicht die Heizkreise hydraulisch ab. Eine Summenstrommessung erkennt fehlende Antriebe, Überlast und Kurzschluss.
+
+- **12 Triac-Ausgänge** für Stellantriebe 24 V AC oder 230 V AC (bis 0,5 A je Kanal), geräuschlos, PWM-fähig, stromlos geschlossen oder offen wählbar
+- **12 Raumregler** (PI) mit Betriebsmodi, Sollwertverschiebung, Fensterkontakten, Heizen/Kühlen, Taupunktschutz und Boost
+- **1-Wire-Eingang** für bis zu 16 Fühler (z. B. DS18B20 an Vor- und Rücklauf), Zuordnung über die Seriennummer
+- **Hydraulischer Abgleich:** selbsttätig im Betrieb und als Messlauf mit Empfehlung für voreinstellbare Ventile
+- **Diagnose:** Summenstrommessung in zwei Bereichen → Antrieb fehlt, Überlast, Kurzschluss, Ventilspannung fehlt
+- **Übersichtliche Objekte:** „Ventil 3: Bad Stellwert“, „Raum 2: Küche Temperatur Ist“ mit festen Nummernblöcken
+- **Sicherer Ausfallzustand:** Wächter auf der Basis schaltet alle Ausgänge stromlos, wenn die Front ausfällt
+
+Das Gerät gehört zu einer **OpenKNX-Gerätefamilie** mit gemeinsamer Technik und Optik: Alle Geräte nutzen dieselbe
+[Controllerfront](common/controllerfront/README.md) (RP2040, NanoBCU V2, USB-C, RGB-Lichtpunkt und Taster je Kanal)
+und folgen derselben [Designrichtlinie](common/designrichtlinie.md) (schwarzes Gehäuse mit weißer Schrift,
+WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenstapel).
+
+> [!WARNING]
+> Entwicklungsstand: Noch kein Muster gebaut, Firmware gebaut und im Ablauf simuliert, an Hardware nicht erprobt. 230-V-Gerät ohne Zulassung – Aufbau, Prüfung und Einbau nur durch eine Elektrofachkraft. Vor einer Bestellung [offene Punkte](docs/offene-punkte.md) lesen.
 
 ## Eckdaten
-| | |
-|---|---|
-| Kanäle | 12 × Triac-Ausgang (verschleißfrei, geräuschlos, PWM-fähig) |
-| Lastspannung | 24 V AC oder 230 V AC (gemeinsam, nur Wechselspannung), bis 0,5 A je Kanal, Sicherung 4 A flink |
-| Schutz/Diagnose | Summenstrommessung in zwei Bereichen (1,2 mA und 5 mA Auflösung) → Antrieb fehlt, Überlast, Kurzschluss, Ux fehlt; Sicherung auf die Triacs abgestimmt; Wächter → alle Ausgänge stromlos, wenn die Front ausfällt |
-| Fühler | 1-Wire (z. B. DS18B20 Vor-/Rücklauf) |
-| Bedienung | je Kanal Taster + RGB-Lichtpunkt, NETZ- und HAND-Lichtpunkt, HAND-Taste, PROG-Taster + LED |
-| Elektronik | Controllerfront: RP2040 + 16 MB Flash, NanoBCU V2, USB-C vorne · Basis: 12 × BT137S-600D, TLC5925, MCP3202 + MCP6002, ISO7762F, Netzteil HLK-2M05 |
-| Anschlüsse | WAGO-Hebelklemmen; **unten:** 1-Wire, KNX, L L N N und Nx Nx Ux Ux (je durchbrückbar) · **oben:** Kanäle 1–12 (A/N) |
-| Gehäuse | 6 TE, Hutschiene oder Aufputz, schwarz mit weißer Schrift, Magnet-Frontkappe |
 
-## Inhalt
-| Ordner | Inhalt |
+| Merkmal | Wert |
 |---|---|
-| [`common/`](common) | gemeinsame Bausteine der OpenKNX-Familie (Controllerfront, Designrichtlinie) – in allen Geräte-Repos gleich |
-| [`docs/`](docs) | Konzept, Hardware, Sicherheit, Varianten, Fertigung, Gehäuse, Generator, Designrichtlinie |
-| [`gen/`](gen) | Python-Generatoren für Schaltplan, Layout, Fertigung, Gehäuse |
-| [`lib/`](lib) | Footprints (KiCad) |
-| [`leistung/`](leistung) | KiCad-Projekt Grundplatine (Basis) + Schaltplan-PDF |
-| [`common/controllerfront/kicad`](common/controllerfront/kicad) | KiCad-Projekt der Universal-Frontplatine (für alle Geräte gleich) |
-| [`fertigung/`](fertigung) | Gerber, BOM, CPL für JLCPCB |
-| [`gehaeuse/`](gehaeuse) | OpenSCAD-Quelle, STL (Gehäuse + Schrift für Zweifarbdruck) |
-| [`firmware/`](firmware) | Test-Firmware für die Inbetriebnahme, KNX-Firmware (OpenKNX) mit ETS-Applikation |
+| Bauform | Hutschiene **6 TE** (oder Aufputz) · Basis 101 × 86 mm, 2 Lagen · Controllerfront 101 × 36 mm |
+| Kanäle | 12 × Triac BT137S-600D, Ansteuerung über TLC5925 |
+| Last | 24 V AC oder 230 V AC (gemeinsam, nur Wechselspannung), bis 0,5 A je Kanal, Sicherung 4 A flink |
+| Messung | Summenstrom in zwei Bereichen (1,2 mA / 5 mA Auflösung), MCP3202 + MCP6002 |
+| Fühler | 1-Wire, bis 16 Fühler (DS18B20) |
+| Anschlüsse | WAGO-Hebelklemmen · **oben:** Kanäle 1–12 (A/N) · **unten:** 1-Wire, KNX, L L N N, Nx Nx Ux Ux |
+| Bedienung | je Kanal Taster und RGB-Lichtpunkt, NETZ und HAND, PROG, USB-C vorne |
+| Elektronik | Front: RP2040, 16 MB Flash, NanoBCU V2 · Basis: kein eigener Controller, Ansteuerung über SPI, Netzteil HLK-2M05 |
+| Trennung Netz ↔ KNX | ISO7762F (verstärkt) mit Frässchlitz |
+| Versorgung | Basis aus dem Netz · Front aus dem KNX-Bus |
+| Firmware-Update | USB-C an der Front |
+| Gehäuse | 3D-Druck (OpenSCAD), schwarz mit weißer Schrift, Magnet-Frontkappe – STL vorhanden |
+
+## Bilder
+
+| Gerät | Basis (Oberseite) |
+|:---:|:---:|
+| <img src="docs/bilder/gehaeuse/01_Gesamt_vorn.png" alt="Gerät" width="420"><br><img src="docs/bilder/gehaeuse/04_Klemmen_unten.png" alt="Klemmen unten" width="420"> | <img src="docs/bilder/platine_basis_oben.png" alt="Basis oben" width="420"> |
+| **Basis (Unterseite)** | **Controllerfront (Ober- und Unterseite)** |
+| <img src="docs/bilder/platine_basis_unten.png" alt="Basis unten" width="420"> | <img src="common/controllerfront/bilder/platine_front_oben.png" alt="Front oben" width="420"><br><img src="common/controllerfront/bilder/platine_front_unten.png" alt="Front unten" width="420"> |
+
+<sub>Platinenansichten aus den KiCad-Daten erzeugt (`common/werkzeuge/platinenbild.py`): Lötstopp schwarz, Druck weiß, ENIG – wie für die Fertigung vorgesehen.</sub>
 
 ## Dokumentation
-- [Designrichtlinie der OpenKNX-Familie](docs/openknx-designrichtlinie.md) · [Controllerfront](common/controllerfront/README.md)
-- [Konzept und ETS-Applikation](docs/konzept.md) · [Hardware](docs/hardware.md) · [Sicherheit](docs/sicherheit.md)
-- [Varianten ableiten](docs/varianten.md) · [Fertigung](docs/fertigung.md) · [Gehäuse](docs/gehaeuse.md) · [Generator](docs/generator.md) · [Offene Punkte](docs/offene-punkte.md)
 
-## Platinen
-| Basis (Leistungsteil, Trennung, KNX-Klemme) | Front (Controllerfront: RP2040, NanoBCU, Anzeige, Tasten, USB-C) |
+| Dokument | Inhalt |
 |---|---|
-| ![Basis](docs/bilder/HZA12_Base_Layout.png) | ![Front](common/controllerfront/kicad/front/ansicht_vorne_hinten.png) |
+| [Konzept](docs/konzept.md) | Funktionen, ETS-Applikation, Sicherheit im Betrieb |
+| [Firmware](firmware/README.md) | Test-Firmware, KNX-Firmware, Regeln für die Basis; Objekte und Bedienung in [firmware/openknx/README.md](firmware/openknx/README.md) |
+| [Hardware](docs/hardware.md) | Blöcke, Triac-Ausgänge, Messung, Wächter, Pinbelegung |
+| [Sicherheit](docs/sicherheit.md) | Isolationskoordination, Netzteil, Prüfungen |
+| [Fertigung](docs/fertigung.md) | JLCPCB-Bestellung, Bestückung, Inbetriebnahme |
+| [Lieferbarkeit](docs/lieferbarkeit.md) | Bauteile, Ersatztypen |
+| [Gehäuse](gehaeuse/README.md) | 3D-Druck-Gehäuse, Ansichten, STL |
+| [Offene Punkte](docs/offene-punkte.md) | vor einer Bestellung lesen |
+| [Varianten](docs/varianten.md) | weitere Geräte aus diesem Projekt ableiten |
+| [Generator](docs/generator.md) | KiCad- und Gehäusedateien aus Python-Skripten erzeugen |
+| [Designrichtlinie](common/designrichtlinie.md) · [Controllerfront](common/controllerfront/README.md) | gemeinsame Regeln und Front der Familie |
+| [Änderungen](CHANGELOG.md) | Versionsgeschichte |
+
+## Firmware und ETS-Applikation
+
+| | |
+|---|---|
+| Produkt in der ETS | **Heizungsaktor HZA-12** |
+| Applikation | **HZA-12-Heizungsaktor**, Version 0.5 |
+| Download | [`HZA-12-Heizungsaktor-0.5.2.zip`](firmware/release/HZA-12-Heizungsaktor-0.5.2.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`HZA-12-Heizungsaktor-0.5.2.uf2`](firmware/release/HZA-12-Heizungsaktor-0.5.2.uf2) (nur Firmware) |
+| Grundlage | OpenKNX **OGM-Common** 1.9.1 und KNX-Stack mit dem eigenen Modul OFM-Heizungsaktor (Kanäle, Raumregler, 1-Wire, Abgleich) |
+| Objekte | „Art Nummer: Name Objekt“, z. B. „Ventil 3: Bad Stellwert“ · Ventil n ab 100, Raum n ab 400, Fühler n ab 1000, Tabelle in [firmware/openknx/README.md](firmware/openknx/README.md#kommunikationsobjekte) |
+
+So kommt das Gerät in Betrieb:
+
+1. **knxprod erzeugen:** Paket entpacken, im Ordner `ETS-Applikation` das Skript `Build-knxprod.ps1` ausführen (Windows mit ETS 5/6 und [OpenKNX-Tools](https://github.com/OpenKNX/OpenKNXproducer/releases)), die entstandene `.knxprod` in der ETS importieren.
+2. **Firmware aufspielen:** BOOT-Taste der Front halten, USB-C einstecken, die `.uf2` auf das Laufwerk `RPI-RP2` kopieren (oder `USB-Upload-Firmware.ps1`).
+3. **In der ETS:** physikalische Adresse programmieren (PROG-Taste), parametrieren, Applikation programmieren.
+
+Details, Aufbau der Quellen und eigenes Übersetzen: [firmware/README.md](firmware/README.md).
+
+## Projektstand
+
+| Teil | Stand |
+|---|---|
+| Basis (Leistungsteil) | v3.0 an die Universal-Front angepasst, verlegt, Fertigungsdaten in `fertigung/` |
+| Controllerfront | gemeinsame Universal-Front, Fertigungsdaten in `common/controllerfront/kicad/front/` |
+| Firmware / ETS | KNX-Firmware und Applikation 0.5 gebaut und im Ablauf simuliert; Test-Firmware für die Inbetriebnahme; an Hardware nicht erprobt |
+| Gehäuse | OpenSCAD-Quelle und STL vorhanden |
+| Offen | Muster, Logikmodul, Firmware-Update über den Bus, siehe [offene Punkte](docs/offene-punkte.md) |
+
+## Aufbau des Repositorys
+
+```
+common/       gemeinsame Bausteine der Familie: Controllerfront (KiCad, Fertigung), Designrichtlinie, Werkzeuge
+docs/         Dokumentation (Deutsch) und Bilder
+firmware/     OpenKNX-Firmware, ETS-Applikation, fertige Pakete in firmware/release/
+leistung/     KiCad-Projekt der Basis (Leistungsteil) mit Schaltplan-PDF
+fertigung/    Gerber, Bohrdaten, BOM und CPL für JLCPCB
+gehaeuse/     3D-Druck-Gehäuse
+gen/          Python-Generatoren für Schaltplan, Platine, Fertigung und Gehäuse
+lib/          Symbole und Footprints des Projekts
+```
+
+`common/` ist in allen Repositories der Familie gleich. Die KiCad-Projekte lassen sich mit **KiCad 7 oder neuer** öffnen; alle Bibliotheken liegen relativ im Repository.
+
+## Gerätefamilie
+
+| Gerät | Kurzbeschreibung | Breite | Repository |
+|---|---|---|---|
+| Schaltaktor SA-12 | 12 × 16 A, Leistungsmessung je Kanal, Antriebe, Drehstrom | 12 TE | [OPENKNX-Schaltaktor](../../../OPENKNX-Schaltaktor) |
+| LED-Dimmer DIM-12 | 12 × 10 A, 24 V CV, Strommessung, HCL | 6 TE | [OPENKNX-Dimmer](../../../OPENKNX-Dimmer) |
+| **Heizungsaktor HZA-12** | 12 × Triac 24/230 V AC, Raumregler, 1-Wire, Abgleich | 6 TE | dieses Repository |
+
+## Vorbild und Dank
+
+- Funktionsumfang angelehnt an die Heizungsaktoren von MDT
+- [OpenKNX](https://github.com/OpenKNX): KNX-Stack, NanoBCU, OpenKNX-Module und [KiCad-Bibliothek](https://github.com/OpenKNX/OpenKNX-KiCad-Lib) – ohne diese Arbeit gäbe es diese Geräte nicht.
 
 ## Lizenz
-Hardware (KiCad, Gehäuse, Dokumentation): **CERN-OHL-S-2.0** · Skripte im Ordner `gen/`: **GPL-3.0-or-later** – siehe [LICENSE](LICENSE).
-Der Footprint der KNX-Klemme stammt aus der [OpenKNX-KiCad-Lib](https://github.com/OpenKNX).
+
+Hardware: **CERN-OHL-S-2.0** · Software und Skripte: **GPL-3.0-or-later** · Einzelheiten in [LICENSE](LICENSE).
