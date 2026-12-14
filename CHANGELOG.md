@@ -1,16 +1,14 @@
 # Änderungen
 
-<<<<<<< HEAD
-## 2026-12-14 (gemeinsame Front-Beschreibung)
-- `common/controllerfront/README.md` aus dem Schaltaktor-Repository übernommen: Hinweis zum abweichenden Ablauf beim Schaltaktor (X1.10 high-aktiv, keine LATCH-Flanke vor dem Schieben) und berichtigte Lage von X1 an dessen Basis. Für dieses Gerät ändert sich nichts.
-=======
 ## Offene Punkte geklärt, Firmware 0.4.2 – 14.12.2026
 - **Messwandler-Prüfung am PC nachgewiesen:** Die Bewertung liegt jetzt in `HzaAdcGuard.h` und hat eine eigene Simulation (`sim_messwandler`): Netzausfall wird nach 6 ms erkannt, kein falscher Kurzschluss bei Netzausfall und Netzwiederkehr, Front ohne Basis, echter Überstrom löst weiter aus. Ablauf der Firmware unverändert.
 - **NanoBCU:** Lötbild der Front mit der OpenKNX-KiCad-Bibliothek verglichen (unverändert `NanoBCU_Soldered`, Namen auf der Rückseite aufgedruckt). Einbaulage in Bestellanleitung und offenen Punkten beschrieben.
 - **Front, Bestückungsdatei:** Drehwinkel für JLCPCB umgerechnet (Korrektur je Bauform, Unterseite gespiegelt); bisher standen die KiCad-Winkel unverändert darin. Gerber-Daten unverändert.
 - **Gemeinsame Front-Beschreibung:** Absatz zum Schaltaktor (X1.10) übernommen, lange Stiftleiste und Einbau der NanoBCU ergänzt – gleichlautend in allen drei Repositories.
 - Bestellanleitung und `docs/offene-punkte.md` auf Grundplatine v3.0 und Universal-Front umgeschrieben.
->>>>>>> 592a3cb (Offene Punkte geklärt: Firmware 0.4.2 mit geprüfter Messwandler-Bewertung, Front-CPL mit JLC-Drehwinkeln, Bestellanleitung und offene Punkte für v3.0)
+
+## 2026-12-14 (gemeinsame Front-Beschreibung)
+- `common/controllerfront/README.md` aus dem Schaltaktor-Repository übernommen: Hinweis zum abweichenden Ablauf beim Schaltaktor (X1.10 high-aktiv, keine LATCH-Flanke vor dem Schieben) und berichtigte Lage von X1 an dessen Basis. Für dieses Gerät ändert sich nichts.
 
 ## Prüfung Grundplatine v3.0 mit Universal-Front, Firmware 0.4.1 – 14.12.2026
 - Geprüft: Belegung und Lage von X1 (Front ↔ Basis deckungsgleich, Pin 1 auf Pin 1), Netze aller Bausteine der Front, LED- und Tasterkette, Polung von Dioden, Elko, Netzteil und Isolator, Abstände, DRC beider Platinen (keine Abstandsfehler, keine offenen Verbindungen).
