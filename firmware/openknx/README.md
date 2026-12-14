@@ -2,7 +2,7 @@
 
 Fassung 0.4 (Raumtemperaturregler, 1-Wire-Fühler, Taupunktschutz, hydraulischer Abgleich). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
 
-Fertiges Paket: [`../HZA-12-Heizungsaktor-0.4.0.zip`](../HZA-12-Heizungsaktor-0.4.0.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
+Fertiges Paket: [`../HZA-12-Heizungsaktor-0.4.1.zip`](../HZA-12-Heizungsaktor-0.4.1.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
 
 ## Einspielen in Kürze
 1. **OpenKNX-Tools** auf einem Windows-Rechner mit ETS 5 oder 6 installieren (mindestens Version 4.3.11, <https://github.com/OpenKNX/OpenKNXproducer/releases>).

@@ -39,7 +39,7 @@ Die Grundplatine enthält Frässchlitze – sie stehen in den Gerber-Daten, nich
 | Varistor 10D431K | 1 |
 | Varistor 07D561K | 1 |
 | Netzteil Hi-Link HLK-2M05 (auf die **Unterseite** der Grundplatine) | 1 |
-| Stiftleiste 2 × 7, Raster 2,54 mm (Grundplatine; die Buchse sitzt auf der Front) | 1 |
+| Stiftleiste 2 × 7 mit **langen Stiften**: Stiftende 17–20 mm über der Platine (z. B. Gesamtlänge 21 mm bei 3 mm Lötseite), Raster 2,54 mm (Grundplatine). Eine gewöhnliche Stiftleiste (6 mm) ist zu kurz: zwischen Grundplatine und Front liegen 22 mm, die Buchse der Front ist 8,5 mm hoch | 1 |
 | KNX-Busklemme WAGO 243-211 mit Stiftleiste 2-polig | 1 |
 | NanoBCU V2 (OpenKNX), Ausführung mit 5 V an VCC2, Buchsenleiste 1 × 7 | 1 |
 

@@ -15,7 +15,8 @@
 #define HZA_PIN_IN_CLK 11
 #define HZA_PIN_IN_LOAD 12
 #define HZA_PIN_IN_DATA 13
-#define HZA_PIN_IRQ 22 // Rückmeldung /OE der Basis: low = Ausgänge freigegeben (ISO7762F: auch low, wenn die Basis ohne 230 V ist -> Messwandler prüfen)
+#define HZA_PIN_IRQ 22 // Rückmeldung /OE der Basis: low = Ausgänge freigegeben. Mit ISO7762F auch low, wenn die Basis ohne 230 V ist;
+                       // deshalb prüft Base::enabled() zusätzlich, ob der Messwandler antwortet.
 #define HZA_PIN_LATCH 15
 #define HZA_PIN_BASE_ID 28
 

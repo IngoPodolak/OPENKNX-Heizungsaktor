@@ -1,5 +1,5 @@
 """Abgleich Platine <-> design.py: Netz an jedem Pad, Footprint, Lage, Seite und Drehung jedes Bauteils.
-Aufruf: python3 abgleich.py   (prüft Grund- und Frontplatine, Rückgabewert 1 bei Abweichungen)"""
+Aufruf: python3 abgleich.py   (prüft die Grundplatine, Rückgabewert 1 bei Abweichungen)"""
 import sys
 import pcbnew
 import design
@@ -7,7 +7,7 @@ from design import PT
 from paths import pcb_path
 
 bad = 0
-for B in (design.base_board(), design.front_board()):
+for B in (design.base_board(),):   # die Front liegt seit v3.0 in common/controllerfront/kicad (eigener Generator)
     brd = pcbnew.LoadBoard(str(pcb_path(B.name)))
     fps = {f.GetReference(): f for f in brd.GetFootprints()}
     n = 0

@@ -1,6 +1,6 @@
 # Test-Firmware HZA-12 (Inbetriebnahme)
 
-Für das erste Muster, **ohne KNX**: Die Kanaltaster schalten die Ausgänge, die Lichtpunkte zeigen den Zustand, der Summenstrom wird gemessen und über USB ausgegeben. Der Wächter der Basis wird laufend bedient. Passend zur Grundplatine v2.0 (Triac).
+Für das erste Muster, **ohne KNX**: Die Kanaltaster schalten die Ausgänge, die Lichtpunkte zeigen den Zustand, der Summenstrom wird gemessen und über USB ausgegeben. Der Wächter der Basis wird laufend bedient. Passend zur Grundplatine v3.0 (Triac) mit der Universal-Controllerfront (Rückmeldung der Basis an GPIO 22).
 
 > Stand: übersetzt ohne Fehler, aber **noch nie auf echter Hardware gelaufen** – es gibt noch kein Muster. Fehler bei der ersten Inbetriebnahme sind möglich.
 

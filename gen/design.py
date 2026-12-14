@@ -144,7 +144,7 @@ pt('LVC1G123', 'U', [('1', '~A', 'L'), ('2', 'B', 'L'), ('3', '~CLR', 'L'), ('4'
 pt('LVC1G04', 'U', [('2', 'A', 'L'), ('4', 'Y', 'R'), ('5', 'VCC', 'T'), ('3', 'GND', 'B'), ('1', 'NC', 'L')],
    'Package_TO_SOT_SMD:SOT-23-5', 'SN74LVC1G04DBV', 'Inverter', 'C7827')
 pt('HDR2x7', 'J', [(str(i), str(i), 'L' if i % 2 else 'R') for i in range(1, 15)],
-   'Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical', 'X1 2x7', 'Stiftleiste 2x7 RM2,54 (X1, Flachband 14-pol.)', '')
+   'Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical', 'X1 2x7', 'Stiftleiste 2x7 RM2,54 mit langen Stiften, Stiftende 17-20 mm über der Platine (X1, Stapelabstand 22 mm)', '')
 pt('W25Q128', 'U', [('1', '~CS', 'L'), ('6', 'CLK', 'L'), ('5', 'DI(IO0)', 'L'), ('2', 'DO(IO1)', 'L'),
                     ('3', '~WP(IO2)', 'R'), ('7', '~HOLD(IO3)', 'R'), ('8', 'VCC', 'R'), ('4', 'GND', 'R')],
    'Package_SO:SOIC-8_5.23x5.23mm_P1.27mm', 'W25Q128JVSIQ', 'Winbond W25Q128JVSIQ 128Mbit QSPI', 'C97521')
@@ -290,7 +290,7 @@ def base_board():
     # Isolator ISO7762F (Ausgänge bei fehlender Versorgung low): Seite 1 (links) = KNX-Insel, Seite 2 (rechts) = Logik auf Ux
     # Pinbelegung nach TI-Datenblatt SLLSER1: 1 VCC1, 2-5 INA-IND, 6 OUTE, 7 OUTF, 8 GND1,
     # 9 GND2, 10 INF, 11 INE, 12-15 OUTD-OUTA, 16 VCC2.  Kanäle: A LATCH, B SCK, C MOSI, D CS_ADC (-> Basis),
-    # F MISO, E Rückmeldung /OE (<- Basis; F_IRQ low = Ausgänge freigegeben, high = gesperrt oder Basis ohne 5 V)
+    # F MISO, E Rückmeldung /OE (<- Basis; F_IRQ low = Ausgänge freigegeben ODER Basis ohne 5 V (F-Typ), high = Wächter gesperrt; die Firmware prüft deshalb zusätzlich den Messwandler)
     B.add('U5', 'ISO7762', {'1': 'F_3V3', '2': 'F_LATCH', '3': 'F_SCK', '4': 'F_MOSI', '5': 'F_CS_ADC', '6': 'F_IRQ',
                             '7': 'F_MISO', '8': 'GNDK',
                             '16': '+5V', '15': 'B_LATCH', '14': 'B_SCK', '13': 'B_MOSI', '12': 'B_CS_ADC', '11': 'OE_N',

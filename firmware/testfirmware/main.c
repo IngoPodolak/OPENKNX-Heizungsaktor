@@ -1,4 +1,4 @@
-// Test-Firmware HZA-12 (Hardware v2.0, Triac) – Inbetriebnahme ohne KNX.
+// Test-Firmware HZA-12 (Grundplatine v3.0 mit Universal-Front, Triac) – Inbetriebnahme ohne KNX.
 // Kanaltaster schalten die Ausgänge, die Lichtpunkte zeigen den Zustand, der Summenstrom wird gemessen
 // und über USB (serielle Schnittstelle) ausgegeben. Der Wächter der Basis wird laufend bedient.
 #include <stdio.h>
@@ -22,7 +22,7 @@
 #define PIN_IN_CLK 11
 #define PIN_IN_LOAD 12
 #define PIN_IN_DATA 13
-#define PIN_IRQ 14          // Rückmeldung /OE der Basis: 0 = Ausgänge freigegeben
+#define PIN_IRQ 22          // Rückmeldung /OE der Basis: 0 = Ausgänge freigegeben (Universal-Front: GPIO 22)
 #define PIN_LATCH 15
 #define PIN_SDA 16
 #define PIN_SCL 17
@@ -176,8 +176,12 @@ static void fuehler_lesen(void) {
 // ---------------------------------------------------------------- Anzeige und Ausgabe
 static float mess_v(int kanal, float teiler) { adc_select_input(kanal); return adc_read() * 3.3f / 4096.0f * teiler; }
 
+// Basis bereit: Wächter gibt frei UND der Messwandler antwortet. Mit dem ISO7762F ist die Rückmeldung auch dann low,
+// wenn die Basis keine 230 V hat; der Wandler liefert dann 0 (ohne Basis 4095) statt der Ruhelage um 2048.
+static bool basis_bereit(void) { return !gpio_get(PIN_IRQ) && mittel_grob > 1500 && mittel_grob < 2600; }
+
 static void anzeige(bool blink) {
-    bool basis_ok = !gpio_get(PIN_IRQ);
+    bool basis_ok = basis_bereit();
     led[0] = basis_ok ? farbe(0, HELL, 0) : farbe(HELL, 0, 0);          // NETZ: gruen = Basis freigegeben
     led[1] = farbe(HELL, HELL / 2, 0);                                  // HAND: Test-Firmware ist immer Handbetrieb
     for (int k = 0; k < N_CH; k++) {
@@ -191,11 +195,11 @@ static void anzeige(bool blink) {
 static void status(void) {
     printf("Kanaele %03x  I=%7.1f mA eff (%s, Spitze %.0f mA)  Null fein/grob %d/%d  Basis %s  Bus %.1f V  5V %.2f V  Kennung %.2f V\n",
            kanaele, i_eff_ma, grob_bereich ? "grob" : "fein", i_spitze_ma, mittel_fein, mittel_grob,
-           gpio_get(PIN_IRQ) ? "GESPERRT/aus" : "frei", mess_v(0, 11.0f), mess_v(1, 2.0f), mess_v(2, 1.0f));
+           basis_bereit() ? "frei" : (gpio_get(PIN_IRQ) ? "GESPERRT" : "ohne 230 V"), mess_v(0, 11.0f), mess_v(1, 2.0f), mess_v(2, 1.0f));
 }
 
 static void hilfe(void) {
-    printf("\nHZA-12 Test-Firmware (Hardware v2.0)\n"
+    printf("\nHZA-12 Test-Firmware (Grundplatine v3.0, Universal-Front)\n"
            " 1-9, a, b, c  Kanal 1-12 umschalten      0  alle aus\n"
            " t  Selbsttest: jeder Kanal 3 s ein, Strom wird angezeigt\n"
            " w  Waechter-Test: 3 s keine Impulse -> Basis muss sperren (NETZ rot)\n"

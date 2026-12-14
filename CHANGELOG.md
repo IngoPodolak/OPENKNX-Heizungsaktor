@@ -1,5 +1,12 @@
 # Änderungen
 
+## Prüfung Grundplatine v3.0 mit Universal-Front, Firmware 0.4.1 – 14.12.2026
+- Geprüft: Belegung und Lage von X1 (Front ↔ Basis deckungsgleich, Pin 1 auf Pin 1), Netze aller Bausteine der Front, LED- und Tasterkette, Polung von Dioden, Elko, Netzteil und Isolator, Abstände, DRC beider Platinen (keine Abstandsfehler, keine offenen Verbindungen).
+- **Firmware 0.4.1:** Mit dem ISO7762F meldet die Rückmeldung der Basis auch dann „freigegeben“, wenn die Basis keine 230 V hat. Die Firmware prüft jetzt zusätzlich, ob der Messwandler antwortet; sonst wäre „Störung Grundplatine“ nie gekommen, und bei Netzausfall mit eingeschalteten Kanälen hätte der Kurzschlussschutz falsch ausgelöst. Der Nullpunkt wird nur noch aus glaubhaften Werten nachgeführt.
+- **Test-Firmware:** Rückmeldung der Basis auf GPIO 22 (war noch 14 – NETZ hätte mit der Universal-Front dauernd rot gezeigt), gleiche Prüfung des Messwandlers, neu gebaut.
+- **X1:** Die Basis braucht eine Stiftleiste mit langen Stiften (Stiftende 17–20 mm über der Platine); bei 22 mm Stapelabstand und 8,5 mm hoher Buchse reicht eine gewöhnliche Stiftleiste nicht. In Bestellanleitung, Handbestückungsliste und Doku eingetragen.
+- `gen/abgleich.py` prüft nur noch die Grundplatine (die Front hat ihren eigenen Generator).
+
 ## Grundplatine v3.0 – 14.12.2026
 - **X1 direkt gesteckt:** Die Grundplatine passt jetzt zur Universal-Controllerfront. X1 sitzt am linken Rand genau unter der Front (Pin 1 bei x 2,83 / y 47,1 mm); das 14-polige Flachbandkabel entfällt.
 - KNX-Insel nach links: 1-Wire, KNX-Klemme und Isolator unten links, X1 im Streifen darüber; 8 mm zu allem anderen (nachgemessen mit `gen/abstand.py`), Frässchlitz unter dem Isolator verlängert.
