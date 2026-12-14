@@ -79,22 +79,8 @@ solid OpenSCAD_Model
   facet normal 0 0 1
     outer loop
       vertex 47.25 0 2
-      vertex 28.75 -1.2 2
+      vertex 28.75 0 2
       vertex 47.25 -9.85 2
-    endloop
-  endfacet
-  facet normal -0 0 1
-    outer loop
-      vertex 15.8 0 2
-      vertex 28.75 -1.2 2
-      vertex 47.25 0 2
-    endloop
-  endfacet
-  facet normal 0 0 1
-    outer loop
-      vertex 28.75 -1.2 2
-      vertex 15.8 0 2
-      vertex 15.8 -1.2 2
     endloop
   endfacet
   facet normal 0 0 1
@@ -192,7 +178,7 @@ solid OpenSCAD_Model
     outer loop
       vertex 28.75 -12.3 2
       vertex 47.25 -9.85 2
-      vertex 28.75 -1.2 2
+      vertex 28.75 0 2
     endloop
   endfacet
   facet normal 0 0 1
@@ -562,21 +548,7 @@ solid OpenSCAD_Model
   facet normal 0 0 -1
     outer loop
       vertex 47.25 -9.85 0
-      vertex 28.75 -1.2 0
-      vertex 47.25 -0.799999 0
-    endloop
-  endfacet
-  facet normal 0 0 -1
-    outer loop
-      vertex 15.8 -0.799999 0
-      vertex 28.75 -1.2 0
-      vertex 15.8 -1.2 0
-    endloop
-  endfacet
-  facet normal 0 0 -1
-    outer loop
-      vertex 28.75 -1.2 0
-      vertex 15.8 -0.799999 0
+      vertex 28.75 -0.799999 0
       vertex 47.25 -0.799999 0
     endloop
   endfacet
@@ -3459,7 +3431,7 @@ solid OpenSCAD_Model
   endfacet
   facet normal 0 0 -1
     outer loop
-      vertex 28.75 -1.2 0
+      vertex 28.75 -0.799999 0
       vertex 47.25 -9.85 0
       vertex 28.75 -12.3 0
     endloop
@@ -4958,15 +4930,15 @@ solid OpenSCAD_Model
   facet normal 0 0.707107 -0.707106
     outer loop
       vertex 47.25 -0.799999 0
-      vertex 15.8 0 0.8
+      vertex 28.75 0 0.8
       vertex 47.25 0 0.8
     endloop
   endfacet
   facet normal 0 0.707107 -0.707106
     outer loop
-      vertex 15.8 0 0.8
+      vertex 28.75 0 0.8
       vertex 47.25 -0.799999 0
-      vertex 15.8 -0.799999 0
+      vertex 28.75 -0.799999 0
     endloop
   endfacet
   facet normal 0 0.707107 -0.707106
@@ -5014,15 +4986,15 @@ solid OpenSCAD_Model
   facet normal 0 1 -0
     outer loop
       vertex 47.25 0 0.8
-      vertex 15.8 0 2
+      vertex 28.75 0 2
       vertex 47.25 0 2
     endloop
   endfacet
   facet normal 0 1 0
     outer loop
-      vertex 15.8 0 2
+      vertex 28.75 0 2
       vertex 47.25 0 0.8
-      vertex 15.8 0 0.8
+      vertex 28.75 0 0.8
     endloop
   endfacet
   facet normal 0 1 -0
@@ -5459,27 +5431,6 @@ solid OpenSCAD_Model
       vertex 101 -1 2
     endloop
   endfacet
-  facet normal -1 0 0
-    outer loop
-      vertex 15.8 -1.2 2
-      vertex 15.8 0 0.8
-      vertex 15.8 -0.799999 0
-    endloop
-  endfacet
-  facet normal -1 0 0
-    outer loop
-      vertex 15.8 -1.2 2
-      vertex 15.8 -0.799999 0
-      vertex 15.8 -1.2 0
-    endloop
-  endfacet
-  facet normal -1 0 0
-    outer loop
-      vertex 15.8 0 0.8
-      vertex 15.8 -1.2 2
-      vertex 15.8 0 2
-    endloop
-  endfacet
   facet normal 1 -0 0
     outer loop
       vertex 3.3 -1 2
@@ -5545,16 +5496,23 @@ solid OpenSCAD_Model
   endfacet
   facet normal -1 0 0
     outer loop
-      vertex 28.75 -12.3 0
-      vertex 28.75 -1.2 2
-      vertex 28.75 -1.2 0
+      vertex 28.75 -0.799999 0
+      vertex 28.75 0 2
+      vertex 28.75 0 0.8
     endloop
   endfacet
-  facet normal -1 -0 0
+  facet normal -1 0 0
     outer loop
-      vertex 28.75 -1.2 2
-      vertex 28.75 -12.3 0
       vertex 28.75 -12.3 2
+      vertex 28.75 -0.799999 0
+      vertex 28.75 -12.3 0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 28.75 -0.799999 0
+      vertex 28.75 -12.3 2
+      vertex 28.75 0 2
     endloop
   endfacet
   facet normal 1 -0 0
@@ -5597,20 +5555,6 @@ solid OpenSCAD_Model
       vertex 23.95 -12.3 2
       vertex 28.75 -12.3 0
       vertex 23.95 -12.3 0
-    endloop
-  endfacet
-  facet normal 0 -1 0
-    outer loop
-      vertex 15.8 -1.2 0
-      vertex 28.75 -1.2 2
-      vertex 15.8 -1.2 2
-    endloop
-  endfacet
-  facet normal 0 -1 -0
-    outer loop
-      vertex 28.75 -1.2 2
-      vertex 15.8 -1.2 0
-      vertex 28.75 -1.2 0
     endloop
   endfacet
   facet normal -1 0 0
