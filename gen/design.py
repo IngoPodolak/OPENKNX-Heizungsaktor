@@ -144,7 +144,7 @@ pt('LVC1G123', 'U', [('1', '~A', 'L'), ('2', 'B', 'L'), ('3', '~CLR', 'L'), ('4'
 pt('LVC1G04', 'U', [('2', 'A', 'L'), ('4', 'Y', 'R'), ('5', 'VCC', 'T'), ('3', 'GND', 'B'), ('1', 'NC', 'L')],
    'Package_TO_SOT_SMD:SOT-23-5', 'SN74LVC1G04DBV', 'Inverter', 'C7827')
 pt('HDR2x7', 'J', [(str(i), str(i), 'L' if i % 2 else 'R') for i in range(1, 15)],
-   'Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical', 'X1 2x7', 'Stiftleiste 2x7 RM2,54 mit langen Stiften, Stiftende 17-20 mm über der Platine (X1, Stapelabstand 22 mm)', '')
+   'Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical', 'X1 2x7', 'Stiftleiste 2x7 RM2,54 mit langen Stiften, Stiftende 19-22 mm über der Platine (X1, Stapelabstand 24 mm)', '')
 pt('W25Q128', 'U', [('1', '~CS', 'L'), ('6', 'CLK', 'L'), ('5', 'DI(IO0)', 'L'), ('2', 'DO(IO1)', 'L'),
                     ('3', '~WP(IO2)', 'R'), ('7', '~HOLD(IO3)', 'R'), ('8', 'VCC', 'R'), ('4', 'GND', 'R')],
    'Package_SO:SOIC-8_5.23x5.23mm_P1.27mm', 'W25Q128JVSIQ', 'Winbond W25Q128JVSIQ 128Mbit QSPI', 'C97521')

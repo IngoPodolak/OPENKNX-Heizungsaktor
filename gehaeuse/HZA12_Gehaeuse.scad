@@ -4,9 +4,9 @@
 part = "alle";
 $fn = 28;
 W = 106.0; H = 90.0; XO = 2.5; YO = 2.0; FYO = 30.0;
-ZSH = 44; ZFR = 55.8; WALL = 2; WY = 1.8;   // Kappe 3 mm -> Frontfläche 58,8 wie beim Dimmer
+ZSH = 44; ZFR = 57.8; WALL = 2; WY = 1.8;   // Kappe 3 mm -> Frontfläche 60,8 wie beim Dimmer
 HY0 = 22.5; HY1 = 67.5;
-ZB = 22.0; ZBT = ZB + 1.6; ZF = 45.6; ZFT = ZF + 1.6;
+ZB = 22.0; ZBT = ZB + 1.6; ZF = 47.6; ZFT = ZF + 1.6;
 BAY_Z = ZBT + 3.4;          // Klemmenschächte: Wand nur bis knapp über die Platine, darüber alles offen
 top_poles = [16.25, 19.75, 23.25, 26.75, 30.25, 33.75, 37.25, 40.75, 44.25, 47.75, 51.25, 54.75, 59.75, 63.25, 66.75, 70.25, 73.75, 77.25, 80.75, 84.25, 87.75, 91.25, 94.75, 98.25];
 bot_poles = [87.75, 91.25, 94.75, 98.25, 50.50, 54.00, 57.50, 61.00, 7.75, 11.25, 14.75];

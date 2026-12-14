@@ -13,8 +13,9 @@ import pcbnew
 W, H = 106.0, 90.0          # Gehäuse (6 TE = 106 mm breit, 90 mm hoch)
 XO, YO = 2.5, 2.0           # Lage Basisplatine (101 × 86) im Gehäuse
 FYO = 30.0                  # Lage Universal-Frontplatine (101 × 36): Oberkante bei y = H - FYO (Basis-y 28, X1 direkt gesteckt)
-ZB = 22.0                   # Unterkante Basisplatine (wie LED-Dimmer: Basis 22, Schulter 44, Stapelabstand 22, Front 58,8)
-ZF = ZB + 1.6 + 22.0        # Unterkante Frontplatine
+STACK = 24.0                # Stapelabstand Basis -> Controllerfront (seit 14.12.2026, vorher 22)
+ZB = 22.0                   # Unterkante Basisplatine (wie LED-Dimmer: Basis 22, Schulter 44, Stapelabstand 24, Front 60,8)
+ZF = ZB + 1.6 + STACK       # Unterkante Frontplatine
 
 
 def bx(px):
@@ -71,7 +72,7 @@ L = [f'''// HZA-12 Heizungsaktor v1.2 – Gehäuse 6 TE (DIN 43880), automatisch
 part = "alle";
 $fn = 28;
 W = {W}; H = {H}; XO = {XO}; YO = {YO}; FYO = {FYO};
-ZSH = 44; ZFR = 55.8; WALL = 2; WY = 1.8;   // Kappe 3 mm -> Frontfläche 58,8 wie beim Dimmer
+ZSH = 44; ZFR = 57.8; WALL = 2; WY = 1.8;   // Kappe 3 mm -> Frontfläche 60,8 wie beim Dimmer
 HY0 = 22.5; HY1 = 67.5;
 ZB = {ZB}; ZBT = ZB + 1.6; ZF = {ZF}; ZFT = ZF + 1.6;
 BAY_Z = ZBT + 3.4;          // Klemmenschächte: Wand nur bis knapp über die Platine, darüber alles offen

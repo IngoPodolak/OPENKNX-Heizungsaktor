@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2026-12-14 (Stapelabstand 24 mm)
+- **Stapelabstand Basis → Controllerfront von 22 auf 24 mm** (gemeinsame Festlegung für alle drei Geräte, Anlass ist der Schaltaktor: KNX-Modul der Universal-Front über einem Relais). Frontfläche 60,8 statt 58,8 mm; Basis und Schulter unverändert.
+- Gehäuse: `gen/housing.py` mit Parameter `STACK`, OpenSCAD-Quelle neu erzeugt, STL von Oberteil, Unterteil, Kappe, Kappenschrift und Tasten neu gerechnet. Das Vorschaubild ist noch das alte (2 mm niedriger).
+- Stiftleiste X1: Stiftenden 19–22 mm über der Platine (vorher 17–20); Bestellanleitung, Handbestückungsliste und Doku angepasst. Die Platinen ändern sich nicht.
+
 ## 2026-12-14 (gemeinsame Front: Drehwinkel je Bauteil, Dimmer-Abschnitt)
 Mit dem Dimmer- und dem Schaltaktor-Repository abgeglichen, `common/controllerfront/` ist in allen drei gleich:
 - **Bestückungsliste der Front:** Die Korrektur der Drehwinkel richtet sich jetzt nach der LCSC-Nummer statt nach der Bauform (`kicad/gen/fab.py`). Gegenüber der Tabelle je Bauform ändern sich RP2040 (keine Korrektur), die 14 Lichtpunkte (keine Korrektur) und U6 (180° statt −90°); Grund: Vergleich von Pad 1 mit den Lötbildern der JLC-Bibliothek. Die Spiegelung der Rückseite bleibt. An einer echten Bestellung nicht bestätigt, in der JLCPCB-Vorschau prüfen.

@@ -8,6 +8,6 @@ RV1,10D431K,Varistor 10D431K (275 VAC),RV_Disc_D12mm_W4.2mm_P7.5mm,,THT – JLC-
 NT1,Netzbrücke,Kupferbrücke auf der Platine (kein Bauteil),NetTie-2_SMD_Pad0.5mm,,THT – JLC-THT-Bestückung oder von Hand
 RV2,07D561K,Varistor 07D561K (350 VAC),RV_Disc_D7mm_W3.4mm_P5mm,,THT – JLC-THT-Bestückung oder von Hand
 PS1,HLK-2M05 (Unterseite),Hi-Link HLK-2M05 230VAC->5V 2W,Converter_ACDC_Hi-Link_HLK-2Mxx,C209909,THT – JLC-THT-Bestückung oder von Hand
-J5,X1 zur Controllerfront,"Stiftleiste 2x7 RM2,54 mit langen Stiften, Stiftende 17-20 mm über der Platine (X1, Stapelabstand 22 mm)",PinHeader_2x07_P2.54mm_Vertical,,THT – JLC-THT-Bestückung oder von Hand
+J5,X1 zur Controllerfront,"Stiftleiste 2x7 RM2,54 mit langen Stiften, Stiftende 19-22 mm über der Platine (X1, Stapelabstand 24 mm)",PinHeader_2x07_P2.54mm_Vertical,,THT – JLC-THT-Bestückung oder von Hand
 J7,KNX,KNX-Busklemme rot/schwarz (WAGO 243-211),KNX_Connector,,THT – JLC-THT-Bestückung oder von Hand
 J6,1-Wire VDD/DQ/GND,"WAGO 2601-1103 Hebelklemme 1,5mm² RM3,5 0°",WAGO_2601-1103_1x03_P3.50mm_Lever,,THT – JLC-THT-Bestückung oder von Hand

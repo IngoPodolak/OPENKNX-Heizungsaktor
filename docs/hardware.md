@@ -59,7 +59,7 @@ Seit v3.0 hat der HZA-12 keine eigene Frontplatine mehr; er nutzt die gemeinsame
 - Die Front ist **nur busversorgt**. Handbedienung geht nur mit Busspannung.
 
 ## Verbindung Front ↔ Basis (X1)
-2 × 7 Pins, Raster 2,54 mm, Belegung nach [`common/controllerfront`](../common/controllerfront/README.md#3-verbinder-x1-front--basis). Seit v3.0 **direkt gesteckt**: Stiftleiste auf der Basis (Pin 1 bei x = 2,83 mm, y = 47,1 mm), Buchse auf der Unterseite der Front, Stapelabstand 22 mm. Kein Flachbandkabel mehr. Die Buchse der Front ist 8,5 mm hoch, deshalb braucht die Basis eine Stiftleiste mit **langen Stiften** (Stiftende 17–20 mm über der Platine); eine gewöhnliche Stiftleiste erreicht die Buchse nicht.
+2 × 7 Pins, Raster 2,54 mm, Belegung nach [`common/controllerfront`](../common/controllerfront/README.md#3-verbinder-x1-front--basis). Seit v3.0 **direkt gesteckt**: Stiftleiste auf der Basis (Pin 1 bei x = 2,83 mm, y = 47,1 mm), Buchse auf der Unterseite der Front, Stapelabstand 24 mm (seit 14.12.2026, vorher 22). Kein Flachbandkabel mehr. Die Buchse der Front ist 8,5 mm hoch, deshalb braucht die Basis eine Stiftleiste mit **langen Stiften** (Stiftende 19–22 mm über der Platine); eine gewöhnliche Stiftleiste erreicht die Buchse nicht.
 
 ## Kanalschaltung (je Kanal identisch)
 ```

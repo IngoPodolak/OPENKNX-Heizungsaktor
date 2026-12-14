@@ -10,8 +10,8 @@ Aufbau nach der gemeinsamen Gehäusevorgabe der Designrichtlinie (Abschnitt „G
 | Unterkante Basisplatine | 22,0 |
 | Oberkante WAGO-Klemmen = Oberfläche Klemmenblende | 39,95 |
 | Schulter (Unterkante Frontteil) | 44,0 |
-| Unterkante Frontplatine (22 mm über der Basis) | 45,6 |
-| Frontfläche (Oberkante Magnetkappe) | 58,8 |
+| Unterkante Frontplatine (24 mm über der Basis, seit 14.12.2026) | 47,6 |
+| Frontfläche (Oberkante Magnetkappe) | 60,8 |
 
 ## Aufbau
 - Material **schwarzes** PETG oder ASA; Beschriftung in **Weiß** als zweite Farbe, 0,2 mm Schicht, 4 Wände.
