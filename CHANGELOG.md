@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2026-12-14 (gemeinsame Front: Drehwinkel je Bauteil, Dimmer-Abschnitt)
+Mit dem Dimmer- und dem Schaltaktor-Repository abgeglichen, `common/controllerfront/` ist in allen drei gleich:
+- **Bestückungsliste der Front:** Die Korrektur der Drehwinkel richtet sich jetzt nach der LCSC-Nummer statt nach der Bauform (`kicad/gen/fab.py`). Gegenüber der Tabelle je Bauform ändern sich RP2040 (keine Korrektur), die 14 Lichtpunkte (keine Korrektur) und U6 (180° statt −90°); Grund: Vergleich von Pad 1 mit den Lötbildern der JLC-Bibliothek. Die Spiegelung der Rückseite bleibt. An einer echten Bestellung nicht bestätigt, in der JLCPCB-Vorschau prüfen.
+- **Front-Platine:** VBUS-Leiterbahnen verbreitert, wo Platz ist. DRC 0 offen, 0 Abstandsfehler.
+- **Beschreibung:** Abschnitt 6a mit den Abweichungen des LED-Dimmers (Basis mit eigenem Controller, LATCH = Reset).
+
 ## Offene Punkte geklärt, Firmware 0.4.2 – 14.12.2026
 - **Messwandler-Prüfung am PC nachgewiesen:** Die Bewertung liegt jetzt in `HzaAdcGuard.h` und hat eine eigene Simulation (`sim_messwandler`): Netzausfall wird nach 6 ms erkannt, kein falscher Kurzschluss bei Netzausfall und Netzwiederkehr, Front ohne Basis, echter Überstrom löst weiter aus. Ablauf der Firmware unverändert.
 - **NanoBCU:** Lötbild der Front mit der OpenKNX-KiCad-Bibliothek verglichen (unverändert `NanoBCU_Soldered`, Namen auf der Rückseite aufgedruckt). Einbaulage in Bestellanleitung und offenen Punkten beschrieben.
