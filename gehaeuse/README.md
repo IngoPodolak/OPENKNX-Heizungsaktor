@@ -21,7 +21,7 @@ Oben die Abgänge, unten die Eingänge (Netz, KNX und weitere Klemmen). Die Plat
 
 - **KNX-Stecker:** Pole nebeneinander (rot +, schwarz −), die Leitungen werden wie bei den WAGO-Klemmen von außen eingesteckt. Die Öffnung ist nur 0,3 mm größer als der Stecker und reicht durch die Außenwand, damit der Stecker samt eingesteckter Leitungen nach vorne abgezogen werden kann. Zum Lösen innen an der Öffnung (über die ganze Breite 1,6 mm Luft) mit einem kleinen Schraubendreher anheben.
 - Ventilausgänge als Polpaare: über dem linken Pol die Kanalnummer, über dem rechten „N“, darüber ein Steg über beide Pole.
-- 1-Wire-Klemme links neben dem KNX-Stecker.
+- 1-Wire-Klemme links neben dem KNX-Stecker. Einspeisung der Ventilspannung (24 oder 230 V~) an der Klemme „ANTRIEBE“: N N L L.
 - Montage: Basis ins Unterteil legen, Klemmenblenden einrasten, Front auf X1 stecken, Tasten in die Kappe legen, Kappe aufrasten. Riegel vorher von unten einschieben.
 
 ## Druck
@@ -39,7 +39,7 @@ Ohne Stützmaterial; nur kurze Brücken (Hutschienennut, Riegelführung).
 | `stl/HZA-12_blende_oben_weiss.stl` | Schrift weiß oben | 84 × 11 × 0,6 |
 | `stl/HZA-12_blende_unten.stl` | Klemmenblende unten schwarz (Sichtseite aufs Bett) | 105 × 21 × 20,2 |
 | `stl/HZA-12_blende_unten_rot.stl` | „KNX“ rot | 6 × 2 × 0,6 |
-| `stl/HZA-12_blende_unten_weiss.stl` | Schrift weiß unten | 94 × 8 × 0,6 |
+| `stl/HZA-12_blende_unten_weiss.stl` | Schrift weiß unten | 94 × 5 × 0,6 |
 | `stl/HZA-12_kappe.stl` | Frontkappe schwarz (Front aufs Bett) | 105 × 41 × 27,8 |
 | `stl/HZA-12_kappe_rot.stl` | Akzente rot der Frontkappe (Kürzel, RESET) | 54 × 24 × 0,6 |
 | `stl/HZA-12_kappe_weiss.stl` | Schrift weiß der Frontkappe | 96 × 33 × 0,6 |
