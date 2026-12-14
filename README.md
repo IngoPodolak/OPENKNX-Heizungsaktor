@@ -51,7 +51,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | Trennung Netz ↔ KNX | ISO7762F (verstärkt) mit Frässchlitz |
 | Versorgung | Basis aus dem Netz · Front aus dem KNX-Bus |
 | Firmware-Update | USB-C an der Front |
-| Gehäuse | 3D-Druck, gemeinsames Hutschienengehäuse der Familie (OpenSCAD): schwarz, Schrift weiß, Akzente rot, ohne Stützen druckbar – STL vorhanden |
+| Gehäuse | 3D-Druck, gemeinsames Hutschienengehäuse der Familie (OpenSCAD): schwarz, Schrift weiß, Akzente rot, ohne Stützen druckbar – Druckdateien (3MF) vorhanden |
 
 ## Bilder
 
@@ -73,7 +73,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | [Sicherheit](docs/sicherheit.md) | Isolationskoordination, Netzteil, Prüfungen |
 | [Fertigung](docs/fertigung.md) | JLCPCB-Bestellung, Bestückung, Inbetriebnahme |
 | [Lieferbarkeit](docs/lieferbarkeit.md) | Bauteile, Ersatztypen |
-| [Gehäuse](gehaeuse/README.md) | 3D-Druck-Gehäuse, Ansichten, STL |
+| [Gehäuse](gehaeuse/README.md) | 3D-Druck-Gehäuse, Ansichten, Druckdateien |
 | [Offene Punkte](docs/offene-punkte.md) | vor einer Bestellung lesen |
 | [Varianten](docs/varianten.md) | weitere Geräte aus diesem Projekt ableiten |
 | [Generator](docs/generator.md) | KiCad- und Gehäusedateien aus Python-Skripten erzeugen |
@@ -105,7 +105,7 @@ Details, Aufbau der Quellen und eigenes Übersetzen: [firmware/README.md](firmwa
 | Basis (Leistungsteil) | v3.0 an die Universal-Front angepasst, verlegt, Fertigungsdaten in `fertigung/` |
 | Controllerfront | gemeinsame Universal-Front, Fertigungsdaten in `common/controllerfront/kicad/front/` |
 | Firmware / ETS | KNX-Firmware und Applikation 0.6 gebaut und im Ablauf simuliert; Test-Firmware für die Inbetriebnahme; an Hardware nicht erprobt |
-| Gehäuse | STL vorhanden, Anpassung nach dem ersten Muster |
+| Gehäuse | Druckdateien (3MF) vorhanden, Anpassung nach dem ersten Muster |
 | Offen | Muster, Logikmodul, Firmware-Update über den Bus, siehe [offene Punkte](docs/offene-punkte.md) |
 
 ## Aufbau des Repositorys

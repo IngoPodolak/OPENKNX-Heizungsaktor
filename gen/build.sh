@@ -34,9 +34,7 @@ rest() {
   python3 fab.py
   # Gehäuse: gemeinsamer Generator der Gerätefamilie (liest die Platinen)
   python3 ../common/werkzeuge/gehaeuse.py ../gehaeuse/gehaeuse.json --rot --bilder
-  for p in unterteil riegel kappe kappe_weiss kappe_rot blende_oben blende_oben_weiss blende_unten blende_unten_weiss blende_unten_rot tasten taste_prog_rot; do
-    openscad -o ../gehaeuse/stl/HZA-12_$p.stl -D "teil=\"$p\"" ../gehaeuse/HZA-12_Gehaeuse_Druck.scad
-  done
+  python3 ../common/werkzeuge/druck3mf.py ../gehaeuse HZA-12   # Druckdateien (3MF, Schrift integriert)
 }
 case $STEP in
   platinen) platinen ;;

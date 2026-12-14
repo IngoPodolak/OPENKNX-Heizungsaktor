@@ -1,10 +1,12 @@
 # Änderungen
 
 ## 2026-12-14 (Gehäuse, KNX-Klemme gedreht)
+- Druckdateien als 3MF in `gehaeuse/druck/` (je Teil eine Datei, Schrift und Akzente als Teile im selben Objekt, Farben vorbelegt) statt einzelner STL; neues Werkzeug `common/werkzeuge/druck3mf.py`.
+- „KNX“ in der Reihe der Gruppentitel, „HAND“ über der Leuchte in der Flucht von „NETZ“.
 - Gehäuse: KNX-Öffnung innen über die ganze Breite offen (statt Schlitz) und auf derselben Linie wie die übrigen Klemmen; „KNX“ steht auf der Höhe der anderen Klemmenbeschriftungen.
 - Klemme der Ventilspannung heißt am Gehäuse „ANTRIEBE“ mit N N L L (statt „Ux / Nx“ mit N N U U).
 - Gehäuse überarbeitet: KNX-Öffnung reicht durch die Außenwand (Leitungen von außen, Stecker samt Leitungen nach vorne abziehbar); Hebelklemmen und Sicherungen enden auf einer Linie, der Streifen zur Frontkappe ist gleich breit; RESET, PROG, USB und BOOT linksbündig in einer Spalte.
-- **Gehäuse neu (gemeinsam für alle Geräte):** `common/werkzeuge/gehaeuse.py` erzeugt aus den KiCad-Platinen und `gehaeuse/gehaeuse.json` das Hutschienengehäuse – Unterteil, Klemmenblenden oben/unten, Frontkappe als Wanne, Tasten, Riegel. Schwarz mit weißer Schrift (0,6 mm eingelegt), Kürzel, PROG, RESET und KNX rot. Platine überall abgedeckt, offen nur über den Hebeln der Klemmen und dem KNX-Stecker; Riegel ohne Werkzeug lösbar. Druck ohne Stützen, STL in `gehaeuse/stl/`, Ansichten in `gehaeuse/bilder/`, Beschreibung in `gehaeuse/README.md`.
+- **Gehäuse neu (gemeinsam für alle Geräte):** `common/werkzeuge/gehaeuse.py` erzeugt aus den KiCad-Platinen und `gehaeuse/gehaeuse.json` das Hutschienengehäuse – Unterteil, Klemmenblenden oben/unten, Frontkappe als Wanne, Tasten, Riegel. Schwarz mit weißer Schrift (0,6 mm eingelegt), Kürzel, PROG, RESET und KNX rot. Platine überall abgedeckt, offen nur über den Hebeln der Klemmen und dem KNX-Stecker; Riegel ohne Werkzeug lösbar. Druck ohne Stützen, Druckdateien in `gehaeuse/druck/`, Ansichten in `gehaeuse/bilder/`, Beschreibung in `gehaeuse/README.md`.
 - **KNX-Klemme um 90° gedreht:** Pole jetzt nebeneinander wie beim Original-Stecker (rot + rechts, schwarz − links, Leitung von unten). Fertigungsdaten und Platinenbilder neu, DRC ohne neue elektrische Fehler; die Bestückungsumrisse der KNX-Klemme berühren die von U5 und der 1-Wire-Klemme (siehe `docs/offene-punkte.md`).
 - Designrichtlinie, Abschnitt 3.1 (Gehäuse), auf den neuen Stand gebracht.
 - Für die gedrehte KNX-Klemme ist die 1-Wire-Klemme 1,2 mm nach links gerückt und die KNX-Insel neu verdrahtet (Freerouting, Rest mit `fixup.py`). `gen/autoroute.py` kennt die Netzklasse UX, `gen/ses_import.py` übernimmt gesperrte Bahnen nicht doppelt.
