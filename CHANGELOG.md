@@ -1,5 +1,8 @@
 # Änderungen
 
+## 2026-12-14 (gemeinsame Front-Beschreibung)
+- `common/controllerfront/README.md` aus dem Schaltaktor-Repository übernommen: Hinweis zum abweichenden Ablauf beim Schaltaktor (X1.10 high-aktiv, keine LATCH-Flanke vor dem Schieben) und berichtigte Lage von X1 an dessen Basis. Für dieses Gerät ändert sich nichts.
+
 ## Prüfung Grundplatine v3.0 mit Universal-Front, Firmware 0.4.1 – 14.12.2026
 - Geprüft: Belegung und Lage von X1 (Front ↔ Basis deckungsgleich, Pin 1 auf Pin 1), Netze aller Bausteine der Front, LED- und Tasterkette, Polung von Dioden, Elko, Netzteil und Isolator, Abstände, DRC beider Platinen (keine Abstandsfehler, keine offenen Verbindungen).
 - **Firmware 0.4.1:** Mit dem ISO7762F meldet die Rückmeldung der Basis auch dann „freigegeben“, wenn die Basis keine 230 V hat. Die Firmware prüft jetzt zusätzlich, ob der Messwandler antwortet; sonst wäre „Störung Grundplatine“ nie gekommen, und bei Netzausfall mit eingeschalteten Kanälen hätte der Kurzschlussschutz falsch ausgelöst. Der Nullpunkt wird nur noch aus glaubhaften Werten nachgeführt.
