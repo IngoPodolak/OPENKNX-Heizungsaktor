@@ -112,6 +112,6 @@ def board(B):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    for B in (design.base_board(), design.front_board()):
+    for B in (design.base_board(),):   # Front: common/controllerfront (Universal-Front)
         for v in board(B):
             print('   ', v)

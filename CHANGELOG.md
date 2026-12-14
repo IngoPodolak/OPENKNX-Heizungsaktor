@@ -1,5 +1,16 @@
 # Änderungen
 
+## Grundplatine v3.0 – 14.12.2026
+- **X1 direkt gesteckt:** Die Grundplatine passt jetzt zur Universal-Controllerfront. X1 sitzt am linken Rand genau unter der Front (Pin 1 bei x 2,83 / y 47,1 mm); das 14-polige Flachbandkabel entfällt.
+- KNX-Insel nach links: 1-Wire, KNX-Klemme und Isolator unten links, X1 im Streifen darüber; 8 mm zu allem anderen (nachgemessen mit `gen/abstand.py`), Frässchlitz unter dem Isolator verlängert.
+- Ux/Nx-Eingang mit Sicherung F1, Varistor RV1, Messwiderstand R3 und Differenzverstärkern nach rechts; Nx-Zuleitung am rechten Rand. Klemmen unten von links: 1-Wire, KNX, L L N N, Nx Nx Ux Ux.
+- Netzteil HLK-2M05 stehend (Netzseite unten, Ausgang oben, Frässchlitz dazwischen); Wächter neben den Isolator.
+- Isolator **ISO7762FDWR** (C5216457, Ersatz CA-IS3762LW) statt ISO7762DWR – einheitlich nach Designrichtlinie.
+- IRQ der Front auf **GPIO 22** (Firmware angepasst).
+- Eigene HZA-Frontplatine (`front/`, `fertigung/HZA12_Front`) entfernt – es gilt `common/controllerfront/kicad`.
+- Gehäuse v1.2: Klemmenfenster, Beschriftung und Front (101 × 36 mm, TS-1187A-Taster) angepasst, STL neu erzeugt.
+- DRC ohne Fehler und ohne offene Verbindungen.
+
 ## Firmware 0.4 – 13.12.2026
 - **Rücklaufbegrenzung** je Kanal und **selbsttätiger hydraulischer Abgleich** über die Spreizung (zeitweises Schließen durchgewärmter Kreise).
 - **Messlauf als Einstellhilfe** für voreinstellbare Ventile: empfohlener Durchfluss je Kreis in Prozent des jetzigen.

@@ -29,37 +29,37 @@ Aufbau nach der [Designrichtlinie der OpenKNX-Familie, 4. Fassung](openknx-desig
         │ USB-C                             ▢ HAND       │
         │ BOOT RST                                       │
         └──────────────────────────────────────────────┘
- unten  [Ux Ux Nx Nx] [L L N N]            [KNX] [1-Wire]   ← Einspeisung von LS/FI, Bus, Fühler
+ unten  [1-Wire] [KNX]   [L L N N]            [Nx Nx Ux Ux]  ← Fühler, Bus, Einspeisung von LS/FI
 ```
 
 ## Basisplatine (101 × 86 mm, `leistung/`)
 - **Klemmen oben** (WAGO 2601, 2 × 12-polig): je Kanal A (geschaltet) und N.
-- **Klemmen unten:** Ux Ux Nx Nx (Ventilspannung, durchbrückbar), L L N N (Versorgung Netzteil, durchbrückbar), KNX-Busklemme, 1-Wire (GND/DQ/3,3 V).
+- **Klemmen unten** (von links): 1-Wire (GND/DQ/3,3 V), KNX-Busklemme, L L N N (Versorgung Netzteil, durchbrückbar), Nx Nx Ux Ux (Ventilspannung, durchbrückbar). Seit v3.0 sitzt die KNX-Insel links, weil X1 der Universal-Front am linken Rand liegt.
 - **Je Kanal:** ein Triac BT137S-600D (DPAK, 8 A, 600 V, Zündstrom 5 mA). T2 mit der Kühlfahne liegt am Abgang, T1 aller Triacs an der gemeinsamen Schiene „Ux hinter Sicherung und Messwiderstand“. Am Gate: 1 kΩ nach T1 (kein Zünden durch Störungen) und 150 Ω zum TLC5925.
 - **Die Logik der Basis liegt auf Ux-Potential:** +5 V der Basis = gemeinsame Triac-Schiene (Netzbrücke NT1), GND liegt 5 V darunter. Der TLC5925 zieht je eingeschaltetem Kanal dauernd 12 mA Zündstrom aus dem Gate – dadurch schalten die Triacs auch die kleinen Ströme der 230-V-Antriebe (ca. 10 mA) sicher. Optokoppler je Kanal entfallen. **Auf der ganzen Grundplatine liegt im Betrieb Ventilspannung – auch an TLC5925, Messwandler und Wächter.**
 - **Summenstrom:** Messwiderstand R3 (50 mΩ, 2512) in der Ux-Zuleitung, Abgriffe direkt an den Innenkanten. Zwei Differenzverstärker (MCP6002) um die halbe Versorgung herum: fein (Verstärkung 19,6 → ±2,5 A, 1,2 mA je Schritt) und grob (Verstärkung 5 → ±10 A, 4,9 mA je Schritt) an den beiden Eingängen des MCP3202. Gemessen wird verhältnisgleich zur Versorgung, der Nullpunkt wird bei ausgeschalteten Kanälen abgeglichen.
 - **Ux fehlt:** wird über den Summenstrom erkannt (eingeschaltete Kanäle ohne Strom).
-- **Netzteil HLK-2M05** auf der Unterseite – das einzige Teil unten. Feinsicherung 0,5 A und Varistor davor, dahinter 100 µF, Ferritperle L1 und 22 µF. Sein Ausgang ist mit Ux verbunden (siehe oben); die Trennung zwischen L/N und Ux übernimmt das Netzteil.
-- **SPI-Teilnehmer:** TLC5925 (12 Ausgänge), MCP3202. Alle hinter dem **ISO7762** (4 hin: SCK, MOSI, CS_ADC, LATCH · 2 zurück: MISO, IRQ). Pinbelegung nach TI-Datenblatt (1 VCC1, 2–5 INA–IND, 6 OUTE, 7 OUTF, 8 GND1, 9 GND2, 10 INF, 11 INE, 12–15 OUTD–OUTA, 16 VCC2). **IRQ** meldet den Zustand von /OE zurück: low = Ausgänge freigegeben, high = Wächter hat abgeschaltet oder die Basis hat keine 230-V-Versorgung. Bestellt wird der ISO7762 **ohne** Zusatz „F“ (Ruhepegel high). Der Footprint hat innen gekürzte Pads, damit auf der Platine volle 8,0 mm zwischen den Padreihen bleiben.
+- **Netzteil HLK-2M05** stehend auf der Unterseite (Netzseite unten, Ausgang oben, Frässchlitz dazwischen) – das einzige Teil unten. Feinsicherung 0,5 A und Varistor davor, dahinter 100 µF, Ferritperle L1 und 22 µF. Sein Ausgang ist mit Ux verbunden (siehe oben); die Trennung zwischen L/N und Ux übernimmt das Netzteil.
+- **SPI-Teilnehmer:** TLC5925 (12 Ausgänge), MCP3202. Alle hinter dem **ISO7762F** (4 hin: SCK, MOSI, CS_ADC, LATCH · 2 zurück: MISO, IRQ). Pinbelegung nach TI-Datenblatt (1 VCC1, 2–5 INA–IND, 6 OUTE, 7 OUTF, 8 GND1, 9 GND2, 10 INF, 11 INE, 12–15 OUTD–OUTA, 16 VCC2). **IRQ** meldet den Zustand von /OE zurück: low = Ausgänge freigegeben, high = Wächter hat abgeschaltet. Bestellt wird einheitlich der ISO7762**F** (Ruhepegel low, Designrichtlinie 13.12.2026): Fehlt der Front die Versorgung, sehen TLC5925 und Wächter low statt high – der Wächter schaltet trotzdem ab. Hat dagegen die Basis keine 230-V-Versorgung, meldet IRQ ebenfalls low; die Firmware erkennt diesen Fall am Messwandler (antwortet nicht bzw. liefert 0). Der Footprint hat innen gekürzte Pads, damit auf der Platine volle 8,0 mm zwischen den Padreihen bleiben.
 - **Wächter:** 74LVC1G123 (Gehäuse SM8/DCT) wird von der **fallenden Flanke** von LATCH nachgetriggert (ca. 0,5 s). Fehlen die Impulse, sperrt er über 74LVC1G04 den /OE des TLC5925 → kein Zündstrom → alle Triacs gehen beim nächsten Nulldurchgang aus. Beim Einschalten ist /OE über 10 kΩ hochgezogen → alles aus.
-- **KNX-Insel** (unten rechts): KNX-Klemme, X1 zur Front, 1-Wire-Klemme mit ESD-Schutz, BASE_ID-Widerstand 10 kΩ.
-- **KNX-Insel** enthält auch den 1-Wire-Schutz (U4, R6) und die Kennung R8 rechts neben X1; C9 sitzt oberhalb des Isolators.
-- **Trennung:** Verstärkt getrennt sind nur noch zwei Stellen: die **KNX-Insel** (8,0 mm zu allem anderen, Frässchlitz unter dem ISO7762) und der **Netzteil-Eingang L/N** (6 mm als Regel, gemessen 7,25 mm; Frässchlitz unter dem Netzteil). Nx und die Abgänge haben 1,5 mm zur übrigen Basis (volle Ventilspannung, Funktionsisolierung), Ux-Zuleitung und Nx vor der Sicherung 2 mm (im Klemmenraster 1,6 mm). Regeln in `HZA12_Base.kicad_dru`, Nachmessung mit `gen/abstand.py`.
+- **KNX-Insel** (links): senkrechter Streifen am linken Rand mit X1 (genau unter X1 der Front, Pin 1 oben links) und darunter ein Block unten links mit 1-Wire-Klemme, KNX-Klemme und Seite 1 des Isolators. Unter X1 sitzen der 1-Wire-Schutz (U4, R6) und die Kennung R8 (10 kΩ); C9 sitzt oberhalb des Isolators.
+- **Ux-Eingang** (rechts): Sicherung F1, Varistor RV1 und Messwiderstand R3 zwischen den Gate-Widerständen von Kanal 11 und 12, Differenzverstärker links daneben; Nx-Zuleitung am rechten Rand.
+- **Trennung:** Verstärkt getrennt sind nur noch zwei Stellen: die **KNX-Insel** (8,0 mm zu allem anderen, Frässchlitz unter dem ISO7762F) und der **Netzteil-Eingang L/N** (6 mm als Regel, gemessen 6,4 mm; Frässchlitz unter dem Netzteil). Nx und die Abgänge haben 1,5 mm zur übrigen Basis (volle Ventilspannung, Funktionsisolierung), Ux-Zuleitung und Nx vor der Sicherung 2 mm (im Klemmenraster 1,6 mm). Regeln in `HZA12_Base.kicad_dru`, Nachmessung mit `gen/abstand.py`.
 - **Bestückung einseitig:** alle SMD-Teile oben. Unten sitzt nur das Netzteil (vier Lötstifte).
 - **Laststrompfade fest verlegt:** Ux/Nx-Zuleitung 1,0–1,5 mm, Sammelschienen 1,6–2,0 mm, Abgänge 1,2 mm.
 
-## Frontplatine (101 × 43 mm, `front/`) – Controllerfront
-- RP2040 + W25Q128 (16 MB), LDO 3,3 V aus VCC2 (5 V) der **NanoBCU V2** (Unterseite).
+## Frontplatine – Universal-Controllerfront (101 × 36 mm, `common/controllerfront/kicad`)
+Seit v3.0 hat der HZA-12 keine eigene Frontplatine mehr; er nutzt die gemeinsame Front aller Geräte (4 Lagen). Kurzfassung:
+- RP2040 + W25Q128 (16 MB), LDO 3,3 V aus VCC2 (5 V) der **NanoBCU V2** (Unterseite), Dioden gegen Rückspeisung über USB.
 - **Servicefeld links:** PROG-LED, PROG-Taster, USB-C (stehend, nach vorne), BOOT, RESET, ESD-Schutz USBLC6.
 - **14 RGB-Lichtpunkte** WS2812B-2020 in einer Kette (NETZ, HAND, Kanal 1–12), Pegelwandler 74AHCT125.
-- Stützkondensatoren links und oberhalb des RP2040 (C42–C44, C48, C49) auf der Unterseite, damit die GPIO- und QSPI-Leitungen oben Platz haben.
 - **13 Taster** (Kanal 1–12, HAND) über 2 × 74HC165.
 - **1-Wire-Master** DS2484 (I²C), Leitung über X1 zur Klemme auf der Basis.
 - Busspannung und 5 V werden über Teiler am ADC gemessen; BASE_ID am ADC erkennt die Basis.
 - Die Front ist **nur busversorgt**. Handbedienung geht nur mit Busspannung.
 
 ## Verbindung Front ↔ Basis (X1)
-2 × 7 Pins, Raster 2,54 mm, Belegung nach [`common/controllerfront`](../common/controllerfront/README.md#3-verbinder-x1-front--basis). Beim HZA-12 sitzen die Stecker nicht übereinander: Verbindung über ein **14-poliges Flachbandkabel mit IDC-Buchsen, ca. 45 mm**.
+2 × 7 Pins, Raster 2,54 mm, Belegung nach [`common/controllerfront`](../common/controllerfront/README.md#3-verbinder-x1-front--basis). Seit v3.0 **direkt gesteckt**: Stiftleiste auf der Basis (Pin 1 bei x = 2,83 mm, y = 47,1 mm), Buchse auf der Unterseite der Front, Stapelabstand 22 mm. Kein Flachbandkabel mehr.
 
 ## Kanalschaltung (je Kanal identisch)
 ```

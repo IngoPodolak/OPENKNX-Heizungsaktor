@@ -185,7 +185,7 @@ def link_pcb(B, syminfo):
 
 
 if __name__ == '__main__':
-    for B in (design.base_board(), design.front_board()):
+    for B in (design.base_board(),):   # Front: common/controllerfront (Universal-Front)
         txt, info, root = build(B)
         open(str(board_dir(B.name) / f'{B.name}.kicad_sch'), 'w').write(txt)
         if '--link' in sys.argv:

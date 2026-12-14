@@ -19,7 +19,7 @@ Für das erste Muster, **ohne KNX**: Die Kanaltaster schalten die Ausgänge, die
 | Lichtpunkt | Bedeutung |
 |---|---|
 | NETZ grün | Basis versorgt und freigegeben |
-| NETZ rot | Basis hat keine 230 V, Flachbandkabel fehlt oder Wächter hat gesperrt |
+| NETZ rot | Basis hat keine 230 V, Front nicht gesteckt oder Wächter hat gesperrt |
 | HAND gelb | Test-Firmware läuft (immer Handbetrieb) |
 | Kanal grün | Kanal ein |
 | Kanal rot blinkend | wegen Überstrom abgeschaltet (über 3,5 A effektiv oder 8 A Spitze) |

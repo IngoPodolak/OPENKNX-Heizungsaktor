@@ -1,6 +1,6 @@
-# Bestellen bei JLCPCB – HZA-12 (Grundplatine v2.0, Frontplatine v1.1)
+# Bestellen bei JLCPCB – HZA-12 (Grundplatine v3.0 + Universal-Frontplatine)
 
-Zwei Bestellungen im selben Warenkorb: Grundplatine und Frontplatine.
+Zwei Bestellungen im selben Warenkorb: Grundplatine (hier) und die Universal-Frontplatine aus `common/controllerfront/kicad/front/fertigung/` (4 Lagen, Anleitung in `common/controllerfront/kicad/README.md`). Die Spalte „Frontplatine“ unten gilt nicht mehr – die Front hat 4 Lagen und 101 × 36 mm.
 
 ## 1. Leiterplatte
 Je Platine die Datei `*_gerber_JLCPCB.zip` hochladen.
@@ -25,7 +25,7 @@ Die Grundplatine enthält Frässchlitze – sie stehen in den Gerber-Daten, nich
 
 - **Die Stücklisten enthalten die JLCPCB-Teilenummern** – nach dem Hochladen ordnet JLCPCB die Teile selbst zu. Bitte die Liste einmal durchlesen: Passt die angezeigte Beschreibung zu Wert und Bauform in der Spalte „Comment“?
 - **Alle Teile haben eine Nummer.** Die Sicherung F2 muss eine 2410-Sicherung (6,1 × 2,5 mm) für **250 V AC**, 0,5 A träge sein (C136377, Ersatz C1972859) – die verbreiteten 2410-Typen für 125 V sind hier falsch, und die Littelfuse-Reihe 443 ist zu lang für den Platz.
-- Ist ein Teil nicht auf Lager („Fehlbetrag“), bietet JLCPCB Vorbestellung an, oder man wählt einen gleichwertigen Typ **in derselben Bauform**. Bekannte Ausweichnummer: Elko C3 C72473 statt C3347. Zuletzt knapp: ISO7762DWR (C5216456). Der Messwandler U6 sitzt seit v2.1 im SOIC-8 (C56997), weil die MSOP-Ausführung nicht lieferbar war.
+- Ist ein Teil nicht auf Lager („Fehlbetrag“), bietet JLCPCB Vorbestellung an, oder man wählt einen gleichwertigen Typ **in derselben Bauform**. Bekannte Ausweichnummer: Elko C3 C72473 statt C3347. Zuletzt knapp: ISO7762FDWR (C5216457) – Ersatz Chipanalog CA-IS3762LW (gleiche Pinbelegung, Ruhepegel low). Der Messwandler U6 sitzt seit v2.1 im SOIC-8 (C56997), weil die MSOP-Ausführung nicht lieferbar war.
 - **Drehwinkel:** Die CPL-Dateien sind mit der üblichen Korrekturtabelle (JLCKicadTools) auf die JLCPCB-Zählweise umgerechnet. Trotzdem in der Vorschau bei jedem IC, den Triacs, LEDs und dem Elko Pin 1 bzw. die Polung ansehen und beim Bestellen **„Confirm Parts Placement“** auswählen – dann prüft JLCPCB die Lage und fragt bei Unklarheiten nach.
 - **Bauformen genau nehmen** – siehe `docs/offene-punkte.md`, Punkt 1.
 
@@ -39,8 +39,7 @@ Die Grundplatine enthält Frässchlitze – sie stehen in den Gerber-Daten, nich
 | Varistor 10D431K | 1 |
 | Varistor 07D561K | 1 |
 | Netzteil Hi-Link HLK-2M05 (auf die **Unterseite** der Grundplatine) | 1 |
-| Stiftleiste 2 × 7, Raster 2,54 mm (Grundplatine und Front) | 2 |
-| Flachbandkabel 14-polig mit zwei IDC-Buchsen, ca. 45 mm, dazu Isolierschlauch | 1 |
+| Stiftleiste 2 × 7, Raster 2,54 mm (Grundplatine; die Buchse sitzt auf der Front) | 1 |
 | KNX-Busklemme WAGO 243-211 mit Stiftleiste 2-polig | 1 |
 | NanoBCU V2 (OpenKNX), Ausführung mit 5 V an VCC2, Buchsenleiste 1 × 7 | 1 |
 

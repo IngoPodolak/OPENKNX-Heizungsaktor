@@ -1,26 +1,26 @@
-// HZA-12 Heizungsaktor v1.1 – Gehäuse 6 TE (DIN 43880), automatisch erzeugt (gen/housing.py)
+// HZA-12 Heizungsaktor v1.2 – Gehäuse 6 TE (DIN 43880), automatisch erzeugt (gen/housing.py)
 // Teile: part = "oberteil" | "unterteil" | "kappe" | "kappe_schrift" | "tasten" | "blende_unten" | "blende_oben" | "blende_schrift" | "alle"
 // Vorschau: "vorschau_offen" | "schnitt_klemme" | "schnitt_taste" | "tastenkappe"
 part = "alle";
 $fn = 28;
-W = 106.0; H = 90.0; XO = 2.5; YO = 2.0; FYO = 23.5;
+W = 106.0; H = 90.0; XO = 2.5; YO = 2.0; FYO = 30.0;
 ZSH = 44; ZFR = 55.8; WALL = 2; WY = 1.8;   // Kappe 3 mm -> Frontfläche 58,8 wie beim Dimmer
 HY0 = 22.5; HY1 = 67.5;
 ZB = 22.0; ZBT = ZB + 1.6; ZF = 45.6; ZFT = ZF + 1.6;
 BAY_Z = ZBT + 3.4;          // Klemmenschächte: Wand nur bis knapp über die Platine, darüber alles offen
 top_poles = [16.25, 19.75, 23.25, 26.75, 30.25, 33.75, 37.25, 40.75, 44.25, 47.75, 51.25, 54.75, 59.75, 63.25, 66.75, 70.25, 73.75, 77.25, 80.75, 84.25, 87.75, 91.25, 94.75, 98.25];
-bot_poles = [7.75, 11.25, 14.75, 18.25, 27.40, 30.90, 34.40, 37.90, 93.50, 97.00, 100.50];
-ux_poles = [7.75, 11.25, 14.75, 18.25];
-ln_poles = [27.40, 30.90, 34.40, 37.90];
-ow_poles = [93.50, 97.00, 100.50];
-ps_box = [38.75, 6.25, 71.75, 25.25];
-knx_box = [81.15, 2.00, 90.45, 13.80];
-leds = [[19.17, 46.50], [25.50, 46.50], [31.83, 46.50], [38.17, 46.50], [44.50, 46.50], [50.83, 46.50], [57.17, 46.50], [63.50, 46.50], [69.83, 46.50], [76.17, 46.50], [82.50, 46.50], [88.83, 46.50]];
-btns = [[19.17, 39.50], [25.50, 39.50], [31.83, 39.50], [38.17, 39.50], [44.50, 39.50], [50.83, 39.50], [57.17, 39.50], [63.50, 39.50], [69.83, 39.50], [76.17, 39.50], [82.50, 39.50], [88.83, 39.50]];
-led_netz = [97.75, 53.50]; led_hand = [97.75, 46.50]; btn_hand = [97.75, 39.50];
-prog = [9.25, 39.50]; progled = [9.25, 46.50];
-usb = [9.25, 33.30]; boot = [6.10, 26.90]; rst = [12.50, 26.90];
-front_holes = [[100.00, 28.50], [93.00, 28.50]];
+bot_poles = [87.75, 91.25, 94.75, 98.25, 50.50, 54.00, 57.50, 61.00, 7.75, 11.25, 14.75];
+ux_poles = [87.75, 91.25, 94.75, 98.25];
+ln_poles = [50.50, 54.00, 57.50, 61.00];
+ow_poles = [7.75, 11.25, 14.75];
+ps_box = [63.75, 2.25, 82.75, 35.25];
+knx_box = [18.05, 2.00, 27.35, 13.80];
+leds = [[19.22, 53.55], [25.55, 53.55], [31.89, 53.55], [38.22, 53.55], [44.55, 53.55], [50.89, 53.55], [57.22, 53.55], [63.55, 53.55], [69.89, 53.55], [76.22, 53.55], [82.55, 53.55], [88.89, 53.55]];
+btns = [[19.22, 46.35], [25.55, 46.35], [31.89, 46.35], [38.22, 46.35], [44.55, 46.35], [50.89, 46.35], [57.22, 46.35], [63.55, 46.35], [69.89, 46.35], [76.22, 46.35], [82.55, 46.35], [88.89, 46.35]];
+led_netz = [97.80, 53.55]; led_hand = [97.80, 40.75]; btn_hand = [97.80, 34.15];
+prog = [7.55, 48.55]; progled = [8.50, 53.40];
+usb = [13.15, 40.60]; boot = [12.95, 30.40]; rst = [12.95, 55.35];
+front_holes = [[4.55, 56.95], [101.85, 46.45]];
 mags = [[20, 27], [W-20, 27], [20, 63], [W-20, 63]];
 
 
@@ -46,7 +46,7 @@ module klemmenfenster() {
     fenster(ux_poles, true); fenster(ln_poles, true); fenster(ow_poles, true);
 }
 // Tasten: einzelne Tastenkappen, im Frontdeckel geführt, drücken direkt auf den SMD-Taster (keine Federzungen)
-SWH = 2.5;                  // Höhe Taster über Frontplatine (PTS810)
+SWH = 1.5;                  // Höhe Taster über Frontplatine (TS-1187A, 5,1 × 5,1 × 1,5 mm)
 KC = 4.4;                   // Kappe sichtbar (rund, Ø)
 KG = 4.8;                   // Führung im Frontdeckel (Ø)
 KK = 5.4;                   // Fenster in der Magnetkappe (Ø)
@@ -84,7 +84,7 @@ module blende_auflage() {
 module knx_mulde() {        // Tasche für den KNX-Busklemmenstecker mit zwei Griffmulden
     m = 0.4;
     translate([knx_box[0] - m, knx_box[1] - m, ZBT + 1]) cube([knx_box[2] - knx_box[0] + 2*m, knx_box[3] - knx_box[1] + 2*m, ZSH]);
-    translate([knx_box[0] - m, (knx_box[1] + knx_box[3]) / 2, KZ - 8]) scale([1, 1.8, 1]) cylinder(r = 3.0, h = 10);   // Griffmulde links (rechts sitzt die 1-Wire-Klemme)
+    translate([knx_box[2] + m, (knx_box[1] + knx_box[3]) / 2, KZ - 8]) scale([1, 1.8, 1]) cylinder(r = 3.0, h = 10);   // Griffmulde rechts (links sitzt die 1-Wire-Klemme)
 }
 module oberteil() {
     difference() {
@@ -159,7 +159,7 @@ module schrift_oberteil(h) {
     t([3.2, 76], "je Kanal", 1.4, h, ZSH, "left");
     // unten: Anschlussbezeichnungen zwischen Klemmenfenster und Front
     yl = YO + KT + KL + 1.5;
-    for (i = [0:3]) t([ux_poles[i], yl], i < 2 ? "Ux" : "Nx", 1.6, h, ZSH);
+    for (i = [0:3]) t([ux_poles[i], yl], i < 2 ? "Nx" : "Ux", 1.6, h, ZSH);
     for (i = [0:3]) t([ln_poles[i], yl], i < 2 ? "L" : "N", 1.9, h, ZSH);
     for (i = [0:2]) t([ow_poles[i], yl], ["0V", "DQ", "3V3"][i], 1.2, h, ZSH);
     t([(knx_box[0] + knx_box[2]) / 2, yl], "KNX", 1.9, h, ZSH);
@@ -167,7 +167,7 @@ module schrift_oberteil(h) {
 module schrift_blende(unten, h) {
     yb = YO + KT + KL + 1.6; yt = H - YO - KT - KL - 1.6;
     if (unten) {
-        for (i = [0:3]) t([ux_poles[i], yb], i < 2 ? "Ux" : "Nx", 1.6, h, KZ);
+        for (i = [0:3]) t([ux_poles[i], yb], i < 2 ? "Nx" : "Ux", 1.6, h, KZ);
         for (i = [0:3]) t([ln_poles[i], yb], i < 2 ? "L" : "N", 1.9, h, KZ);
         for (i = [0:2]) t([ow_poles[i], yb], ["0V", "DQ", "3V3"][i], 1.2, h, KZ);
         t([(knx_box[0] + knx_box[2]) / 2, yb], "KNX", 1.9, h, KZ);
@@ -201,7 +201,7 @@ module kappe() {
 }
 module tasten_alle() for (p = concat(btns, [btn_hand])) translate([p[0], p[1], 0]) tastenkappe();
 // --- nur Vorschau: Platinen, Klemmen, Stecker als Platzhalter ---
-module d_pcb() { translate([XO, H - YO - 86, ZB]) cube([101, 86, 1.6]); translate([XO, H - FYO - 43, ZF]) cube([101, 43, 1.6]); }
+module d_pcb() { translate([XO, H - YO - 86, ZB]) cube([101, 86, 1.6]); translate([XO, H - FYO - 36, ZF]) cube([101, 36, 1.6]); }
 module d_klemme() { for (x = top_poles) translate([x - 1.7, H - YO - 16.6, ZBT]) cube([3.4, 16.6, 14.0]);
                     for (x = bot_poles) translate([x - 1.7, YO, ZBT]) cube([3.4, 16.6, 14.0]); }
 module d_hebel() { for (x = top_poles) translate([x - 1.2, H - YO - 14.5, ZBT + 14.0]) cube([2.4, 10, 2.35]);

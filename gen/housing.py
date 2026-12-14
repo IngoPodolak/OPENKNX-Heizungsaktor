@@ -3,16 +3,16 @@
 Klemmenlagen, Frontbauteile usw. werden direkt aus den .kicad_pcb gelesen und zusätzlich
 in gehaeuse/klemmen.json abgelegt. Aufbau nach OpenKNX-Designrichtlinie v4:
 - oben (Schulter): Abgänge zu den Reihenklemmen (A1 N A2 N ...)
-- unten (Schulter): Ux Ux Nx Nx | L L N N | KNX | 1-Wire
+- unten (Schulter): 1-Wire | KNX | L L N N | Nx Nx Ux Ux  (v1.2: KNX-Insel links, X1 direkt gesteckt)
 - Front (Controllerfront): 14 RGB-Lichtpunkte, 13 Taster, PROG, USB-C, BOOT/RESET
 """
-from paths import CASE, pcb_path
+from paths import CASE, pcb_path, ROOT
 import json
 import pcbnew
 
 W, H = 106.0, 90.0          # Gehäuse (6 TE = 106 mm breit, 90 mm hoch)
 XO, YO = 2.5, 2.0           # Lage Basisplatine (101 × 86) im Gehäuse
-FYO = 23.5                  # Lage Frontplatine (101 × 43): Oberkante bei y = H - FYO
+FYO = 30.0                  # Lage Universal-Frontplatine (101 × 36): Oberkante bei y = H - FYO (Basis-y 28, X1 direkt gesteckt)
 ZB = 22.0                   # Unterkante Basisplatine (wie LED-Dimmer: Basis 22, Schulter 44, Stapelabstand 22, Front 58,8)
 ZF = ZB + 1.6 + 22.0        # Unterkante Frontplatine
 
@@ -29,12 +29,9 @@ def fy(py):
     return H - (FYO + py)
 
 
-def mm(v):
-    return round(v / 1e6 - 30, 3)
-
-
-def read(board):
-    b = pcbnew.LoadBoard(str(pcb_path(board)))
+def read(board, path=None, org=30.0):
+    mm = lambda v: round(v / 1e6 - org, 3)
+    b = pcbnew.LoadBoard(str(path or pcb_path(board)))
     out = {}
     for f in b.GetFootprints():
         lay = pcbnew.B_Cu if f.IsFlipped() else pcbnew.F_Cu
@@ -50,16 +47,17 @@ def read(board):
 
 
 B = read('HZA12_Base')
-F = read('HZA12_Front')
+F = read('front', str(ROOT / 'common' / 'controllerfront' / 'kicad' / 'front' / 'front.kicad_pcb'), 0.0)
+# Universal-Front: LED1 NETZ, LED2 HAND, LED3..14 Kanal 1..12; SW5..16 Kanal 1..12, SW4 HAND, SW3 PROG, SW1 BOOT, SW2 RESET, D3 PROG-LED
 json.dump({'basis': {k: B[k] for k in ('J1', 'J2', 'J3', 'J4', 'J6', 'J7', 'J5')},
-           'front': {k: F[k] for k in F if k[:2] in ('SW', 'D1', 'D2', 'D3', 'D4', 'J1', 'J2', 'H1', 'H2')}},
+           'front': {k: F[k] for k in F if k[:2] in ('SW', 'LE', 'D3', 'J1', 'J2', 'H1', 'H2')}},
           open(CASE / 'klemmen.json', 'w'), indent=1)
 
 top_poles = B['J2']['xs'] + B['J3']['xs']                 # 24 Pole: A1 N A2 N ... A12 N
 bot_groups = [('Ux Ux Nx Nx', B['J1']['xs']), ('L L N N', B['J4']['xs']), ('1W', B['J6']['xs'])]
 bot_poles = [x for _, xs in bot_groups for x in xs]
-ch_leds = [F[f'D{11 + i}']['pos'] for i in range(12)]
-ch_btns = [F[f'SW{1 + i}']['pos'] for i in range(12)]
+ch_leds = [F[f'LED{3 + i}']['pos'] for i in range(12)]
+ch_btns = [F[f'SW{5 + i}']['pos'] for i in range(12)]
 knx = B['J7']['bb']
 
 
@@ -67,7 +65,7 @@ def P(p):
     return f'[{bx(p[0]):.2f}, {fy(p[1]):.2f}]'
 
 
-L = [f'''// HZA-12 Heizungsaktor v1.1 – Gehäuse 6 TE (DIN 43880), automatisch erzeugt (gen/housing.py)
+L = [f'''// HZA-12 Heizungsaktor v1.2 – Gehäuse 6 TE (DIN 43880), automatisch erzeugt (gen/housing.py)
 // Teile: part = "oberteil" | "unterteil" | "kappe" | "kappe_schrift" | "tasten" | "blende_unten" | "blende_oben" | "blende_schrift" | "alle"
 // Vorschau: "vorschau_offen" | "schnitt_klemme" | "schnitt_taste" | "tastenkappe"
 part = "alle";
@@ -86,9 +84,9 @@ ps_box = [{bx(B['PS1']['bb'][0]):.2f}, {by(B['PS1']['bb'][3]):.2f}, {bx(B['PS1']
 knx_box = [{bx(knx[0]) + 0.6:.2f}, {by(knx[3]) + 0.6:.2f}, {bx(knx[2]) - 0.6:.2f}, {by(knx[1]) - 0.6:.2f}];
 leds = [{', '.join(P(p) for p in ch_leds)}];
 btns = [{', '.join(P(p) for p in ch_btns)}];
-led_netz = {P(F['D31']['pos'])}; led_hand = {P(F['D32']['pos'])}; btn_hand = {P(F['SW13']['pos'])};
-prog = {P(F['SW14']['pos'])}; progled = {P(F['D4']['pos'])};
-usb = {P(F['J2']['pos'])}; boot = {P(F['SW15']['pos'])}; rst = {P(F['SW16']['pos'])};
+led_netz = {P(F['LED1']['pos'])}; led_hand = {P(F['LED2']['pos'])}; btn_hand = {P(F['SW4']['pos'])};
+prog = {P(F['SW3']['pos'])}; progled = {P(F['D3']['pos'])};
+usb = {P(F['J2']['pos'])}; boot = {P(F['SW1']['pos'])}; rst = {P(F['SW2']['pos'])};
 front_holes = [{P(F['H1']['pos'])}, {P(F['H2']['pos'])}];
 mags = [[20, 27], [W-20, 27], [20, 63], [W-20, 63]];
 ''']
@@ -116,7 +114,7 @@ module klemmenfenster() {
     fenster(ux_poles, true); fenster(ln_poles, true); fenster(ow_poles, true);
 }
 // Tasten: einzelne Tastenkappen, im Frontdeckel geführt, drücken direkt auf den SMD-Taster (keine Federzungen)
-SWH = 2.5;                  // Höhe Taster über Frontplatine (PTS810)
+SWH = 1.5;                  // Höhe Taster über Frontplatine (TS-1187A, 5,1 × 5,1 × 1,5 mm)
 KC = 4.4;                   // Kappe sichtbar (rund, Ø)
 KG = 4.8;                   // Führung im Frontdeckel (Ø)
 KK = 5.4;                   // Fenster in der Magnetkappe (Ø)
@@ -154,7 +152,7 @@ module blende_auflage() {
 module knx_mulde() {        // Tasche für den KNX-Busklemmenstecker mit zwei Griffmulden
     m = 0.4;
     translate([knx_box[0] - m, knx_box[1] - m, ZBT + 1]) cube([knx_box[2] - knx_box[0] + 2*m, knx_box[3] - knx_box[1] + 2*m, ZSH]);
-    translate([knx_box[0] - m, (knx_box[1] + knx_box[3]) / 2, KZ - 8]) scale([1, 1.8, 1]) cylinder(r = 3.0, h = 10);   // Griffmulde links (rechts sitzt die 1-Wire-Klemme)
+    translate([knx_box[2] + m, (knx_box[1] + knx_box[3]) / 2, KZ - 8]) scale([1, 1.8, 1]) cylinder(r = 3.0, h = 10);   // Griffmulde rechts (links sitzt die 1-Wire-Klemme)
 }
 module oberteil() {
     difference() {
@@ -229,7 +227,7 @@ module schrift_oberteil(h) {
     t([3.2, 76], "je Kanal", 1.4, h, ZSH, "left");
     // unten: Anschlussbezeichnungen zwischen Klemmenfenster und Front
     yl = YO + KT + KL + 1.5;
-    for (i = [0:3]) t([ux_poles[i], yl], i < 2 ? "Ux" : "Nx", 1.6, h, ZSH);
+    for (i = [0:3]) t([ux_poles[i], yl], i < 2 ? "Nx" : "Ux", 1.6, h, ZSH);
     for (i = [0:3]) t([ln_poles[i], yl], i < 2 ? "L" : "N", 1.9, h, ZSH);
     for (i = [0:2]) t([ow_poles[i], yl], ["0V", "DQ", "3V3"][i], 1.2, h, ZSH);
     t([(knx_box[0] + knx_box[2]) / 2, yl], "KNX", 1.9, h, ZSH);
@@ -237,7 +235,7 @@ module schrift_oberteil(h) {
 module schrift_blende(unten, h) {
     yb = YO + KT + KL + 1.6; yt = H - YO - KT - KL - 1.6;
     if (unten) {
-        for (i = [0:3]) t([ux_poles[i], yb], i < 2 ? "Ux" : "Nx", 1.6, h, KZ);
+        for (i = [0:3]) t([ux_poles[i], yb], i < 2 ? "Nx" : "Ux", 1.6, h, KZ);
         for (i = [0:3]) t([ln_poles[i], yb], i < 2 ? "L" : "N", 1.9, h, KZ);
         for (i = [0:2]) t([ow_poles[i], yb], ["0V", "DQ", "3V3"][i], 1.2, h, KZ);
         t([(knx_box[0] + knx_box[2]) / 2, yb], "KNX", 1.9, h, KZ);
@@ -271,7 +269,7 @@ module kappe() {
 }
 module tasten_alle() for (p = concat(btns, [btn_hand])) translate([p[0], p[1], 0]) tastenkappe();
 // --- nur Vorschau: Platinen, Klemmen, Stecker als Platzhalter ---
-module d_pcb() { translate([XO, H - YO - 86, ZB]) cube([101, 86, 1.6]); translate([XO, H - FYO - 43, ZF]) cube([101, 43, 1.6]); }
+module d_pcb() { translate([XO, H - YO - 86, ZB]) cube([101, 86, 1.6]); translate([XO, H - FYO - 36, ZF]) cube([101, 36, 1.6]); }
 module d_klemme() { for (x = top_poles) translate([x - 1.7, H - YO - 16.6, ZBT]) cube([3.4, 16.6, 14.0]);
                     for (x = bot_poles) translate([x - 1.7, YO, ZBT]) cube([3.4, 16.6, 14.0]); }
 module d_hebel() { for (x = top_poles) translate([x - 1.2, H - YO - 14.5, ZBT + 14.0]) cube([2.4, 10, 2.35]);

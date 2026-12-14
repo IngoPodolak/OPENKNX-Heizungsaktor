@@ -1,7 +1,7 @@
 Designator,Wert,Teil,Footprint,LCSC Part #,Hinweis
 J2,K1-K6 (A/N),"WAGO 2601-1112 Hebelklemme 1,5mm² RM3,5 0°",WAGO_2601-1112_1x12_P3.50mm_Lever,,THT – JLC-THT-Bestückung oder von Hand
 J3,K7-K12 (A/N),"WAGO 2601-1112 Hebelklemme 1,5mm² RM3,5 0°",WAGO_2601-1112_1x12_P3.50mm_Lever,,THT – JLC-THT-Bestückung oder von Hand
-J1,Ux Ux Nx Nx,"WAGO 2601-1104 Hebelklemme 1,5mm² RM3,5 0°",WAGO_2601-1104_1x04_P3.50mm_Lever,,THT – JLC-THT-Bestückung oder von Hand
+J1,Nx Nx Ux Ux,"WAGO 2601-1104 Hebelklemme 1,5mm² RM3,5 0°",WAGO_2601-1104_1x04_P3.50mm_Lever,,THT – JLC-THT-Bestückung oder von Hand
 J4,L L N N,"WAGO 2601-1104 Hebelklemme 1,5mm² RM3,5 0°",WAGO_2601-1104_1x04_P3.50mm_Lever,,THT – JLC-THT-Bestückung oder von Hand
 F1,TR5 4A F,"Littelfuse TR5 Sockel 560 + Sicherung 370 4 A flink (Schmelzintegral 6,7 A²s, schützt die Triacs)",Fuseholder_TR5_Littelfuse_No560_No460,,THT – JLC-THT-Bestückung oder von Hand
 RV1,10D431K,Varistor 10D431K (275 VAC),RV_Disc_D12mm_W4.2mm_P7.5mm,,THT – JLC-THT-Bestückung oder von Hand
