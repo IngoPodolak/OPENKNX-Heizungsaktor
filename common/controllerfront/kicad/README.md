@@ -35,7 +35,7 @@ python3 gen/fab.py front            # Gerber, BOM, CPL (erst nach fertiger Verdr
 
 - Gerber: `front_gerber.zip`, 4 Lagen, 1,6 mm, Lagenaufbau JLC04161H-7628 (Standard), Leiterbahn/Abstand min. 0,127 mm, Vias 0,6/0,3 mm – alles im kostenlosen Standardbereich.
 - Bestückung: „Assembly“ beidseitig, BOM + CPL hochladen. NanoBCU (M1) und X1-Buchse (J1) sind als **„selbst löten“** markiert und stehen nicht in der CPL.
-- Im Bestückungs-Vorschauschritt die Drehung von RP2040, USB-C und LEDs prüfen (JLC dreht manche Bauteile anders als KiCad).
+- Die CPL enthält die Drehwinkel-Korrektur für JLCPCB (`gen/fab.py`: Tabelle je Bauform, Unterseite gespiegelt). Im Bestückungs-Vorschauschritt trotzdem Pin 1 von RP2040, Flash, 74HC165 und den SOT-23-Bausteinen, die Dioden, die Lichtpunkte und vor allem die **USB-C-Buchse** prüfen (eigenes Lötbild, keine Korrektur hinterlegt).
 
 ## Regeln (Stand dieser Version)
 

@@ -1,4 +1,5 @@
 #include "HzaHardware.h"
+#include "HzaAdcGuard.h"
 #include "HzaWs2812.pio.h"
 #include "hardware/clocks.h"
 #include "hardware/gpio.h"
@@ -31,15 +32,7 @@ namespace
     Sum fine, coarse;
     uint16_t tick = 0;
     uint8_t latchDiv = 0;
-    uint16_t zeroCoarse = 2048;
-    uint8_t peakCount = 0;
-
-    // Lebenszeichen des Messwandlers. Ist die Basis ohne Netzspannung, hält der Isolator (ISO7762F) seine Ausgänge
-    // zur Front auf low: die Rückmeldung meldet dann fälschlich "freigegeben" und der Wandler liefert genau 0.
-    // Steckt keine Basis, liest die Front 4095. Der Verstärker selbst erreicht beide Endwerte nie (Ruhelage etwa 2048).
-    volatile bool adcAlive = false;
-    uint8_t railCount = 0, liveCount = 0;
-    inline bool atRail(uint16_t a) { return a < 4 || a > 4091; }
+    Hza::AdcGuard guard; // Lebenszeichen des Messwandlers, Spitzenwertschutz, Nullpunkt
 
     // Übergabe an die Hauptschleife
     volatile bool snapReady = false;
@@ -102,35 +95,13 @@ namespace
         {
             uint16_t b = adcRead(1);
             sumAdd(coarse, b);
-            bool rail = atRail(b);
-            if (rail)
+            if (guard.sample(b, outWord != 0, PEAK_LIMIT_COUNTS))
             {
-                liveCount = 0;
-                if (railCount < 3 && ++railCount >= 3) adcAlive = false; // nach 6 ms: Basis ohne Spannung
+                tripWord = outWord;
+                outWord = 0;
+                tripped = true;
+                latchDiv = 10; // sofort ausgeben
             }
-            else if (!adcAlive && ++liveCount >= 50) // 100 ms lang gültige Werte
-            {
-                adcAlive = true;
-                railCount = 0;
-            }
-            else if (adcAlive)
-                railCount = 0;
-            // Spitzenwertschutz: zwei Messwerte in Folge über der Grenze (nicht, wenn der Wandler gar nicht antwortet)
-            int32_t d = (int32_t)b - zeroCoarse;
-            if (d < 0) d = -d;
-            if (outWord && adcAlive && !rail && d > PEAK_LIMIT_COUNTS)
-            {
-                if (++peakCount >= 2)
-                {
-                    tripWord = outWord;
-                    outWord = 0;
-                    tripped = true;
-                    peakCount = 0;
-                    latchDiv = 10; // sofort ausgeben
-                }
-            }
-            else
-                peakCount = 0;
         }
 
         if (++latchDiv >= 10)
@@ -144,12 +115,7 @@ namespace
         if (++tick >= TICKS_PER_WINDOW)
         {
             tick = 0;
-            if (coarse.n && adcAlive)
-            {
-                // Nullpunkt nur aus glaubhaften Werten nachführen, sonst löst der Schutz nach Netzwiederkehr falsch aus
-                uint16_t z = (uint16_t)(coarse.s / coarse.n);
-                if (z > 1500 && z < 2600) zeroCoarse = z;
-            }
+            guard.window(coarse.s, coarse.n);
             snapFine = fine;
             snapCoarse = coarse;
             snapEnd = to_ms_since_boot(get_absolute_time());
@@ -208,8 +174,8 @@ namespace Hza
 
     bool Base::enabled()
     {
-        // Rückmeldung low = Wächter gibt frei; zusätzlich muss der Messwandler antworten (siehe adcAlive)
-        return adcAlive && !gpio_get(HZA_PIN_IRQ);
+        // Rückmeldung low = Wächter gibt frei; zusätzlich muss der Messwandler antworten (siehe HzaAdcGuard.h)
+        return guard.alive && !gpio_get(HZA_PIN_IRQ);
     }
 
     bool Base::takeMeasurement(Measurement &m)

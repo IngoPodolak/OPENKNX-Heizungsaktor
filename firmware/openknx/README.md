@@ -2,7 +2,7 @@
 
 Fassung 0.4 (Raumtemperaturregler, 1-Wire-Fühler, Taupunktschutz, hydraulischer Abgleich). Sie ist gebaut und im Ablauf simuliert, aber **noch nie auf dem Gerät gelaufen** – das Muster gibt es noch nicht. Für die allererste Inbetriebnahme der Platinen ist die [`testfirmware`](../testfirmware/) gedacht.
 
-Fertiges Paket: [`../HZA-12-Heizungsaktor-0.4.1.zip`](../HZA-12-Heizungsaktor-0.4.1.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
+Fertiges Paket: [`../HZA-12-Heizungsaktor-0.4.2.zip`](../HZA-12-Heizungsaktor-0.4.2.zip) – Aufbau wie bei OpenKNX-Releases, die Schritte stehen in der `Liesmich.txt` im Paket.
 
 ## Einspielen in Kürze
 1. **OpenKNX-Tools** auf einem Windows-Rechner mit ETS 5 oder 6 installieren (mindestens Version 4.3.11, <https://github.com/OpenKNX/OpenKNXproducer/releases>).
@@ -133,7 +133,7 @@ Raumregler: 32 Umschaltung Heizen/Kühlen, 33 Kühlanforderung, 34 Heizanforderu
 ```sh
 scripts/abhaengigkeiten.sh            # OpenKNX-Bibliotheken nach lib/ (Windows: scripts\Abhaengigkeiten.ps1)
 python3 scripts/paket.py              # ETS-Beschreibung, Firmware und Paket unter release/
-test/sim/bauen.sh && test/sim/sim && test/sim/sim_raum && test/sim/sim_abgleich   # Simulation
+test/sim/bauen.sh && test/sim/sim && test/sim/sim_raum && test/sim/sim_abgleich && test/sim/sim_messwandler   # Simulation
 ```
 Gebraucht werden PlatformIO und OpenKNXproducer. Nach jeder Änderung an den XML-Dateien müssen Firmware **und** knxprod neu erzeugt werden; ändert sich dabei die Aufteilung der Parameter, die `ApplicationVersion` in `src/Heizungsaktor.xml` erhöhen.
 

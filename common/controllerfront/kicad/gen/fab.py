@@ -22,6 +22,25 @@ with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted(glob.glob(G + "/*")):
         z.write(f, os.path.basename(f))
 
+# Drehwinkel KiCad -> JLCPCB. Korrekturen je Bauform wie in den JLCPCB-Werkzeugen für KiCad (Tabelle aus JLCKicadTools,
+# ergänzt um QFN-56 und WS2812B-2020); Unterseite: Winkel an der Y-Achse gespiegelt (180 - Winkel), danach die Korrektur.
+# Zweipolige und symmetrische Teile (R, C, Taster) brauchen keine Korrektur. Die stehende USB-C-Buchse hat ein eigenes
+# Lötbild ohne Eintrag: in der JLC-Vorschau prüfen, ebenso Pin 1 jedes IC.
+import re
+ROT = [(r"^SOT-223", 180), (r"^SOT-23", -90), (r"^TSSOP-", 270), (r"^SSOP-", 270), (r"^SOIC-", 270),
+       (r"^QFN-", 270), (r"^LED_WS2812B-2020", 90)]
+
+
+def rot_jlc(fpn, rot, bottom):
+    if bottom:
+        rot = 180 - rot
+    for pat, add in ROT:
+        if re.match(pat, fpn):
+            rot += add
+            break
+    return rot % 360
+
+
 b = pcbnew.LoadBoard(B)
 THT = {"NanoBCU2", "X1 zur Basis"}
 groups = collections.OrderedDict()
@@ -40,7 +59,8 @@ for fp in sorted(b.GetFootprints(), key=lambda f: f.GetReference()):
         continue
     pos = fp.GetPosition()
     cpl.append([ref, "%.3f" % pcbnew.ToMM(pos.x), "%.3f" % -pcbnew.ToMM(pos.y),
-                "Bottom" if fp.IsFlipped() else "Top", "%.1f" % (fp.GetOrientationDegrees() % 360)])
+                "Bottom" if fp.IsFlipped() else "Top",
+                "%.1f" % rot_jlc(fpn, fp.GetOrientationDegrees(), fp.IsFlipped())])
 with open(os.path.join(OUT, N + "_BOM_JLCPCB.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Bestückung"])

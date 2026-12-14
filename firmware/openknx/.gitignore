@@ -10,3 +10,4 @@ test/sim/sim
 include/buildtime.h
 test/sim/sim_raum
 test/sim/sim_abgleich
+test/sim/sim_messwandler

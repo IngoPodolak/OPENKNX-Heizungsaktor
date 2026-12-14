@@ -61,8 +61,8 @@ Dateien in diesem Ordner: `blockschaltbild.svg` (+ `.png`), `pinbelegung_X1.csv`
 | USB-Schutz | USBLC6-2SC6 | C7519 | – |
 | Dioden | B5819W | C8598 | SS14 |
 | Taster | XKB TS-1187A-B-A-B 5,1 × 5,1 mm | C318884 | – |
-| X1 | Buchsenleiste 2 × 7, 2,54 mm, 8,5 mm | C38844 | jede 2×7-Buchse 2,54 mm |
-| KNX | OpenKNX NanoBCU V2 (VCC2 5 V) | – | selbst bestücken (OpenKNX-Modul) |
+| X1 | Buchsenleiste 2 × 7, 2,54 mm, 8,5 mm | C38844 | jede 2×7-Buchse 2,54 mm. Auf der Basis dazu eine Stiftleiste mit **langen Stiften** (Stiftende 17–20 mm über der Platine, Stapelabstand 22 mm) – eine gewöhnliche Stiftleiste erreicht die Buchse nicht |
+| KNX | OpenKNX NanoBCU V2 (VCC2 5 V) | – | selbst bestücken (OpenKNX-Modul), mit gewinkelter Stiftleiste flach auf die Rückseite: Lötbild ist unverändert `NanoBCU_Soldered` aus der OpenKNX-KiCad-Bibliothek. Stift **KNX** ins eckige Lötauge (Beschriftung KNX … Vcc2 steht auf der Rückseite), das Modul liegt im aufgedruckten Rahmen Richtung Unterkante der Front |
 
 Vor jeder Bestellung den Bestand im JLCPCB-Bestückungsdialog noch einmal prüfen; die Ersatzteile passen ohne Platinenänderung.
 
