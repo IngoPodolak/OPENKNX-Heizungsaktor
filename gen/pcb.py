@@ -295,7 +295,7 @@ def base_tracks(board):
     via(board, 'UX_FU', 88.6, 56.0, 0.6, 0.3)
     T('UX_FU', F, [(88.6, 56.0), (88.6, 55.2), (86.83, 55.2)], 0.25)
     T('UX_FU', F, [(88.6, 56.0), (88.6, 56.7), (86.83, 56.7)], 0.25)
-    # ---------- je Kanal: Abgang -> Kühlfahne (T2), T1 -> Schiene, Gate -> 1 kOhm nach T1 und 150 Ohm zum TLC5925
+    # ---------- je Kanal: Abgang -> Kühlfahne (T2), T1 -> Schiene, Gate -> 1 kOhm nach T1 und 120 Ohm zum TLC5925
     for i, x in enumerate(xs):
         k = i + 1
         yo = design.TRIAC_Y[i % 2]

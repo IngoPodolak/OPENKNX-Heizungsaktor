@@ -134,13 +134,13 @@ pt('ISO7762', 'U', [('1', 'VCC1', 'L'), ('2', 'INA', 'L'), ('3', 'INB', 'L'), ('
                     ('6', 'OUTE', 'L'), ('7', 'OUTF', 'L'), ('8', 'GND1', 'L'),
                     ('16', 'VCC2', 'R'), ('15', 'OUTA', 'R'), ('14', 'OUTB', 'R'), ('13', 'OUTC', 'R'), ('12', 'OUTD', 'R'),
                     ('11', 'INE', 'R'), ('10', 'INF', 'R'), ('9', 'GND2', 'R')],
-   'HZA:SOIC-16W_7.5x10.3mm_P1.27mm_8mm', 'ISO7762FDW', 'TI ISO7762FDWR 6-Kanal-Digitalisolator 4/2, verstärkt, Ausfallzustand low (Ersatz: Chipanalog CA-IS3762LW)', 'C5216457')
+   'HZA:SOIC-16W_7.5x10.3mm_P1.27mm_8mm', 'CA-IS3762LW', 'Chipanalog CA-IS3762LW 6-Kanal-Digitalisolator 4/2, verstärkt, Ausfallzustand low (Ersatz: TI ISO7762FDWR, C5216457)', 'C528660')
 pt('MCP3202', 'U', [('1', '~CS', 'L'), ('2', 'CH0', 'L'), ('3', 'CH1', 'L'), ('4', 'VSS', 'L'),
                     ('8', 'VDD', 'R'), ('7', 'CLK', 'R'), ('6', 'DOUT', 'R'), ('5', 'DIN', 'R')],
    'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'MCP3202-CI/SN', 'Microchip MCP3202-CI/SN 12-bit ADC 2 Kanäle SPI (SOIC-8)', 'C56997')
 pt('LVC1G123', 'U', [('1', '~A', 'L'), ('2', 'B', 'L'), ('3', '~CLR', 'L'), ('4', 'GND', 'L'),
                      ('8', 'VCC', 'R'), ('7', 'RCext', 'R'), ('6', 'Cext', 'R'), ('5', 'Q', 'R')],
-   'Package_SO:SSOP-8_2.95x2.8mm_P0.65mm', 'SN74LVC1G123DCT', 'TI SN74LVC1G123DCT (LCSC: 74LVC1G123DCTTE4) retriggerbares Monoflop (Wächter), Gehäuse SM8/DCT', 'C2652523')
+   'Package_SO:SSOP-8_2.95x2.8mm_P0.65mm', 'SN74LVC1G123DCT', 'TI SN74LVC1G123DCTR retriggerbares Monoflop (Wächter), Gehäuse SM8/DCT', 'C123302')
 pt('LVC1G04', 'U', [('2', 'A', 'L'), ('4', 'Y', 'R'), ('5', 'VCC', 'T'), ('3', 'GND', 'B'), ('1', 'NC', 'L')],
    'Package_TO_SOT_SMD:SOT-23-5', 'SN74LVC1G04DBV', 'Inverter', 'C7827')
 pt('HDR2x7', 'J', [(str(i), str(i), 'L' if i % 2 else 'R') for i in range(1, 15)],
@@ -149,7 +149,7 @@ pt('W25Q128', 'U', [('1', '~CS', 'L'), ('6', 'CLK', 'L'), ('5', 'DI(IO0)', 'L'),
                     ('3', '~WP(IO2)', 'R'), ('7', '~HOLD(IO3)', 'R'), ('8', 'VCC', 'R'), ('4', 'GND', 'R')],
    'Package_SO:SOIC-8_5.23x5.23mm_P1.27mm', 'W25Q128JVSIQ', 'Winbond W25Q128JVSIQ 128Mbit QSPI', 'C97521')
 pt('TRIAC_DPAK', 'Q', [('1', 'T1', 'L'), ('2', 'T2', 'R'), ('3', 'G', 'L')], 'Package_TO_SOT_SMD:TO-252-2',
-   'BT137S-600D', 'WeEn BT137S-600D Triac 600 V 8 A, Zündstrom 5 mA, DPAK', 'C256458')
+   'BT137S-600E', 'WeEn BT137S-600E Triac 600 V 8 A, Zündstrom 10 mA, DPAK', 'C114448')
 pt('R2512', 'R', two(), 'Resistor_SMD:R_2512_6332Metric')
 pt('NETTIE', 'NT', two(), 'NetTie:NetTie-2_SMD_Pad0.5mm', 'Netzbrücke', 'Kupferbrücke auf der Platine (kein Bauteil)', '')
 pt('MCP6002', 'U', [('1', 'OUTA', 'R'), ('2', 'INA-', 'L'), ('3', 'INA+', 'L'), ('4', 'VSS', 'B'),
@@ -254,7 +254,7 @@ def base_board():
                             '6': 'B_MISO', '5': 'B_MOSI'}, 'MCP3202', (62.3, 60.9, 0, 'F'), g)
     B.add('C5', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (62.3, 56.9, 0, 'F'), g)
 
-    # ---------------- 12 Triac-Kanäle: T1 = UX_F (= +5 V), T2/Kühlfahne = Abgang, Gate über 150 Ω an den TLC5925
+    # ---------------- 12 Triac-Kanäle: T1 = UX_F (= +5 V), T2/Kühlfahne = Abgang, Gate über 120 Ω an den TLC5925
     for i in range(12):
         k = i + 1
         x = OUT_X[i]
@@ -262,7 +262,7 @@ def base_board():
         g = f'Kanal {k}'
         B.add(f'Q{k}', 'TRIAC_DPAK', {'1': 'UX_F', '2': f'OUT{k}', '3': f'G{k}'}, '', (x, y, 90, 'F'), g)
         B.add(f'R{100+k}', 'R0603', {'1': 'UX_F', '2': f'G{k}'}, '1k', (x, y + 5.9, 0, 'F'), g)
-        B.add(f'R{200+k}', 'R0603', {'1': f'G{k}', '2': f'GD{k}'}, '150R', (x + 2.28, 45.0, 270, 'F'), g)
+        B.add(f'R{200+k}', 'R0603', {'1': f'G{k}', '2': f'GD{k}'}, '120R', (x + 2.28, 45.0, 270, 'F'), g)
 
     # ---------------- 230-V-Versorgung (L/N) -> HLK-2M05 auf der Unterseite (einziges Teil unten)
     B.add('RV2', 'MOV561', {'1': 'L_F', '2': 'N_IN'}, '07D561K', (68.3, 74.0, 270, 'F'), 'Netzteil')
@@ -273,11 +273,11 @@ def base_board():
     B.add('C2', 'C1206', {'1': '+5V', '2': 'GND'}, '22uF', (80.0, 61.0, 90, 'F'), 'Netzteil')
     B.add('C3', 'CPOL', {'1': 'V5_RAW', '2': 'GND'}, '100uF/10V', (68.0, 54.0, 0, 'F'), 'Netzteil')
 
-    # ---------------- Ausgabe: TLC5925 zieht den Zündstrom (12 mA je Kanal) aus den Gates
+    # ---------------- Ausgabe: TLC5925 zieht den Zündstrom (18,75 V / R1 = 19 mA je Kanal) aus den Gates
     B.add('U2', 'TLC5925', dict({'2': 'B_MOSI', '3': 'B_SCK', '4': 'B_LATCH', '21': 'OE_N', '23': 'REXT_B',
                                  '24': '+5V', '1': 'GND'}, **{str(5 + i): f'GD{i+1}' for i in range(12)}),
           'TLC5925', (48.0, 52.5, 270, 'F'), 'Ausgabe')
-    B.add('R1', 'R0603', {'1': 'REXT_B', '2': 'GND'}, '1.8k', (43.0, 57.6, 0, 'F'), 'Ausgabe')
+    B.add('R1', 'R0603', {'1': 'REXT_B', '2': 'GND'}, '1k', (43.0, 57.6, 0, 'F'), 'Ausgabe')
     B.add('R2', 'R0603', {'1': '+5V', '2': 'OE_N'}, '10k', (25.0, 56.5, 0, 'F'), 'Ausgabe')
     B.add('C1', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (53.4, 57.6, 0, 'F'), 'Ausgabe')
     # ---------------- Wächter: fehlen die LATCH-Impulse, sperrt /OE -> kein Zündstrom -> alle Triacs aus
@@ -295,7 +295,7 @@ def base_board():
                             '7': 'F_MISO', '8': 'GNDK',
                             '16': '+5V', '15': 'B_LATCH', '14': 'B_SCK', '13': 'B_MOSI', '12': 'B_CS_ADC', '11': 'OE_N',
                             '10': 'B_MISO', '9': 'GND'},
-          'ISO7762FDW', (31.5, 79.0, 0, 'F'), 'Isolator')
+          'CA-IS3762LW', (31.5, 79.0, 0, 'F'), 'Isolator')
     B.add('C6', 'C0603', {'1': '+5V', '2': 'GND'}, '100nF', (38.0, 72.0, 90, 'F'), 'Isolator')
     B.add('C9', 'C0603', {'1': 'F_3V3', '2': 'GNDK'}, '100nF', (24.0, 71.6, 0, 'F'), 'KNX-Insel')
 
@@ -306,7 +306,7 @@ def base_board():
     B.add('J7', 'KNX', {'1': 'KNX_P', '2': 'KNX_N'}, 'KNX', (19.45, 79.25, 90, 'F'), 'KNX-Insel')  # Pole nebeneinander, Leitung von unten
     B.add('J6', 'WAGO3', {'1': 'OW_VDD', '2': 'OW_IO', '3': 'GNDK'}, '1-Wire VDD/DQ/GND', (11.05, H, 180, 'F'), 'KNX-Insel')
     B.add('U4', 'ESD2', {'1': 'OW_IO', '2': 'OW_VDD', '3': 'GNDK'}, '', (4.0, 67.3, 90, 'F'), 'KNX-Insel')
-    B.add('R6', 'R0402', {'1': 'F_3V3', '2': 'OW_VDD'}, '47R', (5.6, 65.0, 0, 'F'), 'KNX-Insel')
+    B.add('R6', 'R0402', {'1': 'F_3V3', '2': 'OW_VDD'}, '4.7R', (5.6, 65.0, 0, 'F'), 'KNX-Insel')
     B.add('R8', 'R0402', {'1': 'GNDK', '2': 'BASE_ID'}, '10k', (2.6, 65.0, 0, 'F'), 'KNX-Insel')
 
     for n in B.nets():

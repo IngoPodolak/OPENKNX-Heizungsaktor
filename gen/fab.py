@@ -10,7 +10,7 @@ HAND = {'XIAO': 'Modul – von Hand löten (Seeed XIAO RP2040)',
         'MH': None, 'NETTIE': None}
 PASSIVE = {  # gängige JLCPCB-Basic-Teile – vor Bestellung prüfen
     ('R0603', '10k'): 'C25804', ('R0603', '1k'): 'C21190', ('R0603', '6.8k'): 'C23212', ('R0603', '33R'): 'C23140',
-    ('R0603', '150R'): 'C22808', ('R0603', '1.8k'): 'C4177', ('R0603', '5.1k'): 'C23186', ('R0603', '20k'): 'C4184',
+    ('R0603', '150R'): 'C22808', ('R0603', '120R'): 'C22787', ('R0603', '1.8k'): 'C4177', ('R0603', '5.1k'): 'C23186', ('R0603', '20k'): 'C4184',
     ('R0603', '100k'): 'C25803', ('R0603', '2.2k'): 'C4190', ('R0603', '4.7k'): 'C23162', ('R0603', '47R'): 'C23182',
     ('R0603', '6.2k'): 'C4260', ('R0603', '470k'): 'C23178',
     ('R0402', '10k'): 'C25744', ('R0402', '1k'): 'C11702', ('R0402', '100k'): 'C25741', ('R0402', '4.7k'): 'C25900',
@@ -18,9 +18,9 @@ PASSIVE = {  # gängige JLCPCB-Basic-Teile – vor Bestellung prüfen
     ('C0402', '100nF'): 'C1525', ('C0402', '1nF'): 'C1523', ('C0603', '100nF'): 'C14663', ('C0603', '1nF'): 'C21122',
     ('C0603', '47nF'): 'C1622', ('C0805', '10uF'): 'C15850',
     # geprüft 12.12.2026 (Teileseite JLCPCB/LCSC): 200 kOhm 0603, Messwiderstand 50 mOhm 2512 2 W
-    ('R0603', '200k'): 'C25811', ('R2512', '50mR 1%'): 'C323779',
+    ('R0603', '200k'): 'C25811', ('R2512', '50mR 1%'): 'C160588',
     # aus der Liste der Basic-Teile, Wert in der JLC-Vorschau gegenlesen:
-    ('C0603', '10nF'): 'C57112', ('C1206', '22uF'): 'C12891', ('R0402', '47R'): 'C25118', ('R0402', '33R'): 'C25105',
+    ('C0603', '10nF'): 'C57112', ('C1206', '22uF'): 'C12891', ('R0402', '47R'): 'C25118', ('R0402', '33R'): 'C25105', ('R0402', '4.7R'): 'C25121',
 }
 # Drehwinkel-Korrektur KiCad -> JLCPCB (Tabelle aus JLCKicadTools, ergänzt um MSOP, QFN-56 und den 5x5,4-Elko).
 # Gilt für die Oberseite; trotzdem in der JLC-Vorschau Pin 1 / Polung jedes IC prüfen.
