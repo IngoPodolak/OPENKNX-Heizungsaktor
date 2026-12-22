@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-22 (Prüfung vor der Bestellung)
+- **Front, USB-C-Buchse:** Das Langloch 0,72 × 0,52 mm für den Führungszapfen lag unter der Fertigungsgrenze von JLCPCB (nicht metallisierte Langlöcher ab 1,0 mm). Jetzt zwei runde Löcher 0,6 und 0,75 mm; Leiterbahnen unverändert.
+- Unterlagen: Gate-Widerstand 120 Ω, Bestückung der Front berichtigt. Grundplatine und Firmware unverändert.
+
 ## 2026-12-22 (Netzeingang der Grundplatine, zweite Prüfung)
 - **Abstand L–N am Netzeingang:** L und N lagen an vier Stellen nur 0,8 mm auseinander, teils vor der Sicherung F2. Bahnen neu verlegt, Anschlüsse des Varistors RV2 getauscht: jetzt mindestens 2,1 mm (zwischen den Klemmenstiften bauartbedingt 1,6 mm). Bahnen vor der Sicherung 0,8 statt 0,5 mm breit.
 - Neue Regel L–N in der Prüfdatei und in `gen/abstand.py`; vorher wurde dieser Abstand nicht geprüft.
