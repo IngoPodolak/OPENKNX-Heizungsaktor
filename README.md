@@ -86,7 +86,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 |---|---|
 | Produkt in der ETS | **Heizungsaktor HZA-12** |
 | Applikation | **HZA-12-Heizungsaktor**, Version 0.6 |
-| Download | [`HZA-12-Heizungsaktor-0.6.0.zip`](firmware/release/HZA-12-Heizungsaktor-0.6.0.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`HZA-12-Heizungsaktor-0.6.0.uf2`](firmware/release/HZA-12-Heizungsaktor-0.6.0.uf2) (nur Firmware) |
+| Download | [`HZA-12-Heizungsaktor-0.6.1.zip`](firmware/release/HZA-12-Heizungsaktor-0.6.1.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`HZA-12-Heizungsaktor-0.6.1.uf2`](firmware/release/HZA-12-Heizungsaktor-0.6.1.uf2) (nur Firmware) |
 | Grundlage | OpenKNX **OGM-Common** 1.9.1 und KNX-Stack mit dem eigenen Modul OFM-Heizungsaktor (Kanäle, 1-Wire, Abgleich) und **OFM-ClimateControl** (Raumtemperaturregelung) |
 | Objekte | „Art Nummer: Name Objekt“, z. B. „Ventil 3: Bad Stellwert“ · Ventil n ab 100, Raum n (Klimasteuerung) ab 400, Fühler n ab 1000, Tabelle in [firmware/openknx/README.md](firmware/openknx/README.md#kommunikationsobjekte) |
 
