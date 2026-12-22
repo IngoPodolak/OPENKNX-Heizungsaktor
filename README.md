@@ -41,7 +41,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | Merkmal | Wert |
 |---|---|
 | Bauform | Hutschiene **6 TE** (oder Aufputz) · Basis 101 × 86 mm, 2 Lagen · Controllerfront 101 × 36 mm |
-| Kanäle | 12 × Triac BT137S-600D, Ansteuerung über TLC5925 |
+| Kanäle | 12 × Triac BT137S-600E, Ansteuerung über TLC5925 |
 | Last | 24 V AC oder 230 V AC (gemeinsam, nur Wechselspannung), bis 0,5 A je Kanal, Sicherung 4 A flink |
 | Messung | Summenstrom in zwei Bereichen (1,2 mA / 5 mA Auflösung), MCP3202 + MCP6002 |
 | Fühler | 1-Wire, bis 16 Fühler (DS18B20) |

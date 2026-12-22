@@ -113,7 +113,7 @@ Raumtemperaturregelung (OFM-ClimateControl): zentral 40 Winter, 41 Status Winter
 ```sh
 scripts/abhaengigkeiten.sh            # OpenKNX-Bibliotheken nach lib/ (Windows: scripts\Abhaengigkeiten.ps1)
 python3 scripts/paket.py              # ETS-Beschreibung, Firmware und Paket unter release/
-test/sim/bauen.sh && test/sim/sim && test/sim/sim_raum && test/sim/sim_abgleich && test/sim/sim_messwandler   # Simulation
+test/sim/bauen.sh && test/sim/sim && test/sim/sim_abgleich && test/sim/sim_messwandler   # Simulation
 ```
 Gebraucht werden PlatformIO und OpenKNXproducer. Nach jeder Änderung an den XML-Dateien müssen Firmware **und** knxprod neu erzeugt werden; ändert sich dabei die Aufteilung der Parameter, die `ApplicationVersion` in `src/Heizungsaktor.xml` erhöhen.
 
