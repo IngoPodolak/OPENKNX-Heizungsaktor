@@ -63,11 +63,13 @@ def mind(A, Bq, lab, top=4):
 #   NETZ  = Netzteil-Eingang L/N            -> 6 mm zu allem anderen
 #   HV    = Nx und die Abgänge              -> 1,5 mm zu allem anderen und untereinander (Klemmenraster 1,6 mm)
 #   UX_IN <-> NX (vor der Sicherung)        -> 2 mm
+#   L_IN/L_F <-> N_IN                       -> 2 mm
 real = lambda n: not n.startswith('NC_')
 mind(lambda n: nc(n) == 'KNX', lambda n: nc(n) != 'KNX' and real(n), 'KNX-Insel  <->  alles andere (Soll 8 mm; im Isolator U5 dessen Gehäuseabstand)', 6)
 mind(lambda n: nc(n) == 'NETZ', lambda n: nc(n) != 'NETZ' and real(n), 'Netzteil-Eingang L/N  <->  alles andere (Soll 6 mm)', 4)
 mind(lambda n: nc(n) == 'HV', lambda n: nc(n) != 'HV' and real(n), 'Nx/Abgänge  <->  Logik und Ux (Soll 1,5 mm)', 6)
 mind(lambda n: nc(n) == 'HV', lambda n: nc(n) == 'HV', 'Abgang <-> Abgang / Nx (Soll 1,5 mm)', 4)
 mind(lambda n: n == 'UX_IN', lambda n: n == 'NX', 'Ux-Zuleitung vor der Sicherung  <->  Nx (Soll 2 mm; Klemmenraster 1,6 mm)', 3)
+mind(lambda n: n in ('L_IN', 'L_F'), lambda n: n == 'N_IN', 'Netz L  <->  Netz N (Soll 2 mm; Klemmenraster 1,6 mm)', 6)
 for n in ('UX_IN', 'UX_FU', 'UX_F', 'NX', 'OUT1', 'OUT2', 'L_IN', 'N_IN', 'L_F', '+5V', 'V5_RAW', 'KNX_P', 'KNX_N'):
     print('  Breite', n, sorted(W.get(n, [])))

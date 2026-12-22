@@ -7,6 +7,7 @@
 - **X1 direkt gesteckt (seit v3.0):** Stiftleiste und Buchse liegen ganz in der KNX-Insel am linken Rand; das frühere Flachbandkabel über der Grundplatine entfällt. Die Frontplatine liegt 24 mm über der Basis, die höchsten Teile darunter (Varistor RV1, Sicherungshalter) lassen mehr als 8 mm Luft.
 - Netzteil-Eingang L/N ↔ alles andere: **6 mm** als DRC-Regel (gemessen 6,4 mm), Trennung im Netzteil HLK-2M05. Damit bleiben 24-V-Antriebe an Ux Schutzkleinspannung, auch wenn das Netzteil an 230 V hängt.
 - Nx und Abgänge ↔ übrige Basis: 1,5 mm (Funktionsisolierung bei voller Ventilspannung). Ux-Zuleitung ↔ Nx vor der Sicherung: 2 mm, im Raster der Klemme 1,6 mm.
+- Netz L ↔ N am Netzteil-Eingang: mindestens 2 mm (gemessen 2,15 mm), im Raster der Klemme 1,6 mm. Als Regel in der Prüfdatei seit 22.12.2026.
 - Sicherung F1: TR5 **4 A flink** (Littelfuse 370). Nicht durch eine träge ersetzen – sonst sind die Triacs bei einem Kurzschluss nicht mehr geschützt. Ausschaltvermögen 40 A, deshalb Ux über einen Leitungsschutzschalter B6 oder B10 einspeisen.
 - Belastung: dauernd höchstens 0,5 A je Kanal und 3 A in Summe (siehe `hardware.md`).
 - Vor der ersten Inbetriebnahme: Hochspannungstest 2,5–4 kV zwischen Ux/Nx/L/N (verbunden) und KNX.

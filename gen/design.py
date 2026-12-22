@@ -265,7 +265,7 @@ def base_board():
         B.add(f'R{200+k}', 'R0603', {'1': f'G{k}', '2': f'GD{k}'}, '120R', (x + 2.28, 45.0, 270, 'F'), g)
 
     # ---------------- 230-V-Versorgung (L/N) -> HLK-2M05 auf der Unterseite (einziges Teil unten)
-    B.add('RV2', 'MOV561', {'1': 'L_F', '2': 'N_IN'}, '07D561K', (68.3, 74.0, 270, 'F'), 'Netzteil')
+    B.add('RV2', 'MOV561', {'1': 'N_IN', '2': 'L_F'}, '07D561K', (68.3, 74.0, 270, 'F'), 'Netzteil')
     B.add('F2', 'F2410_500mA', {'1': 'L_IN', '2': 'L_F'}, '0,5A T', (63.5, 79.0, 90, 'F'), 'Netzteil')
     B.add('PS1', 'HLK2M05', {'1': 'L_F', '2': 'N_IN', '3': 'GND', '4': 'V5_RAW'}, 'HLK-2M05 (Unterseite)',
           (71.0, 81.5, 90, 'B'), 'Netzteil')

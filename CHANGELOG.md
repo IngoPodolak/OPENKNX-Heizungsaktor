@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2026-12-22 (Netzeingang der Grundplatine, zweite Prüfung)
+- **Abstand L–N am Netzeingang:** L und N lagen an vier Stellen nur 0,8 mm auseinander, teils vor der Sicherung F2. Bahnen neu verlegt, Anschlüsse des Varistors RV2 getauscht: jetzt mindestens 2,1 mm (zwischen den Klemmenstiften bauartbedingt 1,6 mm). Bahnen vor der Sicherung 0,8 statt 0,5 mm breit.
+- Neue Regel L–N in der Prüfdatei und in `gen/abstand.py`; vorher wurde dieser Abstand nicht geprüft.
+- Bauteile, Bestückungsliste und Firmware unverändert.
+
 ## 2026-12-22 (Bauteile, Bestückung, Gehäuse)
 - **Triac BT137S-600E** statt 600D (nur 46 Stück lagernd): störfester, braucht 10 mA Zündstrom. Treiberstrom deshalb 19 mA (R1 = 1 kΩ), Gate-Widerstände 120 Ω.
 - Isolator CA-IS3762LW, Wächter SN74LVC1G123DCTR (C123302), Messwiderstand C160588 – alle lagernd.
