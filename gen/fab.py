@@ -1,6 +1,6 @@
 """Fertigungsdaten für JLCPCB: Gerber+Bohrdaten (ZIP), BOM und Bestückungsliste (CPL)."""
 from paths import GEN, ROOT, KICAD, LIBDIR, FAB, CASE, pcb_path, board_dir
-import subprocess, csv, os, shutil, zipfile, collections
+import sys, subprocess, csv, os, shutil, zipfile, collections
 import design
 from design import PT
 
@@ -115,3 +115,9 @@ if __name__ == '__main__':
     for B in (design.base_board(),):   # Front: common/controllerfront (Universal-Front)
         for v in board(B):
             print('   ', v)
+        # Gegenprobe mit der Bauteil-Bibliothek von JLCPCB: Drehung und Lage, passt das Teil auf die Pads?
+        hier = os.path.dirname(os.path.abspath(__file__))
+        d = os.path.join(OUT, B.name)
+        subprocess.run([sys.executable, os.path.join(hier, '..', 'common', 'werkzeuge', 'cpl_pruefen.py'),
+                        os.path.join(hier, '..', 'leistung', f'{B.name}.kicad_pcb'),
+                        os.path.join(d, f'{B.name}_BOM_JLCPCB.csv'), os.path.join(d, f'{B.name}_CPL_JLCPCB.csv')], check=True)

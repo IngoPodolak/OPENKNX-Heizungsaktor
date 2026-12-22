@@ -1,13 +1,17 @@
 # Lieferbarkeit der Bauteile
 
-> Stand 14.12.2026. Die Zahlen stammen von den LCSC-Produktseiten; die abgerufenen Seiten waren teils einige Tage bis Wochen alt.
-> **Vor der Bestellung im JLCPCB-Bestückungsassistenten den Bestand ansehen** – fehlt ein Teil, dort „Pre-order“/„Global Sourcing“ wählen oder den Ersatztyp aus der Tabelle eintragen.
+> Stand 22.12.2026, Bestände direkt aus dem Teilekatalog von JLCPCB. Geprüft für 5 Geräte: **Alle Teile der Stückliste sind lagernd.**
+> Bestände ändern sich – vor der Bestellung im Bestückungsdialog noch einmal ansehen.
 
-| Bauteil | LCSC | Bestand zuletzt | Ersatz / Hinweis |
+| Bauteil | LCSC | Bestand | Ersatz / Hinweis |
 |---|---|---|---|
-| Isolator ISO7762FDWR | C5216457 | **ca. 67**, auf einer Seite „nicht lagernd“ | Chipanalog **CA-IS3762LW** (C528660, ca. 1.200, gleiche Pinbelegung, Ruhepegel low, breites SOIC-16) |
-| Triac BT137S-600D (12 Stück) | C256458 | **45** (15.10.) | reicht für 3 Platinen. Ersatz nur mit Zündstrom ≤ 5 mA (Logic-Level, „D“); BT137S-600E (10 mA) liegt zu nah an den 12 mA des Treibers |
-| Treiber TLC5925IPWR | C527433 | **36** (04.10.) | kein pinkompatibler Ersatz im TSSOP-24; bei fehlendem Bestand „Pre-order“ |
-| Wächter SN74LVC1G123DCT | C2652523 | nicht nachgesehen | – |
+| Treiber TLC5925IPWR | C527433 | **13** | kein pinkompatibler Ersatz im TSSOP-24; knappstes Teil, reicht für 13 Geräte |
+| Triac BT137S-600E (12 Stück) | C114448 | 1.335 | ersetzt BT137S-600D (46 Stück). Braucht 10 statt 5 mA Zündstrom, dafür deutlich störfester. Der Treiber liefert jetzt 19 mA (R1 = 1 kΩ, Gate-Widerstände 120 Ω) |
+| Isolator CA-IS3762LW | C528660 | 1.070 | ISO7762FDWR (C5216457) |
+| Wächter SN74LVC1G123DCTR | C123302 | 200 | nur Gehäuse DCT (SM8) |
+| Messwiderstand 50 mΩ, 2512, 2 W | C160588 | 32.500 | ersetzt C323779 |
+| Messwandler MCP3202-CI/SN | C56997 | 640 | – |
 
-Die übrigen Teile sind Standardteile; ihre LCSC-Nummern stehen in `fertigung/HZA12_Base/HZA12_Base_BOM_JLCPCB.csv`.
+## Selbst kaufen und einlöten
+
+Liste in `fertigung/Bestellanleitung.md`, Abschnitt 3. WAGO 2601-1112 ist bei JLCPCB nicht lagernd.

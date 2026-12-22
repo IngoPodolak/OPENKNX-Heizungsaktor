@@ -25,11 +25,11 @@ Die Grundplatine enthält Frässchlitze – sie stehen in den Gerber-Daten, nich
 | Stückzahl bestückt | 2 oder 5 | 2 oder 5 |
 | Dateien | `HZA12_Base_BOM_JLCPCB.csv`, `HZA12_Base_CPL_JLCPCB.csv` | `front_BOM_JLCPCB.csv`, `front_CPL_JLCPCB.csv` |
 
-- **Frontplatine:** NanoBCU (M1) und die Buchse X1 (J1) stehen in der Stückliste als „selbst löten“; JLCPCB meldet sie als nicht bestückt – das ist richtig. Sind die Lichtpunkte WS2812B-2020 (C965555) nicht lieferbar, C5349955 eintragen (gleiche Anschlussfolge).
+- **Frontplatine:** NanoBCU (M1) und die Buchse X1 (J1) stehen in der Stückliste als „selbst löten“; JLCPCB meldet sie als nicht bestückt – das ist richtig. Sind die Lichtpunkte WS2812B-2020-V6 (C52917434) nicht lieferbar, C5349955 eintragen (gleiche Anschlussfolge).
 - **Die Stücklisten enthalten die JLCPCB-Teilenummern** – nach dem Hochladen ordnet JLCPCB die Teile selbst zu. Bitte die Liste einmal durchlesen: Passt die angezeigte Beschreibung zu Wert und Bauform in der Spalte „Comment“?
 - **Alle Teile haben eine Nummer.** Die Sicherung F2 muss eine 2410-Sicherung (6,1 × 2,5 mm) für **250 V AC**, 0,5 A träge sein (C136377, Ersatz C1972859) – die verbreiteten 2410-Typen für 125 V sind hier falsch, und die Littelfuse-Reihe 443 ist zu lang für den Platz.
-- Ist ein Teil nicht auf Lager („Fehlbetrag“), bietet JLCPCB Vorbestellung an, oder man wählt einen gleichwertigen Typ **in derselben Bauform**. Bekannte Ausweichnummer: Elko C3 C72473 statt C3347. Zuletzt knapp: ISO7762FDWR (C5216457) – Ersatz Chipanalog CA-IS3762LW (gleiche Pinbelegung, Ruhepegel low). Der Messwandler U6 sitzt seit v2.1 im SOIC-8 (C56997), weil die MSOP-Ausführung nicht lieferbar war.
-- **Drehwinkel:** Die CPL-Dateien sind mit der üblichen Korrekturtabelle (JLCKicadTools) auf die JLCPCB-Zählweise umgerechnet. Trotzdem in der Vorschau bei jedem IC, den Triacs, LEDs, dem Elko und der USB-C-Buchse der Front Pin 1 bzw. die Polung ansehen und beim Bestellen **„Confirm Parts Placement“** auswählen – dann prüft JLCPCB die Lage und fragt bei Unklarheiten nach.
+- Ist ein Teil nicht auf Lager („Fehlbetrag“), bietet JLCPCB Vorbestellung an, oder man wählt einen gleichwertigen Typ **in derselben Bauform**. Bekannte Ausweichnummer: Elko C3 C72473 statt C3347. Zuletzt knapp: TLC5925 (C527433, 13 Stück). Der Messwandler U6 sitzt seit v2.1 im SOIC-8 (C56997), weil die MSOP-Ausführung nicht lieferbar war.
+- **Drehwinkel:** Drehung und Lage in den CPL-Dateien sind mit der Bauteil-Bibliothek von JLCPCB abgeglichen. Trotzdem in der Vorschau bei jedem IC, den Triacs, LEDs, dem Elko und der USB-C-Buchse der Front Pin 1 bzw. die Polung ansehen und beim Bestellen **„Confirm Parts Placement“** auswählen – dann prüft JLCPCB die Lage und fragt bei Unklarheiten nach.
 - **Bauformen genau nehmen** – siehe `docs/offene-punkte.md`, Punkt 1.
 
 ## 3. Selbst kaufen und löten (je Gerät)
@@ -42,7 +42,7 @@ Die Grundplatine enthält Frässchlitze – sie stehen in den Gerber-Daten, nich
 | Varistor 10D431K | 1 |
 | Varistor 07D561K | 1 |
 | Netzteil Hi-Link HLK-2M05 (auf die **Unterseite** der Grundplatine) | 1 |
-| Stiftleiste 2 × 7 mit **langen Stiften**: Stiftende 19–22 mm über der Platine (z. B. Gesamtlänge 23–25 mm bei 3 mm Lötseite; Stapelabstand 24 mm), Raster 2,54 mm (Grundplatine). Eine gewöhnliche Stiftleiste (6 mm) ist zu kurz: zwischen Grundplatine und Front liegen 22 mm, die Buchse der Front ist 8,5 mm hoch | 1 |
+| Stiftleiste 2 × 7 mit **langen Stiften**: PZ254V-22-14-A70-2600 (LCSC C56446369), Stiftende 23 mm über der Platine; oberen Kunststoffkörper vor dem Einlöten 1–2 mm nach unten schieben. Eine gewöhnliche Stiftleiste (6 mm) ist zu kurz: zwischen Grundplatine und Front liegen 24 mm, die Buchse der Front ist 8,5 mm hoch | 1 |
 | KNX-Busklemme WAGO 243-211 mit Stiftleiste 2-polig | 1 |
 | NanoBCU V2 (OpenKNX), Ausführung mit 5 V an VCC2, mit **gewinkelter** Stiftleiste 1 × 7 flach auf die Rückseite der Front löten: Stift KNX ins eckige Lötauge, Modul im aufgedruckten Rahmen | 1 |
 | Buchsenleiste 2 × 7, Raster 2,54 mm, 8,5 mm hoch (Rückseite der Front, X1) | 1 |
@@ -50,4 +50,4 @@ Die Grundplatine enthält Frässchlitze – sie stehen in den Gerber-Daten, nich
 Genaue Liste je Platine: `*_Handbestueckung.csv`.
 
 ## 4. Danach
-Gehäuse drucken (`gehaeuse/stl/`), Test-Firmware aufspielen (`firmware/testfirmware/`), Inbetriebnahme nach `docs/offene-punkte.md`. Vorher `docs/sicherheit.md` lesen.
+Gehäuse drucken (`gehaeuse/druck/`), Test-Firmware aufspielen (`firmware/testfirmware/`), Inbetriebnahme nach `docs/offene-punkte.md`. Vorher `docs/sicherheit.md` lesen.

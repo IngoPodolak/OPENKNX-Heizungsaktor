@@ -1,5 +1,20 @@
 # Änderungen
 
+## 2026-12-22 (Bauteile, Bestückung, Gehäuse)
+- **Triac BT137S-600E** statt 600D (nur 46 Stück lagernd): störfester, braucht 10 mA Zündstrom. Treiberstrom deshalb 19 mA (R1 = 1 kΩ), Gate-Widerstände 120 Ω.
+- Isolator CA-IS3762LW, Wächter SN74LVC1G123DCTR (C123302), Messwiderstand C160588 – alle lagernd.
+- **1-Wire:** R6 4,7 Ω statt 47 Ω; bei 13 gleichzeitig messenden Fühlern wäre die Versorgung unter 3,0 V gefallen.
+- **Bestückungsliste:** U4, U7, U8 und der Elko C3 waren verdreht, die Triacs um 1,9 mm versetzt eingetragen; berichtigt.
+- Leiterbild der Grundplatine und Firmware unverändert.
+- **Gehäuse (gemeinsamer Generator):**
+  - Die Rastarme der Frontkappe hingen lose im Modell und wären beim Druck abgefallen; jetzt fest mit der Kappe verbunden und so versetzt, dass sie neben der Buchse X1 Federweg haben.
+  - Die Frontplatine wird in der Kappe gehalten (vorher nur von X1; am rechten Rand hätte sie bei Tastendruck nachgegeben).
+  - Rundum 0,35 mm Luft für die Basisplatine (vorher 0). Tasten 0,5 mm länger, passend zu den 1,5 mm hohen Tastern.
+  - Lichtpunkte als geschlossene weiße Fenster mit Lichtschacht statt offener Löcher, neues Fenster für die PROG-LED, größere USB-C-Öffnung.
+  - Tasten mit der Sichtseite aufs Bett, Auflageleisten angeschrägt, Lüftungsschlitze unten und oben, Schrift durchgehend fett.
+- **Gemeinsame Controllerfront:** Lichtpunkte WS2812B-2020-V6 (C52917434) statt des nicht mehr lagernden Typs. Leiterbild unverändert, Front in allen drei Repositories identisch.
+- **Neues Werkzeug `common/werkzeuge/cpl_pruefen.py`:** gleicht Drehung und Lage aller Teile mit der Bauteil-Bibliothek von JLCPCB ab und meldet Teile, die nicht auf ihr Lötbild passen.
+
 ## 2026-12-14 (Gehäuse, KNX-Klemme gedreht)
 - Druckdateien als 3MF in `gehaeuse/druck/` (je Teil eine Datei, Schrift und Akzente als Teile im selben Objekt, Farben vorbelegt) statt einzelner STL; neues Werkzeug `common/werkzeuge/druck3mf.py`.
 - „KNX“ in der Reihe der Gruppentitel, „HAND“ über der Leuchte in der Flucht von „NETZ“.
