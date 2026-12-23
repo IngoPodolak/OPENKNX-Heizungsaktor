@@ -39,7 +39,7 @@ Ohne Stützmaterial. Die einzige lange Brücke ist die Decke der Hutschienennut 
 | `druck/HZA-12_blende_oben.3mf` | Klemmenblende oben mit Schrift (Sichtseite aufs Bett) | 2 | 105 × 28 × 20,2 |
 | `druck/HZA-12_blende_unten.3mf` | Klemmenblende unten mit Schrift (Sichtseite aufs Bett) | 3 | 105 × 21 × 20,2 |
 | `druck/HZA-12_kappe.3mf` | Frontkappe mit Schrift weiß und Akzenten rot (Front aufs Bett) | 3 | 105 × 41 × 27,8 |
-| `druck/HZA-12_riegel.3mf` | Riegel für die Hutschiene (flach) | 1 | 20 × 37 × 6,7 |
+| `druck/HZA-12_riegel.3mf` | zwei Riegel für die Hutschiene (flach) | 1 | 82 × 37 × 6,7 |
 | `druck/HZA-12_tasten.3mf` | Kanaltasten und HAND schwarz, PROG rot (Sichtseite aufs Bett, Brim) | 2 | 96 × 20 × 10,4 |
 | `druck/HZA-12_unterteil.3mf` | Unterteil (Rücken aufs Bett) | 1 | 105 × 90 × 42,0 |
 

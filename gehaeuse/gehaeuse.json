@@ -77,7 +77,7 @@
    "titel": "ANTRIEBE"
   }
  ],
- "riegel": [83.5],
+ "riegel": [21.5, 83.5],
  "leuchten": {
   "LED1": [
    0.25,
