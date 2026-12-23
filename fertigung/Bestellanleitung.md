@@ -1,4 +1,4 @@
-# Bestellen bei JLCPCB – HZA-12 (Grundplatine v3.0 + Universal-Frontplatine v1.0)
+# Bestellen bei JLCPCB – HZA-12 (Grundplatine v3.1 + Universal-Frontplatine v1.0)
 
 Zwei Platinen im selben Warenkorb:
 - **Grundplatine:** Dateien in `fertigung/HZA12_Base/`
@@ -36,7 +36,8 @@ Die Grundplatine enthält Frässchlitze – sie stehen in den Gerber-Daten, nich
 | Teil | Menge |
 |---|---|
 | WAGO 2601-1112 (12-polig) | 2 |
-| WAGO 2601-1104 (4-polig) | 2 |
+| WAGO 2601-1104 (4-polig, Antriebe) | 1 |
+| WAGO 2601-1102 (2-polig, Netz) | 1 |
 | WAGO 2601-1103 (3-polig) | 1 |
 | Sicherungshalter TR5 (Littelfuse 560) + Sicherung TR5 **4 A flink** (Littelfuse 370) | 1 |
 | Varistor 10D431K | 1 |

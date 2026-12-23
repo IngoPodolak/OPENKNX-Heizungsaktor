@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2026-12-23 (Grundplatine v3.1, Netzteil passte nicht ins Gehäuse)
+- **Das Netzteil HLK-2M05 stieß gegen die Hutschiene** (6,6 mm zu tief). Es liegt jetzt quer neben der Schiene. Dafür ist die Klemme „NETZ“ zweipolig (L N, WAGO 2601-1102 statt 2601-1104); Durchschleifen geht nur noch außerhalb. RV2, F2 und der Frässchlitz sind mitgewandert, Abstände zu L/N weiter mindestens 6 mm.
+- **Löcher vergrößert:** Varistoren (0,6 → 1,0 mm und 0,8 → 1,1 mm; die Drähte sind selbst 0,6 bzw. 0,8 mm dick) und Netzteil (1,0 → 1,2 mm).
+- **Gehäuse, Unterteil:** Die Auflageleiste ist dort ausgespart, wo Lötstellen oder Bauteile unter der Platine liegen; vorher hätte die Platine auf Lötstellen aufgelegen. Nur `druck/HZA-12_unterteil.3mf` neu (dazu `HZA-12_blende_unten.3mf` wegen der Netzklemme); der Riegel sitzt weiter links.
+- **Neue Bestelldateien** (Gerber und CPL). Stückliste und Firmware unverändert.
+
 ## 2026-12-23 (Lötreihenfolge)
 - Fertigungshinweis: Die Pins des Varistors RV2 liegen unter dem Netzteil. RV2 zuerst einlöten und bündig kürzen, erst dann das Netzteil.
 - Neues Prüfwerkzeug `common/werkzeuge/kollision.py`. Platine, Bestelldateien und Firmware unverändert.
