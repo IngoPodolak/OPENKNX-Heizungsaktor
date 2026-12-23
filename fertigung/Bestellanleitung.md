@@ -1,4 +1,4 @@
-# Bestellen bei JLCPCB – HZA-12 (Grundplatine v3.1 + Universal-Frontplatine v1.0)
+# Bestellen bei JLCPCB – HZA-12 (Grundplatine v3.1 + Universal-Frontplatine v1.1)
 
 Zwei Platinen im selben Warenkorb:
 - **Grundplatine:** Dateien in `fertigung/HZA12_Base/`

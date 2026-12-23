@@ -1,4 +1,4 @@
-# Offene Punkte und Abweichungen (Grundplatine v3.1, Universal-Front v1.0)
+# Offene Punkte und Abweichungen (Grundplatine v3.1, Universal-Front v1.1)
 
 ## Stand der Designrichtlinie
 v3.0 erfüllt die Designrichtlinie (4. Fassung): Eingänge von LS/FI unten (L L N N, Ux Ux Nx Nx), KNX und 1-Wire unten, Abgänge oben, USB-C vorne im Servicefeld der Controllerfront, ein Controller auf der Front.
@@ -9,7 +9,7 @@ v3.0 erfüllt die Designrichtlinie (4. Fassung): Eingänge von LS/FI unten (L L 
 3. **WAGO 2601-11xx:** Abstand der Lötstiftreihen zur Einführseite (angenommen 6,0 / 11,0 mm) und Klemmenhöhe mit dem Datenblatt vergleichen; ggf. Footprint in `lib/HZA.pretty` anpassen.
 4. **HLK-2M05 auf der Unterseite:** Modul ist 30 × 16 × 19 mm; unter der Basis sind 20 mm bis zum Boden – also 1 mm Luft. Seit v3.1 liegt es neben der Hutschiene (am Gehäusemodell nachgerechnet); vorher stieß es dagegen. Sitz prüfen. Das Modul hat keine eigene Zulassung; wer Wert darauf legt, kann ein Mean Well IRM-02-5 vorsehen (andere Anschlusslage → Footprint ändern).
 5. **KNX-Klemme (seit 14.12.2026 um 90° gedreht):** Pole nebeneinander wie beim Original (rot + rechts, schwarz − links, Leitung von unten); dafür ist die 1-Wire-Klemme 1,2 mm nach links gerückt und die KNX-Insel neu verdrahtet. Der Steckerkörper endet 0,6 mm vor den Anschlüssen des Isolators U5 (Bestückungsumrisse überlappen sich am Rand). Mit dem echten Stecker prüfen.
-6. **USB-C stehend** (SHOU HAN TYPE-C 16P, 8,8 mm): Höhe über der Frontplatine mit dem Gehäuse prüfen; in der JLC-Vorschau die Drehung der Buchse ansehen (eigenes Lötbild).
+6. **USB-C stehend** (G-Switch GT-USB-7051A, 10,5 mm): Höhe über der Frontplatine mit dem Gehäuse prüfen; in der JLC-Vorschau die Drehung der Buchse ansehen (eigenes Lötbild).
 7. **X1 direkt gesteckt:** Lage und Belegung sind geprüft (Stift 1 auf Stift 1, alle 14 Signale gleich). Die Basis braucht eine Stiftleiste mit **langen Stiften** (z. B. PZ254V-22-14-A70-2600, C56446369, Stiftende 23 mm), weil zwischen den Platinen 24 mm liegen und die Buchse 8,5 mm hoch ist.
 8. **NanoBCU:** Ausführung mit **5 V an VCC2**. Sie wird mit gewinkelter Stiftleiste flach auf die Rückseite der Front gelötet. Das Lötbild ist unverändert das der OpenKNX-KiCad-Bibliothek (`NanoBCU_Soldered`); auf der Rückseite der Front stehen die Namen KNX, GND, Save, Rx, Tx, 3V3, Vcc2. Stift KNX gehört ins eckige Lötauge, das Modul liegt im aufgedruckten Rahmen (zur Unterkante der Front). Liegt es andersherum, ist die Reihenfolge gespiegelt – vor dem Löten die Beschriftung des Moduls mit der der Platine vergleichen.
 9. **Gehäuse-Prototyp** (gemeinsames Gehäuse, `gehaeuse/README.md`): Rastarme von Kappe und Blenden, Riegel an der Hutschiene, Länge der Tasten (Taster 1,5 mm hoch), Schlitz zum Abhebeln des KNX-Steckers.
