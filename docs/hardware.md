@@ -7,7 +7,7 @@ Aufbau nach der [Designrichtlinie der OpenKNX-Familie, 4. Fassung](../common/des
 | | |
 |---|---|
 | Kanäle | 12 Ausgänge für thermoelektrische Stellantriebe (stromlos zu oder stromlos offen) |
-| Lastspannung Ux | 24 V AC **oder** 230 V AC (nur Wechselspannung), gemeinsam für alle Kanäle (Klemme „ANTRIEBE“ unten: N N L L, durchbrückbar; intern Ux/Nx) |
+| Lastspannung Ux | 24 V AC **oder** 230 V AC (nur Wechselspannung), gemeinsam für alle Kanäle (Klemme „ANTRIEBE“ unten: L L N N, durchbrückbar; intern Ux/Nx) |
 | Strom je Kanal | bis 0,5 A Dauerstrom (typ. Stellantrieb 1–3 W, Einschaltstrom bis ca. 300 mA) |
 | Strom gesamt | Sicherung TR5 4 A **flink** (auf die Triacs abgestimmt) |
 | Schaltelement | Triac je Kanal, geräuschlos, verschleißfrei, für PWM geeignet |
@@ -15,7 +15,7 @@ Aufbau nach der [Designrichtlinie der OpenKNX-Familie, 4. Fassung](../common/des
 | Diagnose | Summenstrommessung (Messwiderstand, zwei Bereiche) → Überlast, Kurzschluss, „Antrieb fehlt“, „Ux fehlt“ |
 | Ausfallzustand | Wächter auf der Basis: bleiben die Übernahme-Impulse der Front aus (Absturz, Busausfall, Front gezogen), werden alle Ausgänge stromlos |
 | Fühler | 1-Wire-Eingang (GND/DQ/3,3 V) z. B. für DS18B20 als Vor- und Rücklauffühler, DS2484-Master auf der Front |
-| Versorgung | Front und Trennstufe aus dem KNX-Bus (NanoBCU), Leistungsteil aus 230 V über HLK-2M05 (Klemme L N) |
+| Versorgung | Front und Trennstufe aus dem KNX-Bus (NanoBCU), Leistungsteil aus 230 V über HLK-2M05 (Klemmen L L N N, durchbrückbar) |
 | Bedienung | je Kanal 1 Taster + 1 RGB-Lichtpunkt, dazu NETZ, HAND (Taster + Lichtpunkt), PROG-Taster + LED |
 | Firmware-Update | USB-C vorne im Servicefeld (unter der Magnetkappe), BOOT- und RESET-Taster |
 | Gehäuse | 6 TE (106 × 90 × 60,5 mm), Hutschiene oder Aufputz, 3D-Druck schwarz/weiß |
@@ -29,17 +29,17 @@ Aufbau nach der [Designrichtlinie der OpenKNX-Familie, 4. Fassung](../common/des
         │ USB-C                             ▢ HAND       │
         │ BOOT RST                                       │
         └──────────────────────────────────────────────┘
- unten  [1-Wire] [KNX]   [L N]                [N N L L Antriebe]  ← Fühler, Bus, Einspeisung von LS/FI
+ unten  [1-Wire] [KNX]            [L L N N Netz]  [L L N N Antriebe]  ← Fühler, Bus, Einspeisung von LS/FI
 ```
 
 ## Basisplatine (101 × 86 mm, `leistung/`)
 - **Klemmen oben** (WAGO 2601, 2 × 12-polig): je Kanal A (geschaltet) und N.
-- **Klemmen unten** (von links): 1-Wire (GND/DQ/3,3 V), KNX-Busklemme (Pole nebeneinander, + rechts, Leitung von unten), L N (Versorgung Netzteil, seit v3.1 zweipolig), „ANTRIEBE“ N N L L (Ventilspannung 24/230 V~, intern Nx/Ux, durchbrückbar). Seit v3.0 sitzt die KNX-Insel links, weil X1 der Universal-Front am linken Rand liegt.
+- **Klemmen unten** (von links): 1-Wire (GND/DQ/3,3 V), KNX-Busklemme (Pole nebeneinander, + rechts, Leitung von unten), „NETZ“ L L N N (Versorgung Netzteil, durchbrückbar), „ANTRIEBE“ L L N N (Ventilspannung 24/230 V~, intern Nx/Ux, durchbrückbar). Seit v3.0 sitzt die KNX-Insel links, weil X1 der Universal-Front am linken Rand liegt.
 - **Je Kanal:** ein Triac BT137S-600E (DPAK, 8 A, 600 V, Zündstrom 10 mA). T2 mit der Kühlfahne liegt am Abgang, T1 aller Triacs an der gemeinsamen Schiene „Ux hinter Sicherung und Messwiderstand“. Am Gate: 1 kΩ nach T1 (kein Zünden durch Störungen) und 120 Ω zum TLC5925.
 - **Die Logik der Basis liegt auf Ux-Potential:** +5 V der Basis = gemeinsame Triac-Schiene (Netzbrücke NT1), GND liegt 5 V darunter. Der TLC5925 zieht je eingeschaltetem Kanal dauernd 19 mA Zündstrom aus dem Gate – dadurch schalten die Triacs auch die kleinen Ströme der 230-V-Antriebe (ca. 10 mA) sicher. Optokoppler je Kanal entfallen. **Auf der ganzen Grundplatine liegt im Betrieb Ventilspannung – auch an TLC5925, Messwandler und Wächter.**
 - **Summenstrom:** Messwiderstand R3 (50 mΩ, 2512) in der Ux-Zuleitung, Abgriffe direkt an den Innenkanten. Zwei Differenzverstärker (MCP6002) um die halbe Versorgung herum: fein (Verstärkung 19,6 → ±2,5 A, 1,2 mA je Schritt) und grob (Verstärkung 5 → ±10 A, 4,9 mA je Schritt) an den beiden Eingängen des MCP3202. Gemessen wird verhältnisgleich zur Versorgung, der Nullpunkt wird bei ausgeschalteten Kanälen abgeglichen.
 - **Ux fehlt:** wird über den Summenstrom erkannt (eingeschaltete Kanäle ohne Strom).
-- **Netzteil HLK-2M05** auf der Unterseite, quer zwischen den Klemmen „NETZ“ und „ANTRIEBE“ (Netzseite links, Ausgang rechts, Frässchlitz dazwischen; seit v3.1, vorher stieß es an die Hutschiene) – das einzige Teil unten. Feinsicherung 0,5 A und Varistor davor, dahinter 100 µF, Ferritperle L1 und 22 µF. Sein Ausgang ist mit Ux verbunden (siehe oben); die Trennung zwischen L/N und Ux übernimmt das Netzteil.
+- **Netzteil HLK-2M05** auf der Unterseite, quer zwischen der Trennstufe U5 und der Klemme „NETZ“ (Ausgang links, Netzseite rechts, Frässchlitz dazwischen; seit v3.1, vorher stieß es an die Hutschiene) – das einzige Teil unten. Feinsicherung 0,5 A und Varistor davor, dahinter 100 µF, Ferritperle L1 und 22 µF. Sein Ausgang ist mit Ux verbunden (siehe oben); die Trennung zwischen L/N und Ux übernimmt das Netzteil.
 - **SPI-Teilnehmer:** TLC5925 (12 Ausgänge), MCP3202. Alle hinter dem **ISO7762F** (4 hin: SCK, MOSI, CS_ADC, LATCH · 2 zurück: MISO, IRQ). Pinbelegung nach TI-Datenblatt (1 VCC1, 2–5 INA–IND, 6 OUTE, 7 OUTF, 8 GND1, 9 GND2, 10 INF, 11 INE, 12–15 OUTD–OUTA, 16 VCC2). **IRQ** meldet den Zustand von /OE zurück: low = Ausgänge freigegeben, high = Wächter hat abgeschaltet. Bestellt wird einheitlich der ISO7762**F** (Ruhepegel low, Designrichtlinie 13.12.2026): Fehlt der Front die Versorgung, sehen TLC5925 und Wächter low statt high – der Wächter schaltet trotzdem ab. Hat dagegen die Basis keine 230-V-Versorgung, meldet IRQ ebenfalls low; die Firmware erkennt diesen Fall am Messwandler (antwortet nicht bzw. liefert 0). Der Footprint hat innen gekürzte Pads, damit auf der Platine volle 8,0 mm zwischen den Padreihen bleiben.
 - **Wächter:** 74LVC1G123 (Gehäuse SM8/DCT) wird von der **fallenden Flanke** von LATCH nachgetriggert (ca. 0,5 s). Fehlen die Impulse, sperrt er über 74LVC1G04 den /OE des TLC5925 → kein Zündstrom → alle Triacs gehen beim nächsten Nulldurchgang aus. Beim Einschalten ist /OE über 10 kΩ hochgezogen → alles aus.
 - **KNX-Insel** (links): senkrechter Streifen am linken Rand mit X1 (genau unter X1 der Front, Pin 1 oben links) und darunter ein Block unten links mit 1-Wire-Klemme, KNX-Klemme und Seite 1 des Isolators. Unter X1 sitzen der 1-Wire-Schutz (U4, R6) und die Kennung R8 (10 kΩ); C9 sitzt oberhalb des Isolators.

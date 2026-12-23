@@ -45,7 +45,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | Last | 24 V AC oder 230 V AC (gemeinsam, nur Wechselspannung), bis 0,5 A je Kanal, Sicherung 4 A flink |
 | Messung | Summenstrom in zwei Bereichen (1,2 mA / 5 mA Auflösung), MCP3202 + MCP6002 |
 | Fühler | 1-Wire, bis 16 Fühler (DS18B20) |
-| Anschlüsse | WAGO-Hebelklemmen · **oben:** Kanäle 1–12 (A/N) · **unten:** 1-Wire, KNX, L N, Nx Nx Ux Ux |
+| Anschlüsse | WAGO-Hebelklemmen · **oben:** Kanäle 1–12 (A/N) · **unten:** 1-Wire, KNX, L L N N, Ux Ux Nx Nx |
 | Bedienung | je Kanal Taster und RGB-Lichtpunkt, NETZ und HAND, PROG, USB-C vorne |
 | Elektronik | Front: RP2040, 16 MB Flash, NanoBCU V2 · Basis: kein eigener Controller, Ansteuerung über SPI, Netzteil HLK-2M05 |
 | Trennung Netz ↔ KNX | ISO7762F (verstärkt) mit Frässchlitz |

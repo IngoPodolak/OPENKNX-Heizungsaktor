@@ -1,7 +1,7 @@
 # Offene Punkte und Abweichungen (Grundplatine v3.1, Universal-Front v1.0)
 
 ## Stand der Designrichtlinie
-v3.0 erfüllt die Designrichtlinie (4. Fassung): Eingänge von LS/FI unten (L N, Nx Nx Ux Ux), KNX und 1-Wire unten, Abgänge oben, USB-C vorne im Servicefeld der Controllerfront, ein Controller auf der Front.
+v3.0 erfüllt die Designrichtlinie (4. Fassung): Eingänge von LS/FI unten (L L N N, Ux Ux Nx Nx), KNX und 1-Wire unten, Abgänge oben, USB-C vorne im Servicefeld der Controllerfront, ein Controller auf der Front.
 
 ## Vor der Bestellung prüfen
 1. **Gehäusebauform der Bausteine beim Bestellen:** BT137S-600**E** (DPAK, 10 mA Zündstrom), CA-IS3762**LW** (breites SOIC-16, Ruhepegel low), SN74LVC1G123**DCT**R (SM8, 0,65 mm Raster – nicht DCU), MCP3202-CI/**SN** (SOIC-8), MCP6002-I/**SN** (SOIC-8). Andere Bauformen passen nicht auf die Platine.
@@ -27,7 +27,7 @@ Die Grundplatine liegt im Betrieb auf Ux-Potential – erst `sicherheit.md` lese
 
 ## Stand der Prüfung (Grundplatine v3.0, Universal-Front v1.0, 14.12.2026)
 - KiCad-Regelprüfung beider Platinen ohne Abstandsfehler, alle Netze verbunden; jedes Pad der Grundplatine stimmt mit `design.py` überein (`gen/abgleich.py`).
-- Abstände nachgemessen (`gen/abstand.py`): KNX-Insel 8,0 mm, L/N 6,2 mm (Soll 6 mm), Nx/Abgänge 1,5–1,6 mm.
+- Abstände nachgemessen (`gen/abstand.py`): KNX-Insel 8,0 mm, L/N 6,05 mm (Soll 6 mm), Nx/Abgänge 1,5–1,6 mm.
 - Front: Netze aller Bausteine gegen die Datenblätter (RP2040, Flash, Regler, Dioden, DS2484, 74HC165, Pegelwandler, USB-Schutz), LED-Kette NETZ, HAND, Kanal 1–12, Tasterkette HAND, Kanal 1–12, NanoBCU Rx/Tx gekreuzt.
 - Firmware: Erkennung „Basis ohne Netz“ und Kurzschlussschutz am PC geprüft (`firmware/openknx/test/sim/sim_messwandler`).
 - Pinbelegungen gegen Datenblätter geprüft: ISO7762, BT137S (1 = T1, 2/Fahne = T2, 3 = Gate), TLC5925, MCP3202, MCP6002, 74LVC1G123, HLK-2M05.

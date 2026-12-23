@@ -322,12 +322,12 @@ def base_extra(board, nets):
     W, H = 101.0, 86.0
     # --- Frässchlitze
     add_slot(board, 30.5, 73.9, 32.5, 85.3)                     # ISO7762F (KNX-Insel <-> Basis auf Ux-Potential)
-    add_slot(board, 69.2, 69.2, 70.4, 79.6)                     # Netzteil: Netz <-> Ausgang
+    add_slot(board, 49.3, 69.2, 50.5, 79.6)                     # Netzteil: Netz <-> Ausgang
     # --- Netzteil-Eingang L/N: 6 mm zu allem anderen (DRC-Regel), hier zusätzlich als Sperrflächen für Leiterbahnen
-    add_keepout(board, [(40.6, 63.4), (72.6, 63.4), (72.6, 69.4), (40.6, 69.4)], 'Barriere Netz oben')
-    add_keepout(board, [(40.6, 69.4), (46.2, 69.4), (46.2, H), (40.6, H)], 'Barriere Netz links')
-    add_keepout(board, [(67.0, 69.4), (72.6, 69.4), (72.6, H), (67.0, H)], 'Barriere Netz rechts')
-    add_keepout(board, [(46.2, 69.4), (67.0, 69.4), (67.0, H), (46.2, H)], 'Netz nur oben', layers=('B.Cu',))
+    add_keepout(board, [(46.0, 64.0), (86.4, 64.0), (86.4, 69.4), (46.0, 69.4)], 'Barriere Netz oben')
+    add_keepout(board, [(46.0, 69.4), (52.0, 69.4), (52.0, H), (46.0, H)], 'Barriere Netz links')
+    add_keepout(board, [(80.3, 69.4), (86.3, 69.4), (86.3, H), (80.3, H)], 'Barriere Netz rechts')
+    add_keepout(board, [(52.0, 69.4), (80.3, 69.4), (80.3, H), (52.0, H)], 'Netz nur oben', layers=('B.Cu',))
     add_keepout(board, [(0, 85.45), (W, 85.45), (W, H), (0, H)], 'Rand unten')
     add_keepout(board, [(0, 0), (0.55, 0), (0.55, H), (0, H)], 'Rand links')
     # --- KNX-Insel: verstärkte Trennung, 8 mm zu allem anderen (DRC-Regel) + Sperrring für Leiterbahnen
@@ -358,8 +358,8 @@ def base_extra(board, nets):
     txt('KNX/SELV', 14.0, 72.4, 0.8)
     for k, x in enumerate(design.OUT_X):
         txt(f'{k+1}', x + 3.6, design.TRIAC_Y[k % 2] - 2.0, 0.8)
-    for x, s_ in ((85.25, 'Nx'), (88.75, 'Nx'), (92.25, 'Ux'), (95.75, 'Ux'), (48.0, 'L'), (51.5, 'N')):
-        txt(s_, x, 71.8 if x < 60 else 73.2, 0.8)
+    for x, s_ in ((87.6, 'Ux'), (91.1, 'Ux'), (94.6, 'Nx'), (98.1, 'Nx'), (69.15, 'L'), (72.65, 'L'), (76.15, 'N'), (79.65, 'N')):
+        txt(s_, x, 71.8 if x < 82 else 73.2, 0.8)
 
 
 def front_extra(board, nets):

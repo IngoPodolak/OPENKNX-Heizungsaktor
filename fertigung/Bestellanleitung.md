@@ -36,8 +36,7 @@ Die Grundplatine enthält Frässchlitze – sie stehen in den Gerber-Daten, nich
 | Teil | Menge |
 |---|---|
 | WAGO 2601-1112 (12-polig) | 2 |
-| WAGO 2601-1104 (4-polig, Antriebe) | 1 |
-| WAGO 2601-1102 (2-polig, Netz) | 1 |
+| WAGO 2601-1104 (4-polig, Netz und Antriebe) | 2 |
 | WAGO 2601-1103 (3-polig) | 1 |
 | Sicherungshalter TR5 (Littelfuse 560) + Sicherung TR5 **4 A flink** (Littelfuse 370) | 1 |
 | Varistor 10D431K | 1 |

@@ -221,8 +221,8 @@ def base_board():
     B.add('J2', 'WAGO12', j2, 'K1-K6 (A/N)', (13.75, 0.0, 0, 'F'), 'Klemmen')
     B.add('J3', 'WAGO12', j3, 'K7-K12 (A/N)', (57.25, 0.0, 0, 'F'), 'Klemmen')
     # ---------------- unten (Eingänge, 180° gedreht, Ursprung = Pol 1)
-    B.add('J1', 'WAGO4', {'1': 'UX_IN', '2': 'UX_IN', '3': 'NX', '4': 'NX'}, 'Nx Nx Ux Ux', (95.75, H, 180, 'F'), 'Klemmen')
-    B.add('J4', 'WAGO2', {'1': 'N_IN', '2': 'L_IN'}, 'L N', (51.5, H, 180, 'F'), 'Klemmen')
+    B.add('J1', 'WAGO4', {'1': 'NX', '2': 'NX', '3': 'UX_IN', '4': 'UX_IN'}, 'Ux Ux Nx Nx', (98.1, H, 180, 'F'), 'Klemmen')
+    B.add('J4', 'WAGO4', {'1': 'N_IN', '2': 'N_IN', '3': 'L_IN', '4': 'L_IN'}, 'L L N N', (79.65, H, 180, 'F'), 'Klemmen')
 
     # ---------------- Ux-Eingang: Sicherung (flink, schützt die Triacs), Varistor, Messwiderstand
     B.add('F1', 'TR5_4A', {'1': 'UX_IN', '2': 'UX_FU'}, 'TR5 4A F', (94.0, 64.54, 90, 'F'), 'Ux-Eingang')
@@ -265,10 +265,10 @@ def base_board():
         B.add(f'R{200+k}', 'R0603', {'1': f'G{k}', '2': f'GD{k}'}, '120R', (x + 2.28, 45.0, 270, 'F'), g)
 
     # ---------------- 230-V-Versorgung (L/N) -> HLK-2M05 auf der Unterseite (einziges Teil unten)
-    B.add('RV2', 'MOV561', {'1': 'N_IN', '2': 'L_F'}, '07D561K', (55.4, 80.6, 0, 'F'), 'Netzteil')
-    B.add('F2', 'F2410_500mA', {'1': 'L_IN', '2': 'L_F'}, '0,5A T', (65.0, 79.0, 90, 'F'), 'Netzteil')
+    B.add('RV2', 'MOV561', {'1': 'N_IN', '2': 'L_F'}, '07D561K', (64.7, 81.9, 180, 'F'), 'Netzteil')
+    B.add('F2', 'F2410_500mA', {'1': 'L_IN', '2': 'L_F'}, '0,5A T', (55, 79, 90, 'F'), 'Netzteil')
     B.add('PS1', 'HLK2M05', {'1': 'N_IN', '2': 'L_F', '3': 'GND', '4': 'V5_RAW'}, 'HLK-2M05 (Unterseite)',
-          (56.1, 71.5, 0, 'B'), 'Netzteil')
+          (64.7, 71.1, 180, 'B'), 'Netzteil')
     B.add('L1', 'FB1206', {'2': 'V5_RAW', '1': '+5V'}, 'Ferrit 120R/2A', (76.0, 61.0, 0, 'F'), 'Netzteil')
     B.add('C2', 'C1206', {'1': '+5V', '2': 'GND'}, '22uF', (80.0, 61.0, 90, 'F'), 'Netzteil')
     B.add('C3', 'CPOL', {'1': 'V5_RAW', '2': 'GND'}, '100uF/10V', (68.0, 54.0, 0, 'F'), 'Netzteil')
