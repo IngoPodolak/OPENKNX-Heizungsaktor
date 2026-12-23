@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-23 (Lötreihenfolge)
+- Fertigungshinweis: Die Pins des Varistors RV2 liegen unter dem Netzteil. RV2 zuerst einlöten und bündig kürzen, erst dann das Netzteil.
+- Neues Prüfwerkzeug `common/werkzeuge/kollision.py`. Platine, Bestelldateien und Firmware unverändert.
+
 ## 2026-12-22 (Firmware 0.6.1, Probelauf der fertigen Firmware)
 - **KNX-Stack: Endlosschleife behoben.** Sendete ein Objekt ohne Gruppenadresse, dessen Nummer kleiner ist als die des ersten verknüpften Objekts, blieb das Gerät hängen und startete alle 16 s neu. Der Fehler steckt in den veröffentlichten Ständen von OpenKNX/knx und ist dort erst in einem Entwicklungszweig behoben (`knx.patch`). Solche Objekte senden außerdem nicht mehr an 0/0/0.
 - Geprüft mit der fertigen uf2 in einem RP2040-Emulator an einer Grundplatine nach der Netzliste der Platine: Start, KNX-Anmeldung, PROG-Taste, Programmierung über den Bus, Stellwerte, Ausgänge, Strommessung, Fronttasten. Nicht am Gerät erprobt.
