@@ -1,0 +1,18 @@
+(version 1)
+# HZA-12 Grundplatine v2.0 (Triac) – Abstände; spätere Regeln haben Vorrang
+# Die Logik der Basis liegt auf Ux-Potential. Verstärkt getrennt sind nur: KNX-Insel und Netzteil-Eingang L/N.
+(rule "KNX-Insel <-> alles andere (verstaerkte Isolierung, 8 mm, ausser im Isolator)"
+  (condition "A.NetClass == 'KNX' && B.NetClass != 'KNX' && !(A.insideCourtyard('U5') && B.insideCourtyard('U5'))")
+  (constraint clearance (min 8.0mm)))
+(rule "Netzteil-Eingang L/N <-> alles andere (6 mm; Ux kann Schutzkleinspannung 24 V sein)"
+  (condition "A.NetClass == 'NETZ' && B.NetClass != 'NETZ'")
+  (constraint clearance (min 6.0mm)))
+(rule "Ux-Zuleitung vor der Sicherung <-> Nx (2 mm, Klemmenraster ausgenommen)"
+  (condition "A.NetName == 'UX_IN' && B.NetName == 'NX' && !(A.Type == 'Pad' && B.Type == 'Pad')")
+  (constraint clearance (min 2.0mm)))
+(rule "Netz L <-> Netz N (2 mm, Klemmenraster ausgenommen)"
+  (condition "(A.NetName == 'L_IN' || A.NetName == 'L_F') && B.NetName == 'N_IN' && !(A.Type == 'Pad' && B.Type == 'Pad')")
+  (constraint clearance (min 2.0mm)))
+(rule "Pads innerhalb des Isolators (Gehaeuseabstand massgebend)"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.insideCourtyard('U5') && B.insideCourtyard('U5')")
+  (constraint clearance (min 0.3mm)))
