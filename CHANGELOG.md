@@ -1,7 +1,7 @@
 # Änderungen
 
-## 2026-12-24 (Prüfung: Korrekturen, Test-Zweig `pruefung-korrekturen`)
-- **Firmware: falsche Grundplatine sperrt alles.** Die Front misst die Kennung an X1.14 (16 Messungen je Runde, Median, Entscheidung nach 3 gleichen Runden, `common/firmware/BasisKennung.h`). Bis zur Freigabe laufen weder SPI noch Zeitgeber, LATCH bleibt low; bei falscher Kennung blinkt NETZ schnell rot und das Protokoll meldet den Fehler. Neue Simulation `test/sim/sim_kennung`. ETS-Objekte, Parameter und Speicher unverändert. Die UF2-Datei ist noch nicht neu übersetzt.
+## 2026-12-24 (Prüfung vom 23.12.2026: Korrekturen)
+- **Firmware: falsche Grundplatine sperrt alles.** Die Front misst die Kennung an X1.14 (16 Messungen je Runde, Median, Entscheidung nach 3 gleichen Runden, `common/firmware/BasisKennung.h`). Bis zur Freigabe laufen weder SPI noch Zeitgeber, LATCH bleibt low; bei falscher Kennung blinkt NETZ schnell rot und das Protokoll meldet den Fehler. Neue Simulation `test/sim/sim_kennung`. ETS-Objekte, Parameter und Speicher unverändert. Firmware neu übersetzt: `release/HZA-12-Heizungsaktor-0.6.1.uf2` und das Release-Paket enthalten die Sperre (ETS-Daten im Paket unverändert).
 - **Warnhinweise** in `README.md`, `docs/sicherheit.md` und `docs/offene-punkte.md`: Die 24-V-Ventilklemmen immer wie 230 V behandeln, das Netzteil HLK-2M05 trennt nur mit 3 kV (keine Schutzkleinspannung); das erste Muster nur mit 24 V aus einem Trenntransformator betreiben.
 - **Anleitung NanoBCU:** gerade Stiftleiste, etwa 6 mm Abstand, Stifte bündig kürzen (vorher stand „gewinkelt“).
 - `common/` aktualisiert (Stapelabstand je Gerät, Isolierhaube im Gehäusewerkzeug, gemeinsame Kennungsprüfung); das Gehäuse des Heizungsaktors ändert sich dadurch nicht.
