@@ -49,5 +49,10 @@ Die Grundplatine enthält Frässchlitze – sie stehen in den Gerber-Daten, nich
 
 Genaue Liste je Platine: `*_Handbestueckung.csv`.
 
+**Hinweise zum Einlöten**
+- **NanoBCU nur in der 5-V-Ausführung** (VCC2 = 5 V, auf dem Modul **R4 = 33 kΩ**). Vor dem Einlöten das Modul an den KNX-Bus legen und **Pin 7 (Vcc2) gegen GND messen: 5 V**. Zeigt er etwa 3,3 V, ist es die falsche Ausführung – nicht einlöten.
+- **KNX-Stecker:** Das Stiftmaß des Busklemmen-Steckers ist noch **nicht am Datenblatt gegen die Bohrung geprüft** (Lötbild: Bohrung 1,1 mm). Vor der Bestellung mit einem echten Stecker vergleichen.
+- **Reihenfolge Netzteil:** Das Netzteil PS1 (Unterseite) verdeckt die Lötstellen von **RV2 und J4**. Deshalb **RV2 und J4 zuerst** einlöten, ihre Stifte auf der Unterseite kurz abschneiden, erst danach PS1.
+
 ## 4. Danach
 Gehäuse drucken (`gehaeuse/druck/`), Test-Firmware aufspielen (`firmware/testfirmware/`), Inbetriebnahme nach `docs/offene-punkte.md`. Vorher `docs/sicherheit.md` lesen.

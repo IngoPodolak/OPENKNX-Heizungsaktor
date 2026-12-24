@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-24 (Korrektur Prototyp, Test-Zweig `korrektur-prototyp`)
+- **Bestellanleitung:** NanoBCU nur 5-V-Ausführung (R4 = 33 kΩ, Pin 7 messen); Stiftmaß des KNX-Steckers noch offen; RV2 und J4 vor PS1 einlöten und Stifte kürzen.
+- Wächter U7: Der Ersatz Nexperia 74LVC1G123DP,125 (C513291, TSSOP-8) liegt fertig im Zweig `korrektur-prototyp-u7`, ist aber nicht übernommen – C123302 war am 24.12.2026 nachmittags wieder mit 292 Stück lagernd.
+
 ## 2026-12-24 (Prüfung: Korrekturen, Test-Zweig `pruefung-korrekturen`)
 - **Firmware: falsche Grundplatine sperrt alles.** Die Front misst die Kennung an X1.14 (16 Messungen je Runde, Median, Entscheidung nach 3 gleichen Runden, `common/firmware/BasisKennung.h`). Bis zur Freigabe laufen weder SPI noch Zeitgeber, LATCH bleibt low; bei falscher Kennung blinkt NETZ schnell rot und das Protokoll meldet den Fehler. Neue Simulation `test/sim/sim_kennung`. ETS-Objekte, Parameter und Speicher unverändert. Die UF2-Datei ist noch nicht neu übersetzt.
 - **Warnhinweise** in `README.md`, `docs/sicherheit.md` und `docs/offene-punkte.md`: Die 24-V-Ventilklemmen immer wie 230 V behandeln, das Netzteil HLK-2M05 trennt nur mit 3 kV (keine Schutzkleinspannung); das erste Muster nur mit 24 V aus einem Trenntransformator betreiben.
