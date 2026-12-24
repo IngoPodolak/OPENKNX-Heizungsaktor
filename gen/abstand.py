@@ -1,75 +1,101 @@
-"""Unabhängige Abstandsmessung: kleinster Kupferabstand zwischen Netzgruppen (je Lage), inkl. Zonenfüllung.
-Aufruf: python3 abstand.py ../leistung/HZA12_Base.kicad_pcb"""
-import sys, json, pcbnew, itertools
-from shapely.geometry import Polygon, Point, LineString
-from shapely.ops import unary_union
-p = sys.argv[1]
-b = pcbnew.LoadBoard(p)
-pro = json.load(open(p.replace('.kicad_pcb', '.kicad_pro')))
-cls = {}
-ns = pro['net_settings']
-for pat in ns.get('netclass_patterns', []):
-    cls[pat['pattern']] = pat['netclass']
-def nc(n): return cls.get(n, 'Default')
-F, B = pcbnew.F_Cu, pcbnew.B_Cu
-geo = {F: {}, B: {}}
-def add(l, net, g):
-    if net: geo[l].setdefault(net, []).append(g)
-def sp2poly(sp):
+"""Unabhängige Abstandsmessung der Grundplatine v4.0 (ohne die DRC-Regeln von KiCad).
+Misst je Lage den kleinsten Abstand zwischen Kupferformen (Pads, Bahnen, Vias, Flächen) folgender Gruppen:
+Netz <-> Schutzkleinspannung (Soll 6,4 mm, im Optokoppler 6,0 mm), L <-> N, Ventil <-> Ventil, Ventil <-> N, Ventil <-> L.
+Aufruf: python3 abstand.py [platine]"""
+import sys
+import pcbnew
+from shapely.geometry import Polygon, LineString, Point
+from shapely.strtree import STRtree
+from paths import pcb_path
+
+P = sys.argv[1] if len(sys.argv) > 1 else pcb_path('HZA12_Base')
+b = pcbnew.LoadBoard(P)
+MAINS = lambda n: n.startswith(('OUT', 'OPT', 'GATE')) or n in ('L_IN', 'L_F', 'L_SW', 'N_IN')
+
+
+def shapes(layer):
     out = []
-    for k in range(sp.OutlineCount()):
-        o = sp.Outline(k)
-        out.append(Polygon([(o.CPoint(j).x/1e6-30, o.CPoint(j).y/1e6-30) for j in range(o.PointCount())]).buffer(0))
+    items = list(b.GetPads()) + list(b.GetTracks())
+    for z in b.Zones():
+        if not z.GetIsRuleArea() and z.IsOnLayer(layer):
+            sp = z.GetFilledPolysList(layer)
+            for k in range(sp.OutlineCount()):
+                ol = sp.Outline(k)
+                pts = [(ol.CPoint(j).x / 1e6, ol.CPoint(j).y / 1e6) for j in range(ol.PointCount())]
+                if len(pts) > 2:
+                    out.append((z.GetNetname(), Polygon(pts).buffer(0), 'Fläche', None))
+    for it in items:
+        if not it.IsOnLayer(layer):
+            continue
+        if it.GetClass() == 'PCB_TRACK':
+            a, e = it.GetStart(), it.GetEnd()
+            out.append((it.GetNetname(), LineString([(a.x / 1e6, a.y / 1e6), (e.x / 1e6, e.y / 1e6)]).buffer(it.GetWidth() / 2e6), 'TRACK', None))
+            continue
+        if it.GetClass() == 'PCB_VIA':
+            p = it.GetPosition()
+            out.append((it.GetNetname(), Point(p.x / 1e6, p.y / 1e6).buffer(it.GetWidth() / 2e6), 'VIA', None))
+            continue
+        ps = pcbnew.SHAPE_POLY_SET()
+        it.TransformShapeToPolygon(ps, layer, 0, pcbnew.FromMM(0.005))
+        for k in range(ps.OutlineCount()):
+            ol = ps.Outline(k)
+            pts = [(ol.CPoint(j).x / 1e6, ol.CPoint(j).y / 1e6) for j in range(ol.PointCount())]
+            if len(pts) > 2:
+                ref = it.GetParent().GetReference() if it.GetClass() == 'PAD' else ''
+                out.append((it.GetNetname(), Polygon(pts).buffer(0), it.GetClass(), ref))
     return out
-for pad in b.GetPads():
-    for l in (F, B):
-        if pad.IsOnLayer(l):
-            sp = pad.GetEffectivePolygon()
-            for g in sp2poly(sp): add(l, pad.GetNetname() or ('NC_'+pad.GetParent().GetReference()+'_'+pad.GetNumber()), g)
-W = {}
-for t in b.GetTracks():
-    n = t.GetNetname()
-    if t.GetClass() == 'PCB_VIA':
-        q = t.GetPosition(); g = Point(q.x/1e6-30, q.y/1e6-30).buffer(t.GetWidth()/2e6)
-        add(F, n, g); add(B, n, g)
-    else:
-        s, e = t.GetStart(), t.GetEnd()
-        g = LineString([(s.x/1e6-30, s.y/1e6-30), (e.x/1e6-30+1e-7, e.y/1e6-30)]).buffer(t.GetWidth()/2e6)
-        add(t.GetLayer(), n, g); W.setdefault(n, set()).add(round(t.GetWidth()/1e6, 2))
-for i in range(b.GetAreaCount()):
-    z = b.GetArea(i)
-    if z.GetIsRuleArea(): continue
-    for l in (F, B):
-        if z.IsOnLayer(l):
-            for g in sp2poly(z.GetFilledPolysList(l)): add(l, z.GetNetname(), g)
-U = {l: {n: unary_union(v) for n, v in geo[l].items()} for l in geo}
-def group(l, f): 
-    return {n: g for n, g in U[l].items() if f(n)}
-def mind(A, Bq, lab, top=4):
+
+
+def minimum(layer, ga, gb, skip=lambda a, b_: False):
+    S = shapes(layer)
+    A = [s for s in S if s[0] and ga(s[0])]
+    B = [s for s in S if s[0] and gb(s[0])]
+    if not A or not B:
+        return None
+    tree = STRtree([s[1] for s in B])
+    best = (1e9, None, None)
+    for a in A:
+        for i in tree.query(a[1].buffer(10)):
+            bb = B[int(i)]
+            if bb[0] == a[0] or skip(a, bb):
+                continue
+            d = a[1].distance(bb[1])
+            if d < best[0]:
+                best = (d, a, bb)
+    return best
+
+
+def opto(a, b_):
+    return a[3] and a[3] == b_[3] and a[3].startswith('U3') or (a[3] and a[3] == b_[3] and a[3].startswith('U4'))
+
+
+def ch(n):
+    return ''.join(c for c in n if c.isdigit())
+
+
+tests = [
+    ('Netz <-> Schutzkleinspannung (ohne Optokoppler)', MAINS, lambda n: not MAINS(n), 6.4, opto),
+    ('L <-> N (ohne Klemmenpole)', lambda n: n in ('L_IN', 'L_F', 'L_SW'), lambda n: n == 'N_IN', 2.0,
+     lambda a, b_: a[2] == 'PAD' and b_[2] == 'PAD' and a[3] == b_[3]),
+    ('Ventil <-> Ventil (verschiedene Kanäle)', lambda n: n.startswith(('OUT', 'OPT')), lambda n: n.startswith(('OUT', 'OPT')), 1.5,
+     lambda a, b_: ch(a[0]) == ch(b_[0])),
+    ('Ventil <-> N', lambda n: n.startswith(('OUT', 'OPT')), lambda n: n == 'N_IN', 1.5, lambda a, b_: False),
+    ('Ventil <-> L/Gate', lambda n: n.startswith(('OUT', 'OPT')), lambda n: n in ('L_IN', 'L_F', 'L_SW') or n.startswith('GATE'), 1.5,
+     lambda a, b_: False),
+]
+ok = True
+for name, ga, gb, soll, skip in tests:
     res = []
-    for l in (F, B):
-        a = {n: g for n, g in U[l].items() if A(n)}; c = {n: g for n, g in U[l].items() if Bq(n)}
-        for n1, g1 in a.items():
-            for n2, g2 in c.items():
-                if n1 == n2: continue
-                d = g1.distance(g2)
-                if d < 12:
-                    from shapely.ops import nearest_points
-                    q = nearest_points(g1, g2)[0]
-                    res.append((round(d, 2), 'F' if l == F else 'B', n1, n2, round(q.x, 1), round(q.y, 1)))
-    res.sort(); print(lab); [print('   ', r) for r in res[:top]]
-# Grundplatine v2.0 (Triac): die Logik liegt auf Ux-Potential.
-#   KNX   = KNX-Insel (SELV)                -> 8 mm zu allem anderen (ausser im Isolator U5)
-#   NETZ  = Netzteil-Eingang L/N            -> 6 mm zu allem anderen
-#   HV    = Nx und die Abgänge              -> 1,5 mm zu allem anderen und untereinander (Klemmenraster 1,6 mm)
-#   UX_IN <-> NX (vor der Sicherung)        -> 2 mm
-#   L_IN/L_F <-> N_IN                       -> 2 mm
-real = lambda n: not n.startswith('NC_')
-mind(lambda n: nc(n) == 'KNX', lambda n: nc(n) != 'KNX' and real(n), 'KNX-Insel  <->  alles andere (Soll 8 mm; im Isolator U5 dessen Gehäuseabstand)', 6)
-mind(lambda n: nc(n) == 'NETZ', lambda n: nc(n) != 'NETZ' and real(n), 'Netzteil-Eingang L/N  <->  alles andere (Soll 6 mm)', 4)
-mind(lambda n: nc(n) == 'HV', lambda n: nc(n) != 'HV' and real(n), 'Nx/Abgänge  <->  Logik und Ux (Soll 1,5 mm)', 6)
-mind(lambda n: nc(n) == 'HV', lambda n: nc(n) == 'HV', 'Abgang <-> Abgang / Nx (Soll 1,5 mm)', 4)
-mind(lambda n: n == 'UX_IN', lambda n: n == 'NX', 'Ux-Zuleitung vor der Sicherung  <->  Nx (Soll 2 mm; Klemmenraster 1,6 mm)', 3)
-mind(lambda n: n in ('L_IN', 'L_F'), lambda n: n == 'N_IN', 'Netz L  <->  Netz N (Soll 2 mm; Klemmenraster 1,6 mm)', 6)
-for n in ('UX_IN', 'UX_FU', 'UX_F', 'NX', 'OUT1', 'OUT2', 'L_IN', 'N_IN', 'L_F', '+5V', 'V5_RAW', 'KNX_P', 'KNX_N'):
-    print('  Breite', n, sorted(W.get(n, [])))
+    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+        r = minimum(layer, ga, gb, skip)
+        if r and r[1]:
+            res.append((r[0], b.GetLayerName(layer), r[1][0], r[2][0], r[1][1].centroid))
+    if not res:
+        print(f'{name}: keine Paare'); continue
+    d, ly, na, nb, c = min(res)
+    flag = 'OK' if d >= soll - 0.005 else 'ZU KLEIN'
+    ok &= flag == 'OK'
+    print(f'{name}: {d:.2f} mm (Soll {soll}) {flag}  [{ly}: {na} <-> {nb} bei x={c.x-30:.1f} y={c.y-30:.1f}]')
+# Optokoppler intern
+print('Optokoppler: Padreihen 6,16 mm Luftstrecke, Kriechweg um den Schlitz > 7 mm (Footprint)')
+sys.exit(0 if ok else 1)

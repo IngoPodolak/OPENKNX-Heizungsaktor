@@ -1,5 +1,18 @@
 # Änderungen
 
+## 2026-12-25 (Grundplatine v4.0, 8 TE – Test-Zweig `neuentwurf-8te`)
+- **Neue Grundplatine 136 × 86 mm für 8 TE**, aufgebaut wie MDT und Gira: Die Elektronik wird nur aus dem Bus versorgt. Netzteil HLK-2M05, Isolator ISO7762, Messwiderstand und die Logik auf Netzpotential entfallen. Die Klemme L L N N unten rechts führt nur noch die Antriebsspannung (230 V oder 24 V AC, zum Durchbrücken).
+- **Je Kanal Optotriac MOC3063 (Nullspannungsschalter) und Triac BT137S-600D.** Der TLC5925 läuft an 3,3 V und zieht je Kanal 6 mA durch die LED des Optokopplers. Wächter, Kennung (10 kΩ) und X1 bleiben, wie sie waren.
+- **Klemmen WAGO 2604 im Raster 5 mm (4 kV)** für alle Netzanschlüsse: oben 3 × 2604-1108 mit eigenem N je Ausgang (24 Pole), unten 2604-1104. Damit ist der Prüfbefund zu den 2601-Klemmen (2,5 kV) erledigt.
+- **Absicherung:** Feinsicherung 5 × 20 mm 2 A flink in zwei Clips (Ausschaltvermögen 1500 A, Schmelzintegral 1,9 A²s, Triac 21 A²s), Varistor 10D431K.
+- **Strommessung über Stromwandler ZMCT103C** (Primärdraht von Hand), fein ×48 und grob, MCP3202 an 3,3 V. Erkennt Überlast, Kurzschluss, fehlende Antriebe und fehlende Antriebsspannung.
+- **Isolierung:** 6,4 mm zwischen Netz und Schutzkleinspannung (neue Regeldatei, gemessen 6,45 mm), Frässchlitz unter jedem Optokoppler, L-Zuleitung am rechten Rand auf der Unterseite (1,6 mm FR4 als feste Isolierung).
+- **Generator:** `design.py` und `pcb.py` neu für v4.0 (alle Netzleitungen fest verlegt), `route_base.sh` mit Sperrflächen während des Routens, `abstand.py` misst die neuen Abstände, `fplib.py` mit Footprints für WAGO 2604, Sicherungsclip, Optotriac mit Schlitz und Stromwandler. `fab.py` setzt Drehung und Mitte der DPAK-Triacs für JLCPCB.
+- **Gehäuse 8 TE** (140 mm), Frontplatine unverändert ganz links wie beim Schaltaktor. Neue Druckdateien.
+- **Firmware 0.6.2** (Applikation 0.6 unverändert): Umrechnung des Stromwandlers (fein 0,08 mA, grob 4 mA je Schritt), Grenzwerte 1,8 A effektiv und 6 A Spitze passend zur Sicherung. Simulationen angepasst und bestanden. Test-Firmware neu gebaut. 0.6.1 entfernt.
+- **Alter Entwurf aufbewahrt:** Grundplatine v3.1 (6 TE) mit Vermerk in `archiv/v3.1-6TE/`.
+- Dokumentation (Hardware, Sicherheit, Bestellanleitung, Lieferbarkeit, offene Punkte, Firmware-Regeln) auf v4.0 umgestellt.
+
 ## 2026-12-24 (Prüfung: Korrekturen, Test-Zweig `pruefung-korrekturen`)
 - **Firmware: falsche Grundplatine sperrt alles.** Die Front misst die Kennung an X1.14 (16 Messungen je Runde, Median, Entscheidung nach 3 gleichen Runden, `common/firmware/BasisKennung.h`). Bis zur Freigabe laufen weder SPI noch Zeitgeber, LATCH bleibt low; bei falscher Kennung blinkt NETZ schnell rot und das Protokoll meldet den Fehler. Neue Simulation `test/sim/sim_kennung`. ETS-Objekte, Parameter und Speicher unverändert. Die UF2-Datei ist noch nicht neu übersetzt.
 - **Warnhinweise** in `README.md`, `docs/sicherheit.md` und `docs/offene-punkte.md`: Die 24-V-Ventilklemmen immer wie 230 V behandeln, das Netzteil HLK-2M05 trennt nur mit 3 kV (keine Schutzkleinspannung); das erste Muster nur mit 24 V aus einem Trenntransformator betreiben.

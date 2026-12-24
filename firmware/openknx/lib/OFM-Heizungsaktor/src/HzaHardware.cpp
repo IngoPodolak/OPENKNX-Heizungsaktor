@@ -9,9 +9,10 @@
 #include "pico/time.h"
 #include <math.h>
 
-// Messwiderstand 50 mOhm, Verstärkung 19,6 (fein) und 5 (grob), 12 Bit gegen 5 V
-#define MA_FINE (5000.0f / 4096.0f / 0.98f)
-#define MA_COARSE (5000.0f / 4096.0f / 0.25f)
+// Grundplatine v4.0: Stromwandler ZMCT103C 1000:1 mit Bürde 200 Ohm -> 0,2 V/A; fein mit Verstärkung 48 -> 9,6 V/A,
+// grob direkt -> 0,2 V/A; beide um 1,65 V, MCP3202 12 Bit gegen 3,3 V
+#define MA_FINE (3300.0f / 4096.0f / 9.6f)
+#define MA_COARSE (3300.0f / 4096.0f / 0.2f)
 #define TICKS_PER_WINDOW HZA_WINDOW_MS
 #define ALIVE_TIMEOUT_MS 2000
 #define PEAK_LIMIT_COUNTS ((int32_t)(HZA_PEAK_LIMIT_MA / MA_COARSE)) // Rohwert-Abstand vom Nullpunkt

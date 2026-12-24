@@ -23,7 +23,7 @@ int main(){
   knx.par[HZA_PwmCycle]=10; knx.par[HZA_ProtectDays]=7; knx.par[HZA_ProtectMinutes]=5; knx.par[HZA_MonitorTime]=30; knx.par[HZA_ManualTimeout]=2; knx.par[HZA_StatusCycle]=0;
   knx.par[HZA_CurrentMinChange]=0; knx.par[HZA_CurrentMinChange+1]=50; knx.par[HZA_CurrentCycle]=0;
   for(int i=0;i<12;i++) chan(i, i<8, false, i==6, true, 0, i==1, 30, 0);
-  float loads[12]={8,90,0,5000,9000,90,90,90,90,90,90,90}; for(int i=0;i<12;i++) simLoad[i]=loads[i];
+  float loads[12]={8,90,0,2500,9000,90,90,90,90,90,90,90}; for(int i=0;i<12;i++) simLoad[i]=loads[i];
   M.setup(true); M.processAfterStartupDelay();
   puts("== 1: Start, Kanal 7 ist stromlos offen (muss einschalten)"); run(5000);
   puts("== 2: Kanal 1 = 100 %, Kanal 2 = 50 %, Kanal 3 = 100 % (kein Antrieb)");
@@ -31,10 +31,10 @@ int main(){
   for(int k=0;k<12;k++) onMs[k]=0; t0=simMillis; run(20*60*1000);
   printf("   Einschaltdauer in 20 min: K1 %.0f %%, K2 %.0f %%, K3 %.0f %%, K7 %.0f %%\n", onMs[0]/12000.0, onMs[1]/12000.0, onMs[2]/12000.0, onMs[6]/12000.0);
   puts("== 3: Sperre Kanal 2 (Wert 0 %)"); send(KO(1,HZA_KoChLock),1); run(3000);
-  puts("== 4: Kanal 4 mit 5 A Last (Effektivwert zu hoch)"); send(KO(3,HZA_KoChValue),0,255); run(15000);
+  puts("== 4: Kanal 4 mit 2,5 A Last (Effektivwert über 1,8 A, Spitze unter 6 A)"); send(KO(3,HZA_KoChValue),0,255); run(15000);
   puts("== 5: Kanal 5 mit 9 A Last (Spitzenwert)"); send(KO(4,HZA_KoChValue),0,255); run(15000);
   puts("== 6: Stoerungen zuruecksetzen, Kanal 4/5 auf 0"); send(KO(3,HZA_KoChValue),0,0); send(KO(4,HZA_KoChValue),0,0); send(HZA_KoFaultReset,1); run(3000);
-  puts("== 7: Netzteil der Basis faellt 5 s aus"); simMains=false; run(5000); simMains=true; run(6000);
+  puts("== 7: Antriebsspannung (Sicherung) faellt 5 s aus"); simMains=false; run(5000); simMains=true; run(6000);
   puts("== 8: Handbetrieb: HAND, dann Taste Kanal 8, Rueckfall nach 2 min"); simButtons=1; run(100); simButtons=0; run(100); simButtons=1<<8; run(100); simButtons=0; run(3000);
   printf("   LED HAND %06X, LED Kanal 8 %06X, LED Kanal 3 %06X\n", simLed[1], simLed[9], simLed[4]); run(125000);
   puts("== 9: Sommerbetrieb ein"); send(HZA_KoSummer,1); run(3000);

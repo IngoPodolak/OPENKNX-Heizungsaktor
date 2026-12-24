@@ -1,17 +1,23 @@
-# Lieferbarkeit der Bauteile
+# Lieferbarkeit der Bauteile (Grundplatine v4.0)
 
-> Stand 22.12.2026, Bestände direkt aus dem Teilekatalog von JLCPCB. Geprüft für 5 Geräte: **Alle Teile der Stückliste sind lagernd.**
-> Bestände ändern sich – vor der Bestellung im Bestückungsdialog noch einmal ansehen.
+> Stand 25.12.2026, Bestände aus dem Teilekatalog von JLCPCB. Geprüft für 5 Geräte. Bestände ändern sich – vor der Bestellung im Bestückungsdialog noch einmal ansehen.
 
-| Bauteil | LCSC | Bestand | Ersatz / Hinweis |
-|---|---|---|---|
-| Treiber TLC5925IPWR | C527433 | **13** | kein pinkompatibler Ersatz im TSSOP-24; knappstes Teil, reicht für 13 Geräte |
-| Triac BT137S-600E (12 Stück) | C114448 | 1.335 | ersetzt BT137S-600D (46 Stück). Braucht 10 statt 5 mA Zündstrom, dafür deutlich störfester. Der Treiber liefert jetzt 19 mA (R1 = 1 kΩ, Gate-Widerstände 120 Ω) |
-| Isolator CA-IS3762LW | C528660 | 1.070 | ISO7762FDWR (C5216457) |
-| Wächter SN74LVC1G123DCTR | C123302 | 200 | nur Gehäuse DCT (SM8) |
-| Messwiderstand 50 mΩ, 2512, 2 W | C160588 | 32.500 | ersetzt C323779 |
-| Messwandler MCP3202-CI/SN | C56997 | 640 | – |
+| Bauteil | LCSC | Bestand | je Gerät | Ersatz / Hinweis |
+|---|---|---|---|---|
+| Treiber TLC5925IPWR | C527433 | **13** | 1 | kein pinkompatibler Ersatz im TSSOP-24; knappstes Teil |
+| Triac BT137S-600D-GK | C18186226 | 3.253 | 12 | BT137S-600D,118 (C256458, 46 Stück), gleiches Gehäuse |
+| Optotriac MOC3063S-TA1 | C77950 | 56.190 | 12 | – |
+| Stromwandler ZMCT103C | C94571 | 4.708 | 1 | ZMCT103E (C970295) hat dasselbe Lötbild |
+| WAGO 2604-1108 | C3817820 | **66** | 3 | reicht für 22 Geräte |
+| WAGO 2604-1104 | C3309598 | 914 | 1 | – |
+| WAGO 2601-1103 | C7472698 | 86 | 1 | – |
+| Sicherungsclip 01000056Z | C151074 | 4.594 | 2 | – |
+| Feinsicherung 0216002.MXP 2 A flink | C142724 | 120 | 1 | jede keramische 5 × 20 mm F2A 250 V |
+| Varistor 10D431K | C233183 | 31.043 | 1 | – |
+| Wächter SN74LVC1G123DCTR | C123302 | 292 | 1 | nur Gehäuse DCT (SM8) |
+| Messwandler MCP3202-CI/SN | C56997 | 577 | 1 | – |
+| Operationsverstärker MCP6002T-I/SN | C7377 | 130.131 | 1 | – |
 
-## Selbst kaufen und einlöten
+Alle übrigen Teile (Widerstände, Kondensatoren, Inverter, ESD-Dioden) sind Basic-Teile mit großem Bestand.
 
-Liste in `fertigung/Bestellanleitung.md`, Abschnitt 3. WAGO 2601-1112 ist bei JLCPCB nicht lagernd.
+Die Teile des früheren Entwurfs v3.1 stehen im [Archiv](../archiv/v3.1-6TE/README.md).

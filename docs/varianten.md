@@ -1,5 +1,7 @@
 # Varianten ableiten
 
+> Seit 25.12.2026 erzeugt `design.py` die Grundplatine v4.0 (8 TE, Optokoppler). Die Tabelle unten stammt teils noch aus v3.x (Kanalraster, 2601-Klemmen); für v4.0 stehen die Lagen in den Konstanten oben in `base_board()` (`BLOCK_X`, `A_X`, `TRIAC_Y`, `OPTO_Y` …) und die festen Netzleitungen in `pcb.py` → `base_tracks()`.
+
 Alles in diesem Repository wird aus **einer Quelle** erzeugt: `gen/design.py`. Schaltplan, Platine, Stückliste, Bestückungsliste und Gehäuse folgen daraus. Eine Variante entsteht, indem man diese Datei (bzw. eine Kopie) ändert und die Kette in `gen/build.sh` neu durchlaufen lässt.
 
 ## Wo was steht

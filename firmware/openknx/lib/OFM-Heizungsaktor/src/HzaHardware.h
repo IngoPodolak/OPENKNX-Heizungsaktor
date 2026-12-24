@@ -16,14 +16,14 @@
 #define HZA_PIN_IN_CLK 11
 #define HZA_PIN_IN_LOAD 12
 #define HZA_PIN_IN_DATA 13
-#define HZA_PIN_IRQ 22 // Rückmeldung /OE der Basis: low = Ausgänge freigegeben. Mit ISO7762F auch low, wenn die Basis ohne 230 V ist;
-                       // deshalb prüft Base::enabled() zusätzlich, ob der Messwandler antwortet.
+#define HZA_PIN_IRQ 22 // Rückmeldung /OE der Basis: low = Ausgänge freigegeben, high = Wächter hat gesperrt.
+                       // Base::enabled() prüft zusätzlich, ob der Messwandler antwortet (ohne gesteckte Basis liest die Front 4095).
 #define HZA_PIN_LATCH 15
 #define HZA_PIN_BASE_ID 28
 
 // Grenzen der Strommessung und des Überstromschutzes
-#define HZA_PEAK_LIMIT_MA 8000  // Spitzenwert im groben Bereich -> sofort alle Kanäle aus
-#define HZA_RMS_LIMIT_MA 3500   // Effektivwert über ein Messfenster
+#define HZA_PEAK_LIMIT_MA 6000  // Spitzenwert im groben Bereich -> sofort alle Kanäle aus (Messbereich ±8,2 A)
+#define HZA_RMS_LIMIT_MA 1800   // Effektivwert über ein Messfenster (Feinsicherung 2 A flink)
 #define HZA_WINDOW_MS 200       // Messfenster: 10 Netzperioden bei 50 Hz, 12 bei 60 Hz
 
 namespace Hza

@@ -274,6 +274,23 @@
       },
       {
         "bus_width": 12,
+        "clearance": 0.3,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "LSW",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
         "clearance": 0.8,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
@@ -332,51 +349,63 @@
     "netclass_patterns": [
       {
         "netclass": "PWR",
+        "pattern": "+3V3"
+      },
+      {
+        "netclass": "PWR",
         "pattern": "+5V"
       },
       {
-        "netclass": "KNX",
-        "pattern": "BASE_ID"
+        "netclass": "LSW",
+        "pattern": "GATE1"
       },
       {
-        "netclass": "KNX",
-        "pattern": "F_3V3"
+        "netclass": "LSW",
+        "pattern": "GATE10"
       },
       {
-        "netclass": "KNX",
-        "pattern": "F_5V"
+        "netclass": "LSW",
+        "pattern": "GATE11"
       },
       {
-        "netclass": "KNX",
-        "pattern": "F_CS_ADC"
+        "netclass": "LSW",
+        "pattern": "GATE12"
       },
       {
-        "netclass": "KNX",
-        "pattern": "F_IRQ"
+        "netclass": "LSW",
+        "pattern": "GATE2"
       },
       {
-        "netclass": "KNX",
-        "pattern": "F_LATCH"
+        "netclass": "LSW",
+        "pattern": "GATE3"
       },
       {
-        "netclass": "KNX",
-        "pattern": "F_MISO"
+        "netclass": "LSW",
+        "pattern": "GATE4"
       },
       {
-        "netclass": "KNX",
-        "pattern": "F_MOSI"
+        "netclass": "LSW",
+        "pattern": "GATE5"
       },
       {
-        "netclass": "KNX",
-        "pattern": "F_SCK"
+        "netclass": "LSW",
+        "pattern": "GATE6"
+      },
+      {
+        "netclass": "LSW",
+        "pattern": "GATE7"
+      },
+      {
+        "netclass": "LSW",
+        "pattern": "GATE8"
+      },
+      {
+        "netclass": "LSW",
+        "pattern": "GATE9"
       },
       {
         "netclass": "PWR",
         "pattern": "GND"
-      },
-      {
-        "netclass": "KNX",
-        "pattern": "GNDK"
       },
       {
         "netclass": "KNX",
@@ -387,20 +416,68 @@
         "pattern": "KNX_P"
       },
       {
-        "netclass": "NETZ",
+        "netclass": "LSW",
         "pattern": "L_F"
       },
       {
-        "netclass": "NETZ",
+        "netclass": "LSW",
         "pattern": "L_IN"
       },
       {
-        "netclass": "HV",
-        "pattern": "NX"
+        "netclass": "LSW",
+        "pattern": "L_SW"
       },
       {
-        "netclass": "NETZ",
+        "netclass": "HV",
         "pattern": "N_IN"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT1"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT10"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT11"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT12"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT2"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT3"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT4"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT5"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT6"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT7"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT8"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "OPT9"
       },
       {
         "netclass": "HV",
@@ -449,30 +526,6 @@
       {
         "netclass": "HV",
         "pattern": "OUT9"
-      },
-      {
-        "netclass": "KNX",
-        "pattern": "OW_IO"
-      },
-      {
-        "netclass": "KNX",
-        "pattern": "OW_VDD"
-      },
-      {
-        "netclass": "UX",
-        "pattern": "UX_F"
-      },
-      {
-        "netclass": "UX",
-        "pattern": "UX_FU"
-      },
-      {
-        "netclass": "UX",
-        "pattern": "UX_IN"
-      },
-      {
-        "netclass": "PWR",
-        "pattern": "V5_RAW"
       }
     ]
   },

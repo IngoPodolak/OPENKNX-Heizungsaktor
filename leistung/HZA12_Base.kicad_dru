@@ -1,18 +1,21 @@
 (version 1)
-# HZA-12 Grundplatine v2.0 (Triac) – Abstände; spätere Regeln haben Vorrang
-# Die Logik der Basis liegt auf Ux-Potential. Verstärkt getrennt sind nur: KNX-Insel und Netzteil-Eingang L/N.
-(rule "KNX-Insel <-> alles andere (verstaerkte Isolierung, 8 mm, ausser im Isolator)"
-  (condition "A.NetClass == 'KNX' && B.NetClass != 'KNX' && !(A.insideCourtyard('U5') && B.insideCourtyard('U5'))")
-  (constraint clearance (min 8.0mm)))
-(rule "Netzteil-Eingang L/N <-> alles andere (6 mm; Ux kann Schutzkleinspannung 24 V sein)"
-  (condition "A.NetClass == 'NETZ' && B.NetClass != 'NETZ'")
+# HZA-12 Grundplatine v4.0 (8 TE) – Abstände; spätere Regeln haben Vorrang. Erzeugt von gen/pcb.py.
+# Netz (Klassen HV und LSW: L, Ventile, N, Gates) gegen Schutzkleinspannung (KNX, 1-Wire, Logik): verstärkte Isolierung.
+# 230 V, Überspannungskategorie III, Verschmutzungsgrad 2: 6 kV Bemessungsstoßspannung -> 5,5 mm Luftstrecke,
+# Kriechstrecke 2 x 3,2 mm. Auf der Platine überall 6,4 mm; dieselbe Regel gilt für Kupferflächen.
+# Lagenwechsel: Netz auf der Unterseite darf unter Schutzkleinspannung auf der Oberseite hindurch (1,6 mm FR4).
+(rule "Netz <-> Schutzkleinspannung 6,4 mm (verstaerkt)"
+  (condition "(A.NetClass == 'HV' || A.NetClass == 'LSW') && B.NetClass != 'HV' && B.NetClass != 'LSW' && B.NetName != ''")
+  (constraint clearance (min 6.4mm)))
+(rule "Netz L <-> N 2 mm (Klemmenraster ausgenommen)"
+  (condition "A.NetClass == 'LSW' && B.NetName == 'N_IN' && !(A.Type == 'Pad' && B.Type == 'Pad')")
+  (constraint clearance (min 2.0mm)))
+(rule "Optokoppler: Padreihen 6,16 mm, Schlitz dazwischen (Bauteil nach VDE 0884 geprueft)"
+  (condition "(A.NetClass == 'HV' || A.NetClass == 'LSW') && B.NetClass != 'HV' && B.NetClass != 'LSW' && B.NetName != '' && A.Type == 'Pad' && B.Type == 'Pad' && ((A.insideCourtyard('U31') && B.insideCourtyard('U31')) || (A.insideCourtyard('U32') && B.insideCourtyard('U32')) || (A.insideCourtyard('U33') && B.insideCourtyard('U33')) || (A.insideCourtyard('U34') && B.insideCourtyard('U34')) || (A.insideCourtyard('U35') && B.insideCourtyard('U35')) || (A.insideCourtyard('U36') && B.insideCourtyard('U36')) || (A.insideCourtyard('U37') && B.insideCourtyard('U37')) || (A.insideCourtyard('U38') && B.insideCourtyard('U38')) || (A.insideCourtyard('U39') && B.insideCourtyard('U39')) || (A.insideCourtyard('U40') && B.insideCourtyard('U40')) || (A.insideCourtyard('U41') && B.insideCourtyard('U41')) || (A.insideCourtyard('U42') && B.insideCourtyard('U42')))")
   (constraint clearance (min 6.0mm)))
-(rule "Ux-Zuleitung vor der Sicherung <-> Nx (2 mm, Klemmenraster ausgenommen)"
-  (condition "A.NetName == 'UX_IN' && B.NetName == 'NX' && !(A.Type == 'Pad' && B.Type == 'Pad')")
-  (constraint clearance (min 2.0mm)))
-(rule "Netz L <-> Netz N (2 mm, Klemmenraster ausgenommen)"
-  (condition "(A.NetName == 'L_IN' || A.NetName == 'L_F') && B.NetName == 'N_IN' && !(A.Type == 'Pad' && B.Type == 'Pad')")
-  (constraint clearance (min 2.0mm)))
-(rule "Pads innerhalb des Isolators (Gehaeuseabstand massgebend)"
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.insideCourtyard('U5') && B.insideCourtyard('U5')")
+(rule "Optokoppler: Pin 5 (Substrat, nicht angeschlossen) gegen die Nachbarpins"
+  (condition "B.NetName == '' && A.Type == 'Pad' && B.Type == 'Pad' && ((A.insideCourtyard('U31') && B.insideCourtyard('U31')) || (A.insideCourtyard('U32') && B.insideCourtyard('U32')) || (A.insideCourtyard('U33') && B.insideCourtyard('U33')) || (A.insideCourtyard('U34') && B.insideCourtyard('U34')) || (A.insideCourtyard('U35') && B.insideCourtyard('U35')) || (A.insideCourtyard('U36') && B.insideCourtyard('U36')) || (A.insideCourtyard('U37') && B.insideCourtyard('U37')) || (A.insideCourtyard('U38') && B.insideCourtyard('U38')) || (A.insideCourtyard('U39') && B.insideCourtyard('U39')) || (A.insideCourtyard('U40') && B.insideCourtyard('U40')) || (A.insideCourtyard('U41') && B.insideCourtyard('U41')) || (A.insideCourtyard('U42') && B.insideCourtyard('U42')))")
+  (constraint clearance (min 0.2mm)))
+(rule "Ventil <-> Ausgang des Optokopplers im selben Kanal (ueber 330 Ohm verbunden, gleiches Potential)"
+  (condition "(A.NetName == 'OUT1' && B.NetName == 'OPT1') || (A.NetName == 'OUT2' && B.NetName == 'OPT2') || (A.NetName == 'OUT3' && B.NetName == 'OPT3') || (A.NetName == 'OUT4' && B.NetName == 'OPT4') || (A.NetName == 'OUT5' && B.NetName == 'OPT5') || (A.NetName == 'OUT6' && B.NetName == 'OPT6') || (A.NetName == 'OUT7' && B.NetName == 'OPT7') || (A.NetName == 'OUT8' && B.NetName == 'OPT8') || (A.NetName == 'OUT9' && B.NetName == 'OPT9') || (A.NetName == 'OUT10' && B.NetName == 'OPT10') || (A.NetName == 'OUT11' && B.NetName == 'OPT11') || (A.NetName == 'OUT12' && B.NetName == 'OPT12')")
   (constraint clearance (min 0.3mm)))

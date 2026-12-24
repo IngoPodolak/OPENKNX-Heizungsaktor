@@ -2,9 +2,10 @@
 // Bewertung der Rohwerte des groben Strombereichs (MCP3202, 12 Bit): Lebenszeichen des Messwandlers,
 // Spitzenwertschutz und Nullpunkt. Reine Rechnung ohne Hardwarezugriff, damit sie am PC prüfbar ist (test/sim).
 //
-// Ist die Basis ohne Netzspannung, hält der Isolator (ISO7762F) seine Ausgänge zur Front auf low: die Rückmeldung
-// meldet dann fälschlich "freigegeben" und der Wandler liefert genau 0. Steckt keine Basis, liest die Front 4095.
-// Der Verstärker selbst erreicht beide Endwerte nie (Ruhelage etwa 2048, Anschlag etwa 20 bzw. 4075).
+// Grundplatine v4.0: Die Basis wird über die Front aus dem Bus versorgt, der Wandler antwortet immer mit der Ruhelage
+// um 2048 (1,65 V). Steckt keine Basis, liest die Front 4095; liefert der Wandler genau 0, ist die Basis defekt.
+// (v3.x: Ohne Netzspannung hielt der Isolator ISO7762F MISO auf low, der Wandler lieferte dann 0.)
+// Das Messsignal erreicht beide Endwerte nur bei Kurzschluss (über 8 A Spitze).
 #include <stdint.h>
 
 namespace Hza

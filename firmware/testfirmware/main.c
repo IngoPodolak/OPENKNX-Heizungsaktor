@@ -32,10 +32,11 @@
 #define HELL 24             // Helligkeit der Lichtpunkte (0..255) – niedrig halten, die Front hängt am Bus
 
 // Strommessung: Messwiderstand 50 mOhm, Verstärkung 19,6 (fein) und 5 (grob), 12 Bit gegen 5 V
-#define MA_FEIN (5000.0f / 4096.0f / 0.98f)
-#define MA_GROB (5000.0f / 4096.0f / 0.25f)
-#define I_MAX_EFF_MA 3500.0f
-#define I_MAX_SPITZE_MA 8000.0f
+// Grundplatine v4.0: Stromwandler 1000:1, Bürde 200 Ohm; fein x48 (9,6 V/A), grob 0,2 V/A; MCP3202 gegen 3,3 V
+#define MA_FEIN (3300.0f / 4096.0f / 9.6f)
+#define MA_GROB (3300.0f / 4096.0f / 0.2f)
+#define I_MAX_EFF_MA 1800.0f
+#define I_MAX_SPITZE_MA 6000.0f
 
 static uint16_t kanaele;        // Bit 0 = Kanal 1
 static uint16_t stoerung;       // Kanäle, die wegen Überstrom abgeschaltet wurden
@@ -176,8 +177,8 @@ static void fuehler_lesen(void) {
 // ---------------------------------------------------------------- Anzeige und Ausgabe
 static float mess_v(int kanal, float teiler) { adc_select_input(kanal); return adc_read() * 3.3f / 4096.0f * teiler; }
 
-// Basis bereit: Wächter gibt frei UND der Messwandler antwortet. Mit dem ISO7762F ist die Rückmeldung auch dann low,
-// wenn die Basis keine 230 V hat; der Wandler liefert dann 0 (ohne Basis 4095) statt der Ruhelage um 2048.
+// Basis bereit: Wächter gibt frei UND der Messwandler antwortet (Ruhelage um 2048; ohne Basis 4095, defekt 0).
+// Grundplatine v4.0: Die Basis hängt am Bus, der Wandler antwortet auch ohne Antriebsspannung.
 static bool basis_bereit(void) { return !gpio_get(PIN_IRQ) && mittel_grob > 1500 && mittel_grob < 2600; }
 
 static void anzeige(bool blink) {
@@ -195,7 +196,7 @@ static void anzeige(bool blink) {
 static void status(void) {
     printf("Kanaele %03x  I=%7.1f mA eff (%s, Spitze %.0f mA)  Null fein/grob %d/%d  Basis %s  Bus %.1f V  5V %.2f V  Kennung %.2f V\n",
            kanaele, i_eff_ma, grob_bereich ? "grob" : "fein", i_spitze_ma, mittel_fein, mittel_grob,
-           basis_bereit() ? "frei" : (gpio_get(PIN_IRQ) ? "GESPERRT" : "ohne 230 V"), mess_v(0, 11.0f), mess_v(1, 2.0f), mess_v(2, 1.0f));
+           basis_bereit() ? "frei" : (gpio_get(PIN_IRQ) ? "GESPERRT" : "Wandler antwortet nicht"), mess_v(0, 11.0f), mess_v(1, 2.0f), mess_v(2, 1.0f));
 }
 
 static void hilfe(void) {

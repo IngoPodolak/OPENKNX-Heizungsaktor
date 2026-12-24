@@ -1,6 +1,6 @@
 # Gehäuse HZA-12
 
-Hutschienengehäuse 6 TE (105 mm breit, 90 mm hoch, 60,8 mm tief), schwarz mit weißer Schrift und roten Akzenten. Es folgt der gemeinsamen Vorgabe der Gerätefamilie ([Designrichtlinie, Abschnitt 3.1](../common/designrichtlinie.md)) und wird mit demselben Generator erzeugt wie die Gehäuse der anderen Geräte.
+Hutschienengehäuse **8 TE** (140 mm breit, 90 mm hoch, 60,8 mm tief, seit Grundplatine v4.0; Front 6 TE ganz links), schwarz mit weißer Schrift und roten Akzenten. Es folgt der gemeinsamen Vorgabe der Gerätefamilie ([Designrichtlinie, Abschnitt 3.1](../common/designrichtlinie.md)) und wird mit demselben Generator erzeugt wie die Gehäuse der anderen Geräte.
 
 <p align="center">
 <img src="bilder/HZA-12_vorn.png" alt="Frontansicht" width="560"><br>
@@ -36,12 +36,12 @@ Ohne Stützmaterial. Die einzige lange Brücke ist die Decke der Hutschienennut 
 
 | Datei | Teil | Teile | Größe in mm |
 |---|---|---|---|
-| `druck/HZA-12_blende_oben.3mf` | Klemmenblende oben mit Schrift (Sichtseite aufs Bett) | 2 | 105 × 28 × 20,2 |
-| `druck/HZA-12_blende_unten.3mf` | Klemmenblende unten mit Schrift (Sichtseite aufs Bett) | 3 | 105 × 21 × 20,2 |
-| `druck/HZA-12_kappe.3mf` | Frontkappe mit Schrift weiß und Akzenten rot (Front aufs Bett) | 3 | 105 × 41 × 27,8 |
+| `druck/HZA-12_blende_oben.3mf` | Klemmenblende oben mit Schrift (Sichtseite aufs Bett) | 2 | 140 × 28 × 20,2 |
+| `druck/HZA-12_blende_unten.3mf` | Klemmenblende unten mit Schrift (Sichtseite aufs Bett) | 3 | 140 × 21 × 20,2 |
+| `druck/HZA-12_kappe.3mf` | Frontkappe mit Schrift weiß und Akzenten rot (Front aufs Bett) | 3 | 140 × 41 × 27,8 |
 | `druck/HZA-12_riegel.3mf` | zwei Riegel für die Hutschiene (flach) | 1 | 82 × 37 × 6,7 |
 | `druck/HZA-12_tasten.3mf` | Kanaltasten und HAND schwarz, PROG rot (Sichtseite aufs Bett, Brim) | 2 | 96 × 20 × 10,4 |
-| `druck/HZA-12_unterteil.3mf` | Unterteil (Rücken aufs Bett) | 1 | 105 × 90 × 42,0 |
+| `druck/HZA-12_unterteil.3mf` | Unterteil (Rücken aufs Bett) | 1 | 140 × 90 × 42,0 |
 
 **Rechnerisch geprüft (22.12.2026):** alle Teile sind geschlossene Körper, keine Überschneidung zwischen Unterteil, Blenden, Kappe, Tasten, Platinen und Klemmen, keine Überhänge über 45° außer kurzen Brücken und den Rastnasen (0,9 mm). **Nicht erprobt:** Kraft der Rastarme, Halter und Riegel. Nach dem ersten Muster ggf. Maße in `common/werkzeuge/gehaeuse.py` anpassen.
 

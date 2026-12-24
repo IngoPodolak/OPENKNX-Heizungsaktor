@@ -21,12 +21,20 @@ PASSIVE = {  # gängige JLCPCB-Basic-Teile – vor Bestellung prüfen
     ('R0603', '200k'): 'C25811', ('R2512', '50mR 1%'): 'C160588',
     # aus der Liste der Basic-Teile, Wert in der JLC-Vorschau gegenlesen:
     ('C0603', '10nF'): 'C57112', ('C1206', '22uF'): 'C12891', ('R0402', '47R'): 'C25118', ('R0402', '33R'): 'C25105', ('R0402', '4.7R'): 'C25121',
+    # Grundplatine v4.0, geprüft 25.12.2026 (JLCPCB-Teilesuche, Basic-Teile)
+    ('R0603', '330R'): 'C23138', ('R0603', '3k'): 'C4211', ('R0603', '47k'): 'C25819', ('R0805', '200R 1%'): 'C17540',
 }
 # Drehwinkel-Korrektur KiCad -> JLCPCB (Tabelle aus JLCKicadTools, ergänzt um MSOP, QFN-56 und den 5x5,4-Elko).
 # Gilt für die Oberseite; trotzdem in der JLC-Vorschau Pin 1 / Polung jedes IC prüfen.
 ROT = [(r'^SOT-223', 180), (r'^SOT-23', -90), (r'^SOT-353', 180), (r'^SOT-363', 180), (r'^TSSOP-', 270),
        (r'^SSOP-', 270), (r'^SOIC-', 270), (r'^MSOP-', 270), (r'^QFN-56', 270), (r'^CP_Elec_', 180),
-       (r'^R_Array_Convex_', 90), (r'^USB_C_Receptacle_HRO_TYPE-C-31-M-12', 180), (r'^LED_WS2812B-2020', 90)]
+       (r'^R_Array_Convex_', 90), (r'^TO-252-2', 180), (r'^USB_C_Receptacle_HRO_TYPE-C-31-M-12', 180), (r'^LED_WS2812B-2020', 90)]
+
+
+# Bezugspunkt: JLCPCB setzt TO-252 auf die Mitte zwischen Kühlfahne und Beinen, KiCad auf einen anderen Punkt.
+# Versatz in Footprint-Koordinaten (KiCad, y nach unten), geprüft am 25.12.2026 gegen die EasyEDA-Lötflächen von
+# C256458 (BT137S-600D,118, gleiches Gehäuse): Beine bei +3,42, Kühlfahne bei -3,42 -> KiCad-Mitte bei x = -1,89, Drehung +180.
+MID_OFFSET = {'TO-252-2': (-1.89, 0.0)}
 
 
 def rot_jlc(fpn, rot):
@@ -35,7 +43,7 @@ def rot_jlc(fpn, rot):
         if re.match(pat, fpn):
             return (rot + add) % 360
     return rot % 360
-THT_HINT = ('WAGO', 'HDR', 'TR5', 'MOV', 'KNX', 'HLK')
+THT_HINT = ('WAGO', 'HDR', 'TR5', 'MOV', 'KNX', 'HLK', 'FUSECLIP', 'ZMCT')
 
 
 def run(*a):
@@ -100,9 +108,16 @@ def board(B):
                 print('kein pos für', ref)
                 continue
             rot = float(r['Rot'])
+            px, py = float(r['PosX']), float(r['PosY'])
+            if fp_of[ref] in MID_OFFSET and r['Side'] == 'top':
+                import math
+                dx, dy = MID_OFFSET[fp_of[ref]]
+                t = math.radians(rot)
+                px += dx * math.cos(t) + dy * math.sin(t)
+                py -= -dx * math.sin(t) + dy * math.cos(t)
             if r['Side'] == 'top':
                 rot = rot_jlc(fp_of[ref], rot)
-            w.writerow([ref, f"{float(r['PosX']):.3f}mm", f"{float(r['PosY']):.3f}mm",
+            w.writerow([ref, f"{px:.3f}mm", f"{py:.3f}mm",
                         'Top' if r['Side'] == 'top' else 'Bottom', f"{rot:.0f}"])
     missing = sorted(set(k[2] == '' for k in grp))
     nol = [(k[0], k[3]) for k in grp if not k[2]]

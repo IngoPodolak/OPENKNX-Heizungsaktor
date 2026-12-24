@@ -49,6 +49,7 @@ def project_file(path, name, classes):
         'HV': dict(clearance=1.5, track_width=0.8, via_diameter=1.0, via_drill=0.5),
         'UX': dict(clearance=0.25, track_width=0.6, via_diameter=1.0, via_drill=0.5),
         'NETZ': dict(clearance=0.8, track_width=0.5, via_diameter=1.0, via_drill=0.5),
+        'LSW': dict(clearance=0.3, track_width=0.5, via_diameter=1.0, via_drill=0.5),
         'KNX': dict(clearance=0.13, track_width=0.18, via_diameter=0.6, via_drill=0.3),
         'PWR': dict(clearance=0.13, track_width=0.3, via_diameter=0.8, via_drill=0.4),
     }
@@ -190,6 +191,8 @@ def build(B, extra):
     legalize(board, B)
     extra(board, nets)
     project_file(os.path.join(d, B.name + '.kicad_pro'), B.name, B.netclass)
+    if B.name == 'HZA12_Base':
+        write_dru(os.path.join(d, B.name + '.kicad_dru'))
     board.Save(pcb_path)
     return pcb_path
 
@@ -255,111 +258,129 @@ def legalize(board, B):
             break
 
 
-# ------------------------------------------------------------------ base extras
+# ------------------------------------------------------------------ base extras (v4.0, 8 TE)
+DRU = """(version 1)
+# HZA-12 Grundplatine v4.0 (8 TE) – Abstände; spätere Regeln haben Vorrang. Erzeugt von gen/pcb.py.
+# Netz (Klassen HV und LSW: L, Ventile, N, Gates) gegen Schutzkleinspannung (KNX, 1-Wire, Logik): verstärkte Isolierung.
+# 230 V, Überspannungskategorie III, Verschmutzungsgrad 2: 6 kV Bemessungsstoßspannung -> 5,5 mm Luftstrecke,
+# Kriechstrecke 2 x 3,2 mm. Auf der Platine überall 6,4 mm; dieselbe Regel gilt für Kupferflächen.
+# Lagenwechsel: Netz auf der Unterseite darf unter Schutzkleinspannung auf der Oberseite hindurch (1,6 mm FR4).
+(rule "Netz <-> Schutzkleinspannung 6,4 mm (verstaerkt)"
+  (condition "(A.NetClass == 'HV' || A.NetClass == 'LSW') && B.NetClass != 'HV' && B.NetClass != 'LSW' && B.NetName != ''")
+  (constraint clearance (min 6.4mm)))
+(rule "Netz L <-> N 2 mm (Klemmenraster ausgenommen)"
+  (condition "A.NetClass == 'LSW' && B.NetName == 'N_IN' && !(A.Type == 'Pad' && B.Type == 'Pad')")
+  (constraint clearance (min 2.0mm)))
+(rule "Optokoppler: Padreihen 6,16 mm, Schlitz dazwischen (Bauteil nach VDE 0884 geprueft)"
+  (condition "(A.NetClass == 'HV' || A.NetClass == 'LSW') && B.NetClass != 'HV' && B.NetClass != 'LSW' && B.NetName != '' && A.Type == 'Pad' && B.Type == 'Pad' && (%s)")
+  (constraint clearance (min 6.0mm)))
+(rule "Optokoppler: Pin 5 (Substrat, nicht angeschlossen) gegen die Nachbarpins"
+  (condition "B.NetName == '' && A.Type == 'Pad' && B.Type == 'Pad' && (%s)")
+  (constraint clearance (min 0.2mm)))
+(rule "Ventil <-> Ausgang des Optokopplers im selben Kanal (ueber 330 Ohm verbunden, gleiches Potential)"
+  (condition "%s")
+  (constraint clearance (min 0.3mm)))
+"""
+
+
+def write_dru(path):
+    opt = ' || '.join(f"(A.insideCourtyard('U{30+k}') && B.insideCourtyard('U{30+k}'))" for k in range(1, 13))
+    same = ' || '.join(f"(A.NetName == 'OUT{k}' && B.NetName == 'OPT{k}')" for k in range(1, 13))
+    open(path, 'w').write(DRU % (opt, opt, same))
+
+
 def base_tracks(board):
-    """Fest verlegt (gesperrt): alle Leitungen mit Laststrom, die Zündleitungen bis zu den Gate-Widerständen
-    und die Messabgriffe am Messwiderstand. Der Autorouter verlegt die Logik und die KNX-Insel.
-    v3.0: Ux-Eingang, Sicherung, Varistor und Messwiderstand rechts, KNX-Insel mit X1 links."""
+    """Fest verlegt (gesperrt): alle Netzleitungen. Der Autorouter verlegt nur die Schutzkleinspannung."""
     T = lambda net, layer, pts, w: track(board, net, layer, pts, w)
-    F, B = 'F.Cu', 'B.Cu'
-    xs = design.OUT_X
-    XR = 99.7                                                           # Nx-Schiene am rechten Rand
-    # ---------- Nx: Sammelschiene oben (Unterseite), Zuleitung am rechten Rand (Unterseite)
-    T('NX', B, [(xs[0] + 3.5, 2.6), (XR - 0.9, 2.6)], 1.6)
+    F, Bc = 'F.Cu', 'B.Cu'
+    D = design
+    xs = D.A_X
+    # ---------- N: Schiene oben zwischen den Lötstiftreihen (Unterseite), rechts senkrecht nach unten zu J4
+    T('N_IN', Bc, [(xs[0] + 5.0, D.N_RAIL_Y), (D.X_N, D.N_RAIL_Y)], 1.5)
     for x in xs:
-        T('NX', B, [(x + 3.5, 2.6), (x + 3.5, 6.0)], 1.2)
-        T('NX', B, [(x + 3.5, 6.0), (x + 3.5, 11.0)], 1.0)
-    T('NX', B, [(XR - 0.9, 2.6), (XR, 3.5), (XR, 71.1), (85.25, 71.1)], 1.2)
-    T('NX', B, [(85.25, 71.1), (85.25, 80.0)], 1.0)
-    T('NX', B, [(88.75, 71.1), (88.75, 80.0)], 1.0)
-    T('NX', B, [(XR, 55.0), (98.0, 55.0)], 1.0)                        # Varistor RV1
-    # ---------- Ux: Klemme -> Sicherung F1 -> Varistor -> Messwiderstand R3 (alles Oberseite)
-    T('UX_IN', F, [(95.75, 80.0), (95.75, 75.0), (92.25, 75.0), (92.25, 80.0)], 1.0)
-    T('UX_IN', F, [(94.0, 75.0), (94.0, 64.54)], 1.5)
-    T('UX_FU', F, [(94.0, 59.46), (94.0, 57.0), (94.46, 56.5), (94.46, 49.3)], 1.5)   # R3 Pin 1 (rechts)
-    T('UX_FU', F, [(94.46, 53.37), (90.5, 53.37)], 1.0)                                # Varistor RV1 Pin 2
-    # ---------- R3 Pin 2 (links) -> Vias -> Ux-Schiene aller Triacs (T1), Unterseite
-    T('UX_F', F, [(88.8, 48.6), (88.8, 46.4), (89.9, 45.3), (92.4, 45.3)], 1.0)
-    for x in (90.0, 91.2, 92.4):
-        via(board, 'UX_F', x, 45.3, 1.0, 0.5)
-        T('UX_F', B, [(x, 45.3), (x, 40.6)], 1.0)
-    X0 = 16.0                                                          # linkes Ende: 8 mm Abstand zur KNX-Insel (X1)
-    T('UX_F', B, [(X0, 40.6), (92.4, 40.6)], 2.0)
-    T('UX_F', F, [(87.5, 47.0), (88.2, 47.8)], 0.4)                    # zur Netzbrücke NT1 (+5 V der Logik)
-    # Messabgriffe an den Innenkanten des Messwiderstands (Vierleitermessung), UX_FU über die Unterseite
-    T('UX_F', F, [(89.2, 50.6), (89.2, 52.2), (86.83, 52.2)], 0.25)
-    T('UX_F', F, [(88.0, 52.2), (88.0, 53.7), (86.83, 53.7)], 0.25)
-    T('UX_FU', F, [(93.75, 50.9), (92.6, 52.0)], 0.25)
-    via(board, 'UX_FU', 92.6, 52.0, 0.6, 0.3)
-    T('UX_FU', B, [(92.6, 52.0), (92.6, 56.0), (88.6, 56.0)], 0.25)
-    via(board, 'UX_FU', 88.6, 56.0, 0.6, 0.3)
-    T('UX_FU', F, [(88.6, 56.0), (88.6, 55.2), (86.83, 55.2)], 0.25)
-    T('UX_FU', F, [(88.6, 56.0), (88.6, 56.7), (86.83, 56.7)], 0.25)
-    # ---------- je Kanal: Abgang -> Kühlfahne (T2), T1 -> Schiene, Gate -> 1 kOhm nach T1 und 120 Ohm zum TLC5925
-    for i, x in enumerate(xs):
+        T('N_IN', Bc, [(x + 5.0, 5.55), (x + 5.0, 13.75)], 1.2)
+    T('N_IN', Bc, [(D.X_N, D.N_RAIL_Y), (D.X_N, D.J4_Y), (D.J4_X + 15.0, D.J4_Y)], 1.2)
+    T('N_IN', Bc, [(D.J4_X + 10.0, D.J4_Y), (D.J4_X + 15.0, D.J4_Y)], 1.2)
+    T('N_IN', F, [(D.J4_X + 10.0, D.J4_Y + 8.2), (D.J4_X + 15.0, D.J4_Y + 8.2)], 1.2)
+    for dx, n in ((0.0, 'L_IN'), (5.0, 'L_IN'), (10.0, 'N_IN'), (15.0, 'N_IN')):
+        T(n, F if n == 'L_IN' else Bc, [(D.J4_X + dx, D.J4_Y), (D.J4_X + dx, D.J4_Y + 8.2)], 1.2)   # beide Stifte je Pol
+    # Varistor RV1: Pin 1 (N) über die Oberseite zur N-Zuleitung, Pin 2 sitzt auf der L-Leitung
+    T('N_IN', F, [(D.RV_X, D.RV_Y), (D.X_N, D.RV_Y)], 1.0)
+    via(board, 'N_IN', D.X_N, D.RV_Y, 1.0, 0.5)
+    # ---------- L: Klemme J4 -> Sicherung (Clip FH2 .. Clip FH1) -> Primärdraht des Wandlers -> L-Schiene
+    T('L_IN', F, [(D.J4_X, D.J4_Y + 8.2), (D.J4_X + 5.0, D.J4_Y + 8.2)], 1.2)
+    T('L_IN', F, [(D.J4_X, D.J4_Y), (D.J4_X + 5.0, D.J4_Y)], 1.2)
+    T('L_IN', F, [(D.FH2_X, D.FH_Y), (D.FH2_X + 4.6, D.FH_Y), (D.FH2_X + 6.1, D.J4_Y + 8.2), (D.J4_X, D.J4_Y + 8.2)], 1.2)
+    T('L_F', F, [(D.FH1_X, D.FH_Y), (D.FH1_X + 4.6, D.FH_Y)], 1.2)
+    T('L_F', F, [(D.FH1_X + 4.6, D.FH_Y), (D.FH1_X + 4.6, 78.0), (D.CT_X, 78.0), (D.CT_X, D.CT_Y + 11.0)], 1.0)
+    # L hinter dem Wandler: Unterseite, unter der LED-Seite der Kanäle 10-12 hindurch zur Schiene der Triacs
+    T('L_SW', Bc, [(D.CT_X, D.CT_Y - 11.0), (D.X_LSW, D.CT_Y - 11.0), (D.X_LSW, D.L_RAIL_Y)], 1.2)
+    T('L_SW', Bc, [(xs[0] + D.TRIAC_DX + D.VIA_DX, D.L_RAIL_Y), (D.X_LSW, D.L_RAIL_Y)], 1.2)
+    # ---------- je Kanal
+    for i, xa in enumerate(xs):
         k = i + 1
-        yo = design.TRIAC_Y[i % 2]
-        yp = yo + 5.04                                                 # Anschlussbeine
-        T(f'OUT{k}', F, [(x, 6.0), (x, 11.0), (x, yo - 3.6)], 1.2)
-        T('UX_F', F, [(x - 2.28, yp), (x - 2.28, yp + 1.6)], 0.8)
-        via(board, 'UX_F', x - 2.28, yp + 1.6, 1.0, 0.5)
-        if x - 2.28 < X0:              # Kanal 1: im Bogen an der KNX-Insel vorbei zur Schiene
-            T('UX_F', B, [(x - 2.28, yp + 1.6), (x - 2.28, 33.0), (X0, 37.5), (X0, 40.6)], 0.8)
-        else:
-            T('UX_F', B, [(x - 2.28, yp + 1.6), (x - 2.28, 40.6)], 0.8)
-        T('UX_F', F, [(x - 2.28, yp + 0.86), (x - 0.83, yp + 0.86)], 0.4)
-        T(f'G{k}', F, [(x + 0.83, yp + 0.86), (x + 2.28, yp + 0.86)], 0.3)
-        T(f'G{k}', F, [(x + 2.28, yp), (x + 2.28, 44.17)], 0.25)
+        xt = xa + D.TRIAC_DX
+        yl = D.TRIAC_Y + 5.04                                        # Mitte der Anschlussbeine
+        yo = D.OPTO_Y - 4.38                                         # Triac-Seite des Optokopplers
+        T(f'OUT{k}', F, [(xa, 5.55), (xa, 13.75), (xa, D.TRIAC_Y - 3.9)], 1.0)   # beide Stifte der Klemme -> Kühlfahne (T2)
+        T(f'OUT{k}', F, [(xa - 1.2, D.RA_Y - 0.825), (xa + D.RA_DX, D.RA_Y - 0.825)], 0.4)   # -> 330 Ohm
+        T(f'OPT{k}', F, [(xa + D.RA_DX, D.RA_Y + 0.825), (xa + D.RA_DX, yo), (xt - 2.54, yo)], 0.4)
+        T(f'GATE{k}', F, [(xt + 0.825, D.RGK_Y), (xt + 2.28, D.RGK_Y)], 0.4)
+        T(f'GATE{k}', F, [(xt + 2.28, yl), (xt + 2.28, yo - 1.6), (xt + 2.54, yo - 0.8)], 0.4)
+        T('L_SW', F, [(xt - 0.825, D.RGK_Y), (xt - 2.28, D.RGK_Y)], 0.4)
+        T('L_SW', F, [(xt - 2.28, yl), (xt + D.VIA_DX, D.VIA_Y)], 0.6)
+        via(board, 'L_SW', xt + D.VIA_DX, D.VIA_Y, 1.0, 0.5)
+    # ---------- Sekundärseite des Wandlers (Schutzkleinspannung): S2 unter dem Wandler durch zur Bürde
+    T('CT_S', Bc, [(D.CT_X + 5.9, D.CT_Y), (D.CT_X + 4.4, D.CT_Y + 2.6), (D.CT_X - 8.0, D.CT_Y + 2.6)], 0.3)
+    via(board, 'CT_S', D.CT_X - 8.0, D.CT_Y + 2.6, 0.6, 0.3)
 
 
-# Lage der KNX-Insel (v3.0): senkrechter Streifen mit X1 am linken Rand + Block unten links (1-Wire, KNX, Isolator)
-ISL_STRIP = (0.3, 46.0, 7.0, 86.0)
-ISL_BLOCK = (0.3, 70.0, 27.9, 86.0)
+# Bereiche, aus denen der Autorouter die Schutzkleinspannung heraushält (nur während des Routens, siehe route_base.sh):
+# alles Netz plus 6,4 mm. (x0, y0, x1, y1, Lagen)
+ROUTE_KEEPOUT = [
+    (0.0, 0.0, 136.0, 40.8, ('F.Cu', 'B.Cu')),          # Klemmen, Triacs, Triac-Seite der Optokoppler, L-Schiene
+    (97.35, 45.35, 136.0, 60.65, ('F.Cu', 'B.Cu')),     # Primärdraht oben, L hinter dem Wandler
+    (112.4, 60.65, 136.0, 86.0, ('F.Cu', 'B.Cu')),      # Varistor, J4, N-Zuleitung
+    (97.35, 67.35, 112.4, 86.0, ('F.Cu', 'B.Cu')),      # Primärdraht unten, Sicherung
+    (78.45, 71.1, 97.35, 86.0, ('F.Cu', 'B.Cu')),       # Sicherung
+    (124.5, 40.8, 136.0, 45.35, ('B.Cu',)),             # L-Zuleitung am rechten Rand (Unterseite)
+]
+
+
+def add_route_keepouts(board):
+    for (x0, y0, x1, y1, ls) in ROUTE_KEEPOUT:
+        add_keepout(board, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 'Routing-Sperre', layers=ls)
 
 
 def base_extra(board, nets):
-    """Grundplatine v3.0 (Triac): Schlitze, Sperrflächen (Netzteil-Eingang und KNX-Insel), feste Leitungen."""
-    W, H = 101.0, 86.0
-    # --- Frässchlitze
-    add_slot(board, 30.5, 73.9, 32.5, 85.3)                     # ISO7762F (KNX-Insel <-> Basis auf Ux-Potential)
-    add_slot(board, 49.3, 69.2, 50.5, 79.6)                     # Netzteil: Netz <-> Ausgang
-    # --- Netzteil-Eingang L/N: 6 mm zu allem anderen (DRC-Regel), hier zusätzlich als Sperrflächen für Leiterbahnen
-    add_keepout(board, [(46.0, 64.0), (86.4, 64.0), (86.4, 69.4), (46.0, 69.4)], 'Barriere Netz oben')
-    add_keepout(board, [(46.0, 69.4), (52.0, 69.4), (52.0, H), (46.0, H)], 'Barriere Netz links')
-    add_keepout(board, [(80.3, 69.4), (86.3, 69.4), (86.3, H), (80.3, H)], 'Barriere Netz rechts')
-    add_keepout(board, [(52.0, 69.4), (80.3, 69.4), (80.3, H), (52.0, H)], 'Netz nur oben', layers=('B.Cu',))
+    """Grundplatine v4.0 (8 TE): feste Netzleitungen, Masseflächen der Schutzkleinspannung, Beschriftung."""
+    W, H = design.W8, design.H8
     add_keepout(board, [(0, 85.45), (W, 85.45), (W, H), (0, H)], 'Rand unten')
-    add_keepout(board, [(0, 0), (0.55, 0), (0.55, H), (0, H)], 'Rand links')
-    # --- KNX-Insel: verstärkte Trennung, 8 mm zu allem anderen (DRC-Regel) + Sperrring für Leiterbahnen
-    sx0, sy0, sx1, _ = ISL_STRIP
-    bx0, by0, bx1, _ = ISL_BLOCK
-    add_keepout(board, [(0.0, sy0 - 8.0), (sx1 + 8.0, sy0 - 8.0), (sx1 + 8.0, by0 - 8.0), (bx1 + 8.0, by0 - 8.0),
-                        (bx1 + 8.0, 85.45), (bx1, 85.45), (bx1, by0), (sx1, by0), (sx1, sy0), (0.0, sy0)],
-                'Trennung KNX-Insel')
     base_tracks(board)
-    # --- Masseflächen: Basis-Logik (GND = Ux - 5 V) und KNX-Insel (GNDK); Abstände setzen die DRC-Regeln durch
-    logik = [(16.0, 43.4), (86.3, 43.4), (86.3, 85.7), (36.0, 85.7), (36.0, 62.0), (16.0, 62.0)]
-    add_zone(board, 'GND', 'B.Cu', logik, 0.3)
-    add_zone(board, 'GND', 'F.Cu', logik, 0.3)
-    knx = [(sx0, sy0), (sx1, sy0), (sx1, by0), (bx1 - 0.9, by0), (bx1 - 0.9, 85.7), (sx0, 85.7)]   # Fläche endet vor den Isolator-Pads
-    add_zone(board, 'GNDK', 'B.Cu', knx, 0.3)
-    add_zone(board, 'GNDK', 'F.Cu', knx, 0.3)
+    # Massefläche nur im Bereich der Schutzkleinspannung (nicht über den Netzleitungen rechts und unten)
+    selv = [(0.4, 41.0), (124.0, 41.0), (124.0, 45.3), (97.3, 45.3), (97.3, 71.0), (78.4, 71.0), (78.4, H - 0.6), (0.4, H - 0.6)]
+    add_zone(board, 'GND', 'B.Cu', selv, 0.3)
+    add_zone(board, 'GND', 'F.Cu', selv, 0.3)
 
-    def txt(s, x, y, size=1.0, layer=pcbnew.F_SilkS):
+    def txt(s, x, y, size=1.0, layer=pcbnew.F_SilkS, rot=0):
         t = pcbnew.PCB_TEXT(board)
         t.SetText(s)
         t.SetPosition(V(x, y))
         t.SetTextSize(S(size, size))
         t.SetTextThickness(MM(size * 0.15))
         t.SetLayer(layer)
+        if rot:
+            t.SetTextAngleDegrees(rot)
         board.Add(t)
-    txt('HZA-12 Basis v3.1', 52.0, 59.2, 1.2)
-    txt('ACHTUNG: ganze Platine auf Ux-Potential', 56.0, 61.0, 0.9)
-    txt('KNX/SELV', 14.0, 72.4, 0.8)
-    for k, x in enumerate(design.OUT_X):
-        txt(f'{k+1}', x + 3.6, design.TRIAC_Y[k % 2] - 2.0, 0.8)
-    for x, s_ in ((87.6, 'Ux'), (91.1, 'Ux'), (94.6, 'Nx'), (98.1, 'Nx'), (69.15, 'L'), (72.65, 'L'), (76.15, 'N'), (79.65, 'N')):
-        txt(s_, x, 71.8 if x < 82 else 73.2, 0.8)
+    txt('HZA-12 Basis v4.0 · 8 TE', 52.0, 70.0, 1.2)
+    txt('Antriebe 230 V oder 24 V AC', 52.0, 72.0, 0.9)
+    txt('NETZSPANNUNG oberhalb und rechts', 50.0, 74.0, 0.9)
+    txt('F1: 5x20 mm, 2 A flink', 96.2, 85.0, 0.8)
+    txt('TR1: Primärdraht 1,5 mm² von Hand durchführen', 52.0, 76.0, 0.8)
+    for k, xa in enumerate(design.A_X):
+        txt(f'{k+1}', xa + 2.5, 15.9, 0.9)
+    for x, s_ in ((0, 'L'), (5, 'L'), (10, 'N'), (15, 'N')):
+        txt(s_, design.J4_X + x, 70.6, 0.9)
 
 
 def front_extra(board, nets):

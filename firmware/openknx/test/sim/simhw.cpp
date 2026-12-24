@@ -10,9 +10,9 @@ namespace Hza {
    float v[16]; for(float&x:v) x=simBaseId; simKennung.runde(v,16); }
  bool Base::released(){ return simKennung.freigegeben(); } const BasisKennung::Pruefung &Base::kennung(){ return simKennung; } void Base::start(){}
  bool Base::enabled(){return simMains && simKennung.freigegeben();} float Base::baseIdVolt(){return simBaseId;}
- bool Base::takeTrip(uint16_t&w){ float i=0; for(int k=0;k<12;k++) if(word>>k&1) i+=simLoad[k]; if(simMains && i*1.414f>8000){tripW=word;word=0;trip=true;} if(!trip)return false; w=tripW; trip=false; return true; }
+ bool Base::takeTrip(uint16_t&w){ float i=0; for(int k=0;k<12;k++) if(word>>k&1) i+=simLoad[k]; if(simMains && i*1.414f>HZA_PEAK_LIMIT_MA){tripW=word;word=0;trip=true;} if(!trip)return false; w=tripW; trip=false; return true; }
  bool Base::takeMeasurement(Measurement&m){ if(simMillis-lastWin<200) return false; lastWin=simMillis; float i=0; for(int k=0;k<12;k++) if(word>>k&1) i+=simLoad[k]; if(!simMains) i=0;
-   m.endMillis=simMillis; m.rmsFine=sqrtf(i*i+simNoise*simNoise); m.rmsCoarse=i; m.peak=i*1.414f; m.fineClipped=i>1700; m.zeroFine=2048; m.zeroCoarse=2048; return true; }
+   m.endMillis=simMillis; m.rmsFine=sqrtf(i*i+simNoise*simNoise); m.rmsCoarse=i; m.peak=i*1.414f; m.fineClipped=i>120; m.zeroFine=2048; m.zeroCoarse=2048; return true; }
  void Front::begin(){} void Front::led(uint8_t i,uint8_t r,uint8_t g,uint8_t b){simLed[i]=r<<16|g<<8|b;} void Front::show(){} void Front::dark(){} uint16_t Front::buttons(){return simButtons;}
 }
 

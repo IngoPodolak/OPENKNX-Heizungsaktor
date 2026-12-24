@@ -1,23 +1,24 @@
 {
  "kuerzel": "HZA-12",
- "te": 6,
+ "te": 8,
  "platine": "leistung/HZA12_Base.kicad_pcb",
  "x1": "J5",
  "titel": {
   "kuerzel": "HZA-12",
-  "zeile": "Heizungsaktor 12 × 24/230 V AC · 1-Wire"
+  "zeile": "Heizungsaktor 12 × 230 V / 24 V AC · 1-Wire"
  },
  "klemmen": [
   {
    "seite": "oben",
    "refs": [
+    "J1",
     "J2",
     "J3"
    ],
-   "typ": "2601",
-   "raster": 3.5,
+   "typ": "2604",
+   "raster": 5,
    "namen": {
-    "NX": "N"
+    "N_IN": "N"
    },
    "regex": {
     "OUT(\\d+)": "{0}"
@@ -33,7 +34,7 @@
    "typ": "2601",
    "raster": 3.5,
    "namen": {
-    "GNDK": "−",
+    "GND": "−",
     "OW_IO": "D",
     "OW_VDD": "+"
    },
@@ -55,29 +56,15 @@
    "refs": [
     "J4"
    ],
-   "typ": "2601",
-   "raster": 3.5,
+   "typ": "2604",
+   "raster": 5,
    "namen": {
     "L_IN": "L",
     "N_IN": "N"
    },
-   "titel": "NETZ"
-  },
-  {
-   "seite": "unten",
-   "refs": [
-    "J1"
-   ],
-   "typ": "2601",
-   "raster": 3.5,
-   "namen": {
-    "NX": "N",
-    "UX_IN": "L"
-   },
-   "titel": "ANTRIEBE"
+   "titel": "ANTRIEBE 230/24 V"
   }
  ],
- "riegel": [21.5, 83.5],
  "leuchten": {
   "LED1": [
    0.25,
