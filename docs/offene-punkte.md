@@ -4,7 +4,7 @@
 v3.0 erfüllt die Designrichtlinie (4. Fassung): Eingänge von LS/FI unten (L L N N, Ux Ux Nx Nx), KNX und 1-Wire unten, Abgänge oben, USB-C vorne im Servicefeld der Controllerfront, ein Controller auf der Front.
 
 ## Vor der Bestellung prüfen
-1. **Gehäusebauform der Bausteine beim Bestellen:** BT137S-600**E** (DPAK, 10 mA Zündstrom), CA-IS3762**LW** (breites SOIC-16, Ruhepegel low), SN74LVC1G123**DCT**R (SM8, 0,65 mm Raster – nicht DCU), MCP3202-CI/**SN** (SOIC-8), MCP6002-I/**SN** (SOIC-8). Andere Bauformen passen nicht auf die Platine.
+1. **Gehäusebauform der Bausteine beim Bestellen:** BT137S-600**E** (DPAK, 10 mA Zündstrom), CA-IS3762**LW** (breites SOIC-16, Ruhepegel low), 74LVC1G123**DP**,125 (Nexperia, TSSOP-8 SOT505-2, 0,65 mm Raster – nicht DC/DCU, nicht SOT505-1), MCP3202-CI/**SN** (SOIC-8), MCP6002-I/**SN** (SOIC-8). Andere Bauformen passen nicht auf die Platine.
 2. **Sicherung F1: TR5 4 A flink** (Littelfuse 370), nicht träge.
 3. **WAGO 2601-11xx:** Abstand der Lötstiftreihen zur Einführseite (angenommen 6,0 / 11,0 mm) und Klemmenhöhe mit dem Datenblatt vergleichen; ggf. Footprint in `lib/HZA.pretty` anpassen.
 4. **HLK-2M05 auf der Unterseite:** Modul ist 30 × 16 × 19 mm; unter der Basis sind 20 mm bis zum Boden – also 1 mm Luft. Seit v3.1 liegt es neben der Hutschiene (am Gehäusemodell nachgerechnet); vorher stieß es dagegen. Sitz prüfen. Das Modul hat keine eigene Zulassung; wer Wert darauf legt, kann ein Mean Well IRM-02-5 vorsehen (andere Anschlusslage → Footprint ändern).

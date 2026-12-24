@@ -140,7 +140,7 @@ pt('MCP3202', 'U', [('1', '~CS', 'L'), ('2', 'CH0', 'L'), ('3', 'CH1', 'L'), ('4
    'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'MCP3202-CI/SN', 'Microchip MCP3202-CI/SN 12-bit ADC 2 Kanäle SPI (SOIC-8)', 'C56997')
 pt('LVC1G123', 'U', [('1', '~A', 'L'), ('2', 'B', 'L'), ('3', '~CLR', 'L'), ('4', 'GND', 'L'),
                      ('8', 'VCC', 'R'), ('7', 'RCext', 'R'), ('6', 'Cext', 'R'), ('5', 'Q', 'R')],
-   'Package_SO:SSOP-8_2.95x2.8mm_P0.65mm', 'SN74LVC1G123DCT', 'TI SN74LVC1G123DCTR retriggerbares Monoflop (Wächter), Gehäuse SM8/DCT', 'C123302')
+   'HZA:TSSOP-8_3x3mm_P0.65mm_SOT505-2', '74LVC1G123DP', 'Nexperia 74LVC1G123DP,125 retriggerbares Monoflop (Wächter), TSSOP-8 SOT505-2 (bisher TI SN74LVC1G123DCTR/C123302, nicht ausreichend lieferbar)', 'C513291')
 pt('LVC1G04', 'U', [('2', 'A', 'L'), ('4', 'Y', 'R'), ('5', 'VCC', 'T'), ('3', 'GND', 'B'), ('1', 'NC', 'L')],
    'Package_TO_SOT_SMD:SOT-23-5', 'SN74LVC1G04DBV', 'Inverter', 'C7827')
 pt('HDR2x7', 'J', [(str(i), str(i), 'L' if i % 2 else 'R') for i in range(1, 15)],

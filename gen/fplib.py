@@ -89,6 +89,38 @@ def fuse2410():
     return name, t
 
 
+def tssop8_sot505_2():
+    """TSSOP-8, Körper 3 x 3 mm, Raster 0,65 mm, Gehäuse Nexperia SOT505-2 (Kennung DP), z. B. 74LVC1G123DP.
+    Nicht der KiCad-Footprint TSSOP-8_3x3mm (der gilt für SOT505-1 mit 4,9 mm Spannweite): SOT505-2 hat nur
+    HE = 3,9..4,1 mm, Lp = 0,35..0,7 mm, bp = 0,22..0,38 mm (Datenblatt 74LVC1G123, Gehäusezeichnung SOT505-2).
+    Pads 1,15 x 0,40 mm bei x = +-1,875 mm (1,30..2,45 mm): 0,4 mm Zehe vor der Anschlussspitze (2,05 mm),
+    Ferse auch beim längsten Fuss (ab 1,30 mm) noch auf dem Pad; passt zur Lötfläche der JLCPCB-Bibliothek (C513291).
+    Pin 1 oben links, 1-4 links von oben nach unten, 5-8 rechts von unten nach oben."""
+    name = 'TSSOP-8_3x3mm_P0.65mm_SOT505-2'
+    pads = []
+    for i in range(4):
+        y = -0.975 + 0.65 * i
+        pads.append(f'  (pad "{i + 1}" smd rect (at -1.875 {y:.3f}) (size 1.15 0.4) (layers "F.Cu" "F.Paste" "F.Mask"))')
+        pads.append(f'  (pad "{8 - i}" smd rect (at 1.875 {y:.3f}) (size 1.15 0.4) (layers "F.Cu" "F.Paste" "F.Mask"))')
+    t = f'''(footprint "{name}" (version 20221018) (generator hza)
+  (layer "F.Cu")
+  (descr "TSSOP-8 3x3mm P0.65mm, Nexperia SOT505-2 (DP), HE 4.0 mm")
+  (tags "TSSOP SOT505-2 DP")
+  (attr smd)
+  (fp_text reference "REF**" (at 0 -2.4) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))
+  (fp_text value "{name}" (at 0 2.4) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.1))))
+  (fp_rect (start -1.5 -1.5) (end 1.5 1.5) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))
+  (fp_line (start -1.5 -1.0) (end -1.0 -1.5) (stroke (width 0.1) (type solid)) (layer "F.Fab"))
+  (fp_line (start -1.0 -1.62) (end 1.0 -1.62) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
+  (fp_line (start -1.0 1.62) (end 1.0 1.62) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
+  (fp_circle (center -2.35 -1.55) (end -2.25 -1.55) (stroke (width 0.2) (type solid)) (fill solid) (layer "F.SilkS"))
+  (fp_rect (start -2.7 -1.75) (end 2.7 1.75) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+{chr(10).join(pads)}
+)
+'''
+    return name, t
+
+
 def write_all():
     os.makedirs(LIB, exist_ok=True)
     names = {}
@@ -96,7 +128,7 @@ def write_all():
         nm, txt = wago2601(n)
         open(os.path.join(LIB, nm + '.kicad_mod'), 'w').write(txt)
         names[n] = nm
-    for f in (sot223_hv, knx_conn, fuse2410, soic16w_8mm):
+    for f in (sot223_hv, knx_conn, fuse2410, soic16w_8mm, tssop8_sot505_2):
         nm, txt = f()
         open(os.path.join(LIB, nm + '.kicad_mod'), 'w').write(txt)
     return names

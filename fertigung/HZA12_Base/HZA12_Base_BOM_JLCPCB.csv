@@ -17,7 +17,7 @@ Ferrit 120R/2A,L1,L_1206_3216Metric,C85841,"Ferritperle 1206, ca. 120 Ohm @ 100 
 100uF/10V,C3,CP_Elec_5x5.4,C3347,"100uF/10V Elko SMD 5x5,4 (z. B. Honor RVT1A101M0505)",1
 TLC5925,U2,TSSOP-24_4.4x7.8mm_P0.65mm,C527433,TI TLC5925IPWR 16-Kanal Konstantstrom-Senke,1
 10k,R2,R_0603_1608Metric,C25804,,1
-Wächter,U7,SSOP-8_2.95x2.8mm_P0.65mm,C123302,"TI SN74LVC1G123DCTR retriggerbares Monoflop (Wächter), Gehäuse SM8/DCT",1
+Wächter,U7,TSSOP-8_3x3mm_P0.65mm_SOT505-2,C513291,"Nexperia 74LVC1G123DP,125 retriggerbares Monoflop (Wächter), TSSOP-8 SOT505-2 (bisher TI SN74LVC1G123DCTR/C123302, nicht ausreichend lieferbar)",1
 470k,R7,R_0603_1608Metric,C23178,,1
 1uF,C7,C_0603_1608Metric,C15849,,1
 SN74LVC1G04DBV,U8,SOT-23-5,C7827,Inverter,1
