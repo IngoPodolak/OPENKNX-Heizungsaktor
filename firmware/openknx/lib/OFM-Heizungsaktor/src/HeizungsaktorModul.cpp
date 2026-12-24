@@ -88,8 +88,28 @@ void HeizungsaktorModul::setup(bool configured)
     _base.begin();
     _secMs = _fastMs = _slowMs = _lastChangeMs = _supplyChangeMs = millis();
 
-    logInfoP("Kennung der Grundplatine: %.2f V (Heizungsaktor: etwa 1,65 V)", _base.baseIdVolt());
+    logInfoP("Kennung der Grundplatine: %.2f V (Heizungsaktor: etwa 1,65 V); Ausgänge bis zur Prüfung gesperrt", _base.baseIdVolt());
     if (!configured) logInfoP("Nicht programmiert: nur Handbetrieb an der Front (Taste HAND)");
+}
+
+// Ergebnis der Kennungsprüfung melden: Freigabe einmal, Fehler sofort und danach jede Minute
+void HeizungsaktorModul::reportBaseId()
+{
+    const BasisKennung::Pruefung &k = _base.kennung();
+    if (k.freigegeben())
+    {
+        if (!_baseIdOkLogged)
+        {
+            _baseIdOkLogged = true;
+            logInfoP("Heizungsaktor-Basis erkannt (Kennung %.2f V), Ausgänge freigegeben", k.volt());
+        }
+    }
+    else if (k.fehler() && (!_baseIdErrorMs || millis() - _baseIdErrorMs >= 60000))
+    {
+        _baseIdErrorMs = millis() | 1;
+        logErrorP("Falsche Grundplatine: Kennung %.2f V = %s, erwartet %s. Alle Ausgänge gesperrt (NETZ blinkt rot)",
+                  k.volt(), BasisKennung::name(k.erkannt()), BasisKennung::name(k.soll()));
+    }
 }
 
 void HeizungsaktorModul::processAfterStartupDelay()
@@ -102,7 +122,8 @@ void HeizungsaktorModul::processAfterStartupDelay()
 
 void HeizungsaktorModul::loop(bool configured)
 {
-    _base.keepAlive(); // ohne diesen Aufruf stellt der Zeitgeber die Wächter-Impulse ein
+    _base.keepAlive(); // ohne diesen Aufruf stellt der Zeitgeber die Wächter-Impulse ein; prüft bis zur Freigabe die Kennung
+    reportBaseId();
 
     uint32_t now = millis();
     while (now - _secMs >= 1000)
@@ -734,8 +755,11 @@ void HeizungsaktorModul::updateLeds(uint32_t now)
     const uint8_t H = HZA_LED_LEVEL;
     bool blink = (now / 400) & 1;
 
-    // NETZ: grün = bereit, blau = bereit, aber noch nicht programmiert, rot = Grundplatine gesperrt
-    if (!_supplyOk)
+    // NETZ: grün = bereit, blau = bereit, aber noch nicht programmiert, rot = Grundplatine gesperrt,
+    //       rot schnell blinkend = falsche Grundplatine (Kennung X1.14 passt nicht)
+    if (!_base.released() && _base.kennung().fehler())
+        _front.led(0, ((now / 100) & 1) ? H : 0, 0, 0);
+    else if (!_supplyOk)
         _front.led(0, H, 0, 0);
     else if (_g.configured)
         _front.led(0, 0, H, 0);

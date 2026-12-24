@@ -81,6 +81,7 @@ Raumtemperaturregelung (OFM-ClimateControl): zentral 40 Winter, 41 Status Winter
 | NETZ grün | Grundplatine versorgt, Ausgänge freigegeben |
 | NETZ blau | wie grün, aber das Gerät ist noch nicht mit der ETS programmiert |
 | NETZ rot | Grundplatine gesperrt: Netzteil ohne Spannung oder der Wächter hat abgeschaltet |
+| NETZ rot, schnell blinkend | falsche Grundplatine (Kennung an X1.14 passt nicht): alle Ausgänge gesperrt, auch im Handbetrieb |
 | HAND gelb | Handbetrieb |
 | Kanal grün | Ventil wird geöffnet |
 | Kanal türkis | Ventil wird geöffnet, Kühlbetrieb (Raum der Klimasteuerung) |
@@ -95,6 +96,7 @@ Raumtemperaturregelung (OFM-ClimateControl): zentral 40 Winter, 41 Status Winter
 - **USB-Konsole** (serielle Schnittstelle): `hza` zeigt Zustand, Strom und den gemessenen Stromanstieg je Kanal; `hza hand`, `hza 1` … `hza 12`, `hza reset`, `hza wire`, `hza abgleich`.
 
 ## Schutz
+- **Kennung der Grundplatine (X1.14, ab Zweig `pruefung-korrekturen`):** Vor allem anderen misst die Firmware die Kennung (je Runde 16 Messungen, gewertet der Median; entschieden erst nach 3 gleichen Runden, `common/firmware/BasisKennung.h`). Bis zur Freigabe laufen weder SPI noch der Zeitgeber: keine Daten zur Basis, kein LATCH-Impuls, der Wächter hält alle Triacs aus. Ist es keine Heizungsaktor-Basis (Soll 1,65 V; Schaltaktor 0 V, Dimmer 1,05 V, keine Basis 3,3 V), bleibt es dabei: NETZ blinkt schnell rot, im Protokoll steht alle 60 s ein Fehler. Ergibt die Messung später dreimal in Folge 1,65 V, wird freigegeben. ETS-Objekte, Parameter und Speicher sind unverändert.
 - Überstrom: Spitzenwert über 8 A schaltet sofort alle Kanäle ab, Effektivwert über 3,5 A den zuletzt eingeschalteten. Der Verursacher wird nach 1 s erneut versucht und nach dem dritten Mal gesperrt, bis die Störung zurückgesetzt wird.
 - Einschalten gestaffelt (ein Kanal je halbe Sekunde) und nicht, solange mehr als 2,7 A fließen.
 - Wächter: Die Impulse für die Grundplatine kommen aus einem Zeitgeber und enden, wenn die Hauptschleife 2 s lang nicht mehr läuft. Dann – und bei Busausfall – schaltet die Grundplatine alle Kanäle stromlos.
@@ -113,7 +115,7 @@ Raumtemperaturregelung (OFM-ClimateControl): zentral 40 Winter, 41 Status Winter
 ```sh
 scripts/abhaengigkeiten.sh            # OpenKNX-Bibliotheken nach lib/ (Windows: scripts\Abhaengigkeiten.ps1)
 python3 scripts/paket.py              # ETS-Beschreibung, Firmware und Paket unter release/
-test/sim/bauen.sh && test/sim/sim && test/sim/sim_abgleich && test/sim/sim_messwandler   # Simulation
+test/sim/bauen.sh && test/sim/sim && test/sim/sim_abgleich && test/sim/sim_messwandler && test/sim/sim_kennung   # Simulation
 ```
 Gebraucht werden PlatformIO und OpenKNXproducer. Nach jeder Änderung an den XML-Dateien müssen Firmware **und** knxprod neu erzeugt werden; ändert sich dabei die Aufteilung der Parameter, die `ApplicationVersion` in `src/Heizungsaktor.xml` erhöhen.
 

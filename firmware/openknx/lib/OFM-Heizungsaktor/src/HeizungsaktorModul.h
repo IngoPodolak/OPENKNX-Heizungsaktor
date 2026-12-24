@@ -35,6 +35,9 @@ class HeizungsaktorModul : public OpenKNX::Module
   private:
     void handleButtons(uint32_t now);
     void handleMeasurement(uint32_t now);
+    void reportBaseId();
+    bool _baseIdOkLogged = false;
+    uint32_t _baseIdErrorMs = 0;
     void handleSupply(uint32_t now);
     void handleProtect();
     void schedule(uint32_t now);

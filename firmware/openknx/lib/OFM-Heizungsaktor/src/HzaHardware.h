@@ -2,6 +2,7 @@
 // Treiber für die Hardware des HZA-12: Grundplatine (Triac-Ausgänge, Wächter, Summenstrommessung)
 // und Controllerfront (Lichtpunkte, Taster). Siehe firmware/README.md, "Regeln für die Basis".
 #include <Arduino.h>
+#include "BasisKennung.h" // common/firmware: Kennung der Grundplatine (X1.14)
 
 #define HZA_CHANNELS 12
 #define HZA_LEDS 14 // 0 NETZ, 1 HAND, 2..13 Kanal 1..12
@@ -54,6 +55,14 @@ namespace Hza
         // true = der Spitzenwertschutz hat ausgelöst; alle Ausgänge sind bereits aus
         bool takeTrip(uint16_t &wordAtTrip);
         float baseIdVolt();
+        // Kennung der Grundplatine. Bis zur Freigabe laufen weder SPI noch Zeitgeber: kein Schieben, kein LATCH-Impuls,
+        // der Wächter der Basis hält alle Triacs aus. Passt die Kennung nicht, bleibt es dabei (keepAlive prüft weiter).
+        bool released();
+        const BasisKennung::Pruefung &kennung();
+
+      private:
+        void checkBaseId();
+        void start();
     };
 
     class Front

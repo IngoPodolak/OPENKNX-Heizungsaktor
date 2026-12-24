@@ -43,6 +43,11 @@ namespace
 
     repeating_timer_t timer;
 
+    // Kennung der Grundplatine (Heizungsaktor: 10 kΩ an X1.14 -> 1,65 V)
+    BasisKennung::Pruefung idCheck{BasisKennung::Basis::Heizungsaktor};
+    uint32_t idCheckMs = 0;
+    bool started = false;
+
     inline void sumReset(Sum &m)
     {
         m.s = 0;
@@ -140,7 +145,39 @@ namespace Hza
         gpio_init(HZA_PIN_IRQ);
         gpio_set_dir(HZA_PIN_IRQ, GPIO_IN);
         gpio_pull_up(HZA_PIN_IRQ);
+        analogReadResolution(12);
+        outWord = 0;
+        // SPI und Zeitgeber erst, wenn die Kennung der Grundplatine stimmt (LATCH bleibt bis dahin low)
+        checkBaseId();
+    }
 
+    void Base::checkBaseId()
+    {
+        if (idCheck.freigegeben()) return;
+        uint32_t now = to_ms_since_boot(get_absolute_time());
+        // erste Runden alle 20 ms; steht eine falsche oder unklare Kennung fest, jede Sekunde neu
+        if (idCheck.runden() && (now - idCheckMs) < (idCheck.fehler() ? 1000u : 20u)) return;
+        idCheckMs = now;
+        float v[BasisKennung::Pruefung::MESSUNGEN];
+        for (float &x : v) x = analogRead(HZA_PIN_BASE_ID) * 3.3f / 4095.0f;
+        idCheck.runde(v, BasisKennung::Pruefung::MESSUNGEN);
+        if (idCheck.freigegeben()) start();
+    }
+
+    bool Base::released()
+    {
+        return idCheck.freigegeben();
+    }
+
+    const BasisKennung::Pruefung &Base::kennung()
+    {
+        return idCheck;
+    }
+
+    void Base::start()
+    {
+        if (started) return;
+        started = true;
         spi_init(spi0, 500 * 1000); // Modus 0, 8 Bit, höchstwertiges Bit zuerst
         gpio_set_function(HZA_PIN_MISO, GPIO_FUNC_SPI);
         gpio_set_function(HZA_PIN_SCK, GPIO_FUNC_SPI);
@@ -153,8 +190,6 @@ namespace Hza
         writeOutputs(0, false); // erst das Ausgangswort, der erste Impuls kommt aus dem Zeitgeber
         running = true;
         add_repeating_timer_us(-1000, onTick, nullptr, &timer);
-
-        analogReadResolution(12);
     }
 
     void Base::outputs(uint16_t word)
@@ -170,12 +205,13 @@ namespace Hza
     void Base::keepAlive()
     {
         aliveMs = to_ms_since_boot(get_absolute_time());
+        checkBaseId();
     }
 
     bool Base::enabled()
     {
         // Rückmeldung low = Wächter gibt frei; zusätzlich muss der Messwandler antworten (siehe HzaAdcGuard.h)
-        return guard.alive && !gpio_get(HZA_PIN_IRQ);
+        return started && guard.alive && !gpio_get(HZA_PIN_IRQ);
     }
 
     bool Base::takeMeasurement(Measurement &m)
@@ -214,7 +250,7 @@ namespace Hza
 
     float Base::baseIdVolt()
     {
-        return analogRead(HZA_PIN_BASE_ID) * 3.3f / 4096.0f;
+        return analogRead(HZA_PIN_BASE_ID) * 3.3f / 4095.0f;
     }
 
     // ------------------------------------------------------------------ Front

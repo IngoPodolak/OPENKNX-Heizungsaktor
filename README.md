@@ -16,6 +16,9 @@
 
 ---
 
+
+> **Warnung:** Die 24-V-Ventilklemmen (Ux/Nx und die Abgänge) **immer wie 230 V behandeln**. Das Netzteil HLK-2M05 trennt nach Datenblatt nur mit 3 kV und hat keine Sicherheitszulassung, die wir gefunden haben; die Lastseite ist deshalb auch bei 24-V-Antrieben **keine** Schutzkleinspannung. Den **ersten Prototyp nur mit 24 V aus einem Trenntransformator** an Ux betreiben.
+
 ## Beschreibung
 
 Der **HZA-12** ist ein KNX-Heizungsaktor für thermoelektrische Stellantriebe mit 12 verschleißfreien Triac-Ausgängen in 6 TE. Er regelt bis zu 12 Räume mit dem OpenKNX-Modul ClimateControl, misst Vor- und Rücklauftemperaturen über 1-Wire und gleicht die Heizkreise hydraulisch ab. Eine Summenstrommessung erkennt fehlende Antriebe, Überlast und Kurzschluss.
